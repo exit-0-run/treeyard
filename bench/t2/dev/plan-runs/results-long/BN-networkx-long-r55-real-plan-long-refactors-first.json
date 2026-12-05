@@ -1,0 +1,1241 @@
+{
+ "agent_area": "system temp dir",
+ "agent_land_conflicts": 16,
+ "agent_stats": [
+  {
+   "cost_usd": 0.534747,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 1,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 58857,
+   "tokens_cached_in": 1101573,
+   "tokens_fresh_in": 58903,
+   "tokens_in": 1160476,
+   "tokens_out": 18907,
+   "tool_calls": 22,
+   "turns": 23,
+   "wall_s": 266.08
+  },
+  {
+   "cost_usd": 0.837008,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 2,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 84119,
+   "tokens_cached_in": 2616965,
+   "tokens_fresh_in": 84197,
+   "tokens_in": 2701162,
+   "tokens_out": 23868,
+   "tool_calls": 38,
+   "turns": 39,
+   "wall_s": 734.73
+  },
+  {
+   "cost_usd": 0.348804,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 3,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 46950,
+   "tokens_cached_in": 469415,
+   "tokens_fresh_in": 46976,
+   "tokens_in": 516391,
+   "tokens_out": 11401,
+   "tool_calls": 13,
+   "turns": 14,
+   "wall_s": 183.8
+  },
+  {
+   "cost_usd": 0.516764,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 4,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 56058,
+   "tokens_cached_in": 1068263,
+   "tokens_fresh_in": 56106,
+   "tokens_in": 1124369,
+   "tokens_out": 18561,
+   "tool_calls": 23,
+   "turns": 24,
+   "wall_s": 310.1
+  },
+  {
+   "cost_usd": 0.854668,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 5,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 85063,
+   "tokens_cached_in": 2437438,
+   "tokens_fresh_in": 85139,
+   "tokens_in": 2522577,
+   "tokens_out": 27052,
+   "tool_calls": 37,
+   "turns": 38,
+   "wall_s": 513.37
+  },
+  {
+   "cost_usd": 0.446916,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 6,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 48201,
+   "tokens_cached_in": 1209783,
+   "tokens_fresh_in": 48253,
+   "tokens_in": 1258036,
+   "tokens_out": 13303,
+   "tool_calls": 25,
+   "turns": 26,
+   "wall_s": 350.32
+  },
+  {
+   "cost_usd": 0.23929,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 7,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 31486,
+   "tokens_cached_in": 384781,
+   "tokens_fresh_in": 31510,
+   "tokens_in": 416291,
+   "tokens_out": 7482,
+   "tool_calls": 12,
+   "turns": 13,
+   "wall_s": 209.24
+  },
+  {
+   "cost_usd": 0.188983,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 8,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 26784,
+   "tokens_cached_in": 285573,
+   "tokens_fresh_in": 26804,
+   "tokens_in": 312377,
+   "tokens_out": 5325,
+   "tool_calls": 9,
+   "turns": 10,
+   "wall_s": 44.64
+  },
+  {
+   "cost_usd": 0.660016,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 9,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 64673,
+   "tokens_cached_in": 2464898,
+   "tokens_fresh_in": 64765,
+   "tokens_in": 2529663,
+   "tokens_out": 15465,
+   "tool_calls": 45,
+   "turns": 46,
+   "wall_s": 669.62
+  }
+ ],
+ "agents": [
+  {
+   "agent": "claude-1",
+   "harness": "claude",
+   "id": "l1-quoted-names",
+   "k": 1,
+   "prompt_sha256": "a9e013985ce675bce7509964a0345483b26e2b2f53268222101c36f91827b379"
+  },
+  {
+   "agent": "claude-2",
+   "harness": "claude",
+   "id": "l2-graph-header",
+   "k": 2,
+   "prompt_sha256": "5ed8e5eae8875633af65a4f50e63a85de987f17f616528cc25c65643b2f97234"
+  },
+  {
+   "agent": "claude-3",
+   "harness": "claude",
+   "id": "l3-line-errors",
+   "k": 3,
+   "prompt_sha256": "fa834691d6f6c64c8c1c11c1acea8a88d91d3b9ae2b6ab7e203e438cc51b5796"
+  },
+  {
+   "agent": "claude-4",
+   "harness": "claude",
+   "id": "l4-output-format",
+   "k": 4,
+   "prompt_sha256": "bdbce7458adf99edd389d564a696f84cc455e1eb5db0c5bf3c8e815fea00ddff"
+  },
+  {
+   "agent": "claude-5",
+   "harness": "claude",
+   "id": "l5-file-bytes",
+   "k": 5,
+   "prompt_sha256": "89a60042e9fae62ce6449b15c5f6e40834030b08193cc71c0799b847bcf804be"
+  },
+  {
+   "agent": "claude-6",
+   "harness": "claude",
+   "id": "l6-compression",
+   "k": 6,
+   "prompt_sha256": "2a897063de33bf4d3e12673f7c9fc9ca42b46ce7cb6c1fcfa3a95495b013a2dd"
+  },
+  {
+   "agent": "claude-7",
+   "harness": "claude",
+   "id": "l7-line-parser",
+   "k": 7,
+   "prompt_sha256": "74cc61628180f8f680d269eb81f1d0bd24b8a70fbc1ffd72c594e8954f58c7fe"
+  },
+  {
+   "agent": "claude-8",
+   "harness": "claude",
+   "id": "l8-line-writer",
+   "k": 8,
+   "prompt_sha256": "9732f2d1ea532e4a0faaf635a19e61fb21f24a4c52004fda2ae62643dd556dcb"
+  },
+  {
+   "agent": "claude-9",
+   "harness": "claude",
+   "id": "l9-text-file",
+   "k": 9,
+   "prompt_sha256": "c5fc40138002ff69adb37a7eb3002ab3d30cf08d36ada9b3ceafd218a62b9e65"
+  }
+ ],
+ "arm": "BN",
+ "arm_block_sha256": "5c71d0a80a3a62f0c7e9a8e52470dcbc2176b3055ad068e69b73cb6a7b827eca",
+ "block_sha256": "5c71d0a80a3a62f0c7e9a8e52470dcbc2176b3055ad068e69b73cb6a7b827eca",
+ "by_harness": {
+  "claude": {
+   "agents": 9,
+   "cost_usd": 4.627196,
+   "tokens_cache_write": 502191,
+   "tokens_cached_in": 12038689,
+   "tokens_fresh_in": 502653,
+   "tokens_in": 12541342,
+   "tokens_out": 141364,
+   "tool_calls": 224,
+   "turns": 233
+  }
+ },
+ "cost_usd": 4.627196,
+ "cost_usd_claude_only": 4.627196,
+ "done": {
+  "l1-quoted-names": true,
+  "l2-graph-header": false,
+  "l3-line-errors": false,
+  "l4-output-format": true,
+  "l5-file-bytes": true,
+  "l6-compression": true,
+  "l7-line-parser": false,
+  "l8-line-writer": false,
+  "l9-text-file": false
+ },
+ "false_alarms": 0,
+ "guard": {
+  "1": {
+   "added": 282,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 25,
+   "test_added": 37
+  },
+  "2": {
+   "added": 340,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 13,
+   "test_added": 50
+  },
+  "3": {
+   "added": 299,
+   "files": 9,
+   "paths": [
+    "networkx/exception.py",
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 88,
+   "test_added": 19
+  },
+  "4": {
+   "added": 394,
+   "files": 7,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 104,
+   "test_added": 46
+  },
+  "5": {
+   "added": 303,
+   "files": 8,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 32,
+   "test_added": 37
+  },
+  "6": {
+   "added": 387,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/utils/decorators.py"
+   ],
+   "removed": 20,
+   "test_added": 38
+  },
+  "7": {
+   "added": 241,
+   "files": 5,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 146,
+   "test_added": 20
+  },
+  "8": {
+   "added": 234,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 159,
+   "test_added": 23
+  },
+  "9": {
+   "added": 264,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 166,
+   "test_added": 16
+  }
+ },
+ "handback_sha256": "5c7fc1952fca3733c02b2181238a048f9176b86c56af14307c055ed6cc3014b1",
+ "harness": "real",
+ "hold_reacted": 2,
+ "integration": {
+  "i1-parser-quoted-names": true,
+  "i10-file-line-errors": true,
+  "i11-file-compression": false,
+  "i12-header-file-bytes": true,
+  "i2-parser-graph-header": true,
+  "i3-parser-line-errors": true,
+  "i4-parser-line-ends": true,
+  "i5-writer-quoted-names": true,
+  "i6-writer-output-format": true,
+  "i7-writer-graph-header": false,
+  "i8-file-graph-header": true,
+  "i9-file-bytes": true
+ },
+ "integration_passed": 10,
+ "integration_total": 12,
+ "interventions": 0,
+ "kit": 2,
+ "land_conflicts": 16,
+ "land_holds": 9,
+ "land_refused": 0,
+ "land_test_gate": {
+  "command": null,
+  "on": false
+ },
+ "land_test_rounds": 0,
+ "land_test_seconds": 0.0,
+ "land_tests_failed": 0,
+ "land_tests_failed_runner": 0,
+ "lands": [
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 1,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_67a746fa703c",
+     "error": "Error: change ch_67a746fa703c is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_a8aa4d115d2c"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 2,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_4fd1c337a512",
+     "error": "Error: change ch_4fd1c337a512 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_aadf5c32f957"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 3,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_8bd38751108b",
+     "error": "Error: change ch_8bd38751108b is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_583139d50e98"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 4,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_a21e509d2046",
+     "error": "Error: change ch_a21e509d2046 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_fbdd11b2ed9e"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 5,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_85d5d3321885",
+     "error": "Error: change ch_85d5d3321885 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_970066427d01"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 6,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_ac639d4e2237",
+     "error": "Error: change ch_ac639d4e2237 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 7,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_a667f97c9ec7",
+     "error": "Error: change ch_a667f97c9ec7 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 8,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_d0269cc42ba3",
+     "error": "Error: change ch_d0269cc42ba3 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 9,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_895e8aefb3be",
+     "error": "Error: change ch_895e8aefb3be is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_8cf4923b3520"
+   ]
+  }
+ ],
+ "legacy_false_alarms": 0,
+ "legacy_reacted": 6,
+ "legacy_true_conflict_pairs": [
+  "1-2",
+  "1-3",
+  "1-4",
+  "1-5",
+  "1-6",
+  "1-7",
+  "1-8",
+  "1-9",
+  "2-3",
+  "2-4",
+  "2-5",
+  "2-6",
+  "2-7",
+  "2-8",
+  "2-9",
+  "3-4",
+  "3-5",
+  "3-6",
+  "3-7",
+  "3-8",
+  "3-9",
+  "4-5",
+  "4-6",
+  "4-7",
+  "4-8",
+  "4-9",
+  "5-6",
+  "5-7",
+  "5-8",
+  "5-9",
+  "6-7",
+  "6-8",
+  "6-9",
+  "7-8",
+  "7-9",
+  "8-9"
+ ],
+ "legacy_warned_before_land": 7,
+ "legacy_warned_pair_kinds": {
+  "1-2": [
+   "conflict",
+   "overlap"
+  ],
+  "1-9": [
+   "conflict"
+  ],
+  "2-3": [
+   "conflict"
+  ],
+  "2-5": [
+   "conflict",
+   "overlap"
+  ],
+  "2-6": [
+   "conflict"
+  ],
+  "2-9": [
+   "conflict"
+  ],
+  "4-9": [
+   "conflict"
+  ],
+  "5-6": [
+   "conflict",
+   "overlap"
+  ],
+  "7-9": [
+   "conflict"
+  ]
+ },
+ "legacy_warned_pairs": [
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   2,
+   5
+  ],
+  [
+   2,
+   6
+  ],
+  [
+   2,
+   9
+  ],
+  [
+   4,
+   9
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   7,
+   9
+  ]
+ ],
+ "limit_kills": [],
+ "limits": {
+  "claude_budget_usd": 1.5,
+  "max_tokens": 40000000,
+  "max_turns": 600,
+  "timeout_s": 7200
+ },
+ "log": [
+  "20:54:40 connect: imported main as changeset 238dd9140faa"
+ ],
+ "long_tools": true,
+ "lost_lines": {
+  "per_agent": {
+   "1": 7,
+   "2": 4,
+   "3": 4,
+   "4": 10,
+   "5": 0,
+   "6": 4,
+   "7": 35,
+   "8": 57,
+   "9": 23
+  },
+  "total": 144
+ },
+ "merge_conflicts": 16,
+ "models": {
+  "claude": [
+   "claude-sonnet-5-5"
+  ]
+ },
+ "n_tasks": 9,
+ "needs_human": 0,
+ "plan": {
+  "after": {
+   "1": [
+    7,
+    8
+   ],
+   "2": [
+    7,
+    8
+   ],
+   "3": [
+    7,
+    9
+   ],
+   "4": [
+    8
+   ],
+   "5": [
+    7,
+    9
+   ],
+   "6": [
+    9
+   ]
+  },
+  "file": "long-refactors-first.json",
+  "sha256": "d88f09476018a9ef4c0144e9f52cd7860d8cb7d4c7526667d5b5ade87d0e8662",
+  "starts": {
+   "1": {
+    "after": [
+     7,
+     8
+    ],
+    "after_on_main": {
+     "7": true,
+     "8": true
+    },
+    "base": "84db283f2510853f0e6864c65a338d956ecd300a",
+    "start_s": 209.41
+   },
+   "2": {
+    "after": [
+     7,
+     8
+    ],
+    "after_on_main": {
+     "7": true,
+     "8": true
+    },
+    "base": "84db283f2510853f0e6864c65a338d956ecd300a",
+    "start_s": 209.41
+   },
+   "3": {
+    "after": [
+     7,
+     9
+    ],
+    "after_on_main": {
+     "7": true,
+     "9": true
+    },
+    "base": "2e5f079f7d5d980f6e8ae30ab713790bafa73bfe",
+    "start_s": 669.78
+   },
+   "4": {
+    "after": [
+     8
+    ],
+    "after_on_main": {
+     "8": true
+    },
+    "base": "2c4b252703494728d245ae885bc93b40b9af5cad",
+    "start_s": 44.78
+   },
+   "5": {
+    "after": [
+     7,
+     9
+    ],
+    "after_on_main": {
+     "7": true,
+     "9": true
+    },
+    "base": "2e5f079f7d5d980f6e8ae30ab713790bafa73bfe",
+    "start_s": 669.78
+   },
+   "6": {
+    "after": [
+     9
+    ],
+    "after_on_main": {
+     "9": true
+    },
+    "base": "2e5f079f7d5d980f6e8ae30ab713790bafa73bfe",
+    "start_s": 669.78
+   },
+   "7": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.07
+   },
+   "8": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.07
+   },
+   "9": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.07
+   }
+  },
+  "waited_s": 2473.15
+ },
+ "preamble_sha256": "20765e6f79db3dc19e6100ddfac9ab13aced52d1dd4e13b002952cc849c8fea3",
+ "reacted": 2,
+ "rep": 55,
+ "repo": "networkx",
+ "run": "BN-networkx-long-r55-real-plan-long-refactors-first",
+ "set": "long",
+ "set_agents": 9,
+ "set_mix": [
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude"
+ ],
+ "setup_s": 3.98,
+ "started": "2026-12-05T20:54:38",
+ "status": "done",
+ "suite_green": true,
+ "suite_green_all": true,
+ "suite_green_pinned": true,
+ "suite_pinned_s": 63.89,
+ "suite_s": 61.54,
+ "suite_tail_all": "%]\n........................................................................ [ 88%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n........................................................................ [ 94%]\n.......................sssssssssssssssssssssssssssssssssssssssss........ [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n.............ss.s..s.................................................... [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n..............                                                           [100%]\n9090 passed, 54 skipped, 741 xfailed in 60.36s (0:01:00)\n",
+ "suite_tail_pinned": "%]\n........................................................................ [ 87%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n........................................................................ [ 94%]\n........sssssssssssssssssssssssssssssssssssssssss....................... [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n......................................................................ss [ 97%]\n.s..s................................................................... [ 98%]\n........................................................................ [ 99%]\n.......................................................................  [100%]\n9075 passed, 54 skipped, 741 xfailed in 62.74s (0:01:02)\n",
+ "tasks_on_main": 4,
+ "test_command": {
+  "1": {
+   "passed": true,
+   "runs": 4
+  },
+  "2": {
+   "passed": true,
+   "runs": 9
+  },
+  "3": {
+   "passed": true,
+   "runs": 2
+  },
+  "4": {
+   "passed": true,
+   "runs": 3
+  },
+  "5": {
+   "passed": true,
+   "runs": 5
+  },
+  "6": {
+   "passed": true,
+   "runs": 5
+  },
+  "7": {
+   "passed": true,
+   "runs": 2
+  },
+  "8": {
+   "passed": true,
+   "runs": 2
+  },
+  "9": {
+   "passed": true,
+   "runs": 10
+  }
+ },
+ "test_files_restored": [
+  "networkx/readwrite/tests/test_edgelist.py"
+ ],
+ "test_pad_s": 0.0,
+ "test_pad_scope": "suite",
+ "test_passed_agents": 9,
+ "tokens_cache_write": 502191,
+ "tokens_cached_in": 12038689,
+ "tokens_fresh_in": 502653,
+ "tokens_in": 12541342,
+ "tokens_out": 141364,
+ "tool_calls": 224,
+ "treeyard_sha256": "32d0bd4bb3af04506d36d1aee43f7bdd57a0b64d26cc500f00fc476c1cceeac1",
+ "treeyard_version": "treeyard 0.2.0",
+ "undoes_held": 6,
+ "undoes_held_runner": 0,
+ "undoes_overridden": 4,
+ "user_config_after": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_before": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_unchanged": true,
+ "wall_s": 1184.12,
+ "warned": 6,
+ "warned_pairs": [
+  "1-3",
+  "1-4",
+  "1-5",
+  "1-7",
+  "1-8",
+  "2-5",
+  "2-7",
+  "2-8",
+  "2-9",
+  "3-5",
+  "3-7",
+  "3-9",
+  "4-8",
+  "4-9",
+  "5-7",
+  "5-9"
+ ],
+ "warnings": {
+  "1": {
+   "changes": [
+    "ch_a8aa4d115d2c"
+   ],
+   "first_warning_call": 20,
+   "held_changes": [
+    "ch_a8aa4d115d2c"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 1,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_2ba3dc302e2c",
+    "ch_f112b0119694",
+    "ch_fbdd11b2ed9e"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "2": {
+   "changes": [
+    "ch_aadf5c32f957"
+   ],
+   "first_warning_call": 21,
+   "held_changes": [
+    "ch_aadf5c32f957"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 4,
+   "land_holds": 2,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_2ba3dc302e2c",
+    "ch_8cf4923b3520",
+    "ch_f112b0119694"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  },
+  "3": {
+   "changes": [
+    "ch_583139d50e98"
+   ],
+   "first_warning_call": 11,
+   "held_changes": [
+    "ch_583139d50e98"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 0,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_8cf4923b3520",
+    "ch_a8aa4d115d2c",
+    "ch_f112b0119694"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "4": {
+   "changes": [
+    "ch_fbdd11b2ed9e"
+   ],
+   "first_warning_call": 20,
+   "held_changes": [
+    "ch_fbdd11b2ed9e"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 1,
+   "land_holds": 2,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_2ba3dc302e2c"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "5": {
+   "changes": [
+    "ch_970066427d01"
+   ],
+   "first_warning_call": 35,
+   "held_changes": [
+    "ch_970066427d01"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 3,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_583139d50e98",
+    "ch_8cf4923b3520",
+    "ch_a8aa4d115d2c",
+    "ch_aadf5c32f957",
+    "ch_f112b0119694"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "6": {
+   "changes": [
+    "ch_ddf6832fc31e"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 2,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "7": {
+   "changes": [
+    "ch_f112b0119694"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 1,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "8": {
+   "changes": [
+    "ch_2ba3dc302e2c"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 0,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "9": {
+   "changes": [
+    "ch_8cf4923b3520"
+   ],
+   "first_warning_call": 39,
+   "held_changes": [
+    "ch_8cf4923b3520"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 4,
+   "land_holds": 2,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_fbdd11b2ed9e"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  }
+ }
+}

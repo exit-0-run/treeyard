@@ -1,0 +1,1104 @@
+{
+ "agent_area": "system temp dir",
+ "agent_stats": [
+  {
+   "cost_usd": 0.521191,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 1,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 54794,
+   "tokens_cached_in": 1149753,
+   "tokens_fresh_in": 54844,
+   "tokens_in": 1204597,
+   "tokens_out": 18694,
+   "tool_calls": 24,
+   "turns": 25,
+   "wall_s": 386.72
+  },
+  {
+   "cost_usd": 0.404482,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 2,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 50400,
+   "tokens_cached_in": 580996,
+   "tokens_fresh_in": 50426,
+   "tokens_in": 631422,
+   "tokens_out": 14473,
+   "tool_calls": 12,
+   "turns": 13,
+   "wall_s": 264.92
+  },
+  {
+   "cost_usd": 0.52995,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 3,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 58069,
+   "tokens_cached_in": 1257604,
+   "tokens_fresh_in": 58121,
+   "tokens_in": 1315725,
+   "tokens_out": 17181,
+   "tool_calls": 25,
+   "turns": 26,
+   "wall_s": 525.9
+  },
+  {
+   "cost_usd": 0.830271,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 4,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 84515,
+   "tokens_cached_in": 2436995,
+   "tokens_fresh_in": 84591,
+   "tokens_in": 2521586,
+   "tokens_out": 24836,
+   "tool_calls": 37,
+   "turns": 38,
+   "wall_s": 2506.1
+  },
+  {
+   "cost_usd": 0.97688,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 5,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 95868,
+   "tokens_cached_in": 3414764,
+   "tokens_fresh_in": 95964,
+   "tokens_in": 3510728,
+   "tokens_out": 25174,
+   "tool_calls": 47,
+   "turns": 48,
+   "wall_s": 739.44
+  },
+  {
+   "cost_usd": 0.547573,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 6,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 59415,
+   "tokens_cached_in": 1477228,
+   "tokens_fresh_in": 59475,
+   "tokens_in": 1536703,
+   "tokens_out": 16207,
+   "tool_calls": 29,
+   "turns": 30,
+   "wall_s": 381.29
+  },
+  {
+   "cost_usd": 0.232051,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 7,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 27526,
+   "tokens_cached_in": 416453,
+   "tokens_fresh_in": 27552,
+   "tokens_in": 444005,
+   "tokens_out": 8025,
+   "tool_calls": 12,
+   "turns": 13,
+   "wall_s": 214.04
+  },
+  {
+   "cost_usd": 0.160389,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 8,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 20647,
+   "tokens_cached_in": 220886,
+   "tokens_fresh_in": 20663,
+   "tokens_in": 241549,
+   "tokens_out": 5568,
+   "tool_calls": 7,
+   "turns": 8,
+   "wall_s": 130.3
+  },
+  {
+   "cost_usd": 0.434212,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 9,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 49567,
+   "tokens_cached_in": 1056645,
+   "tokens_fresh_in": 49617,
+   "tokens_in": 1106262,
+   "tokens_out": 13018,
+   "tool_calls": 26,
+   "turns": 27,
+   "wall_s": 348.56
+  }
+ ],
+ "agents": [
+  {
+   "agent": "claude-1",
+   "harness": "claude",
+   "id": "l1-quoted-names",
+   "k": 1,
+   "prompt_sha256": "c7a025a483fa386cc1120de5680d465655b46fefd530de40fef686877416312d"
+  },
+  {
+   "agent": "claude-2",
+   "harness": "claude",
+   "id": "l2-graph-header",
+   "k": 2,
+   "prompt_sha256": "26bee40aa27ff66ce26bbcfddc134e66f94b40ded60b0de5827ea3a347f674e5"
+  },
+  {
+   "agent": "claude-3",
+   "harness": "claude",
+   "id": "l3-line-errors",
+   "k": 3,
+   "prompt_sha256": "634d3ba92627fcf8d7f36452ebddd6189bfce87cd1286a5b89fcc936276d2b62"
+  },
+  {
+   "agent": "claude-4",
+   "harness": "claude",
+   "id": "l4-output-format",
+   "k": 4,
+   "prompt_sha256": "c57a11ea73362a102edbde84782dc6b57069f4bec82dfbd8a9184cf0e84502de"
+  },
+  {
+   "agent": "claude-5",
+   "harness": "claude",
+   "id": "l5-file-bytes",
+   "k": 5,
+   "prompt_sha256": "e7e2f56c296cfc04a3e6ff4b1d7145c659ef3d8f57ad3a00a8a2d7b589c0b6d3"
+  },
+  {
+   "agent": "claude-6",
+   "harness": "claude",
+   "id": "l6-compression",
+   "k": 6,
+   "prompt_sha256": "7dbfe9edff4195f5388d40eb2d996c1f9792585d6a2e110f397af648b1a9e4c4"
+  },
+  {
+   "agent": "claude-7",
+   "harness": "claude",
+   "id": "l7-line-parser",
+   "k": 7,
+   "prompt_sha256": "1fe4a1336a08e2d105824d7fe319bf86c5d28e6c246bf001f0a1d9ea309fe150"
+  },
+  {
+   "agent": "claude-8",
+   "harness": "claude",
+   "id": "l8-line-writer",
+   "k": 8,
+   "prompt_sha256": "e14e6bec9b3966124235a6fb6d82951c5dc0a0c1266aed79b6e7da6b7a1d0a0c"
+  },
+  {
+   "agent": "claude-9",
+   "harness": "claude",
+   "id": "l9-text-file",
+   "k": 9,
+   "prompt_sha256": "97d4bb9383afae43ebbfb4cb6fedeca202b4f40e97133dbe9ec9bd7295430a6a"
+  }
+ ],
+ "arm": "A2",
+ "arm_block_sha256": "82ecdd76c6640901558d5cf2717d24a8659fe23d36b2d7431ef8f873219b9ad5",
+ "by_harness": {
+  "claude": {
+   "agents": 9,
+   "cost_usd": 4.636999,
+   "tokens_cache_write": 500801,
+   "tokens_cached_in": 12011324,
+   "tokens_fresh_in": 501253,
+   "tokens_in": 12512577,
+   "tokens_out": 143176,
+   "tool_calls": 219,
+   "turns": 228
+  }
+ },
+ "conflict_work": {
+  "claude_seconds": 3766.4,
+  "claude_seconds_total": 5488.9,
+  "claude_usd": 2.0955,
+  "claude_usd_total": 4.637,
+  "episodes": 8,
+  "per_agent": [
+   {
+    "episodes": 1,
+    "k": 1,
+    "seconds": 174.1,
+    "usd": 0.1588
+   },
+   {
+    "episodes": 1,
+    "k": 2,
+    "seconds": 93.6,
+    "usd": 0.138
+   },
+   {
+    "episodes": 1,
+    "k": 3,
+    "seconds": 358.3,
+    "usd": 0.3046
+   },
+   {
+    "episodes": 1,
+    "k": 4,
+    "seconds": 2322.6,
+    "usd": 0.5693
+   },
+   {
+    "episodes": 1,
+    "k": 5,
+    "seconds": 542.5,
+    "usd": 0.6597
+   },
+   {
+    "episodes": 1,
+    "k": 6,
+    "seconds": 87.4,
+    "usd": 0.094
+   },
+   {
+    "episodes": 1,
+    "k": 7,
+    "seconds": 77.9,
+    "usd": 0.0649
+   },
+   {
+    "episodes": 0,
+    "k": 8,
+    "seconds": 0.0,
+    "usd": 0.0
+   },
+   {
+    "episodes": 1,
+    "k": 9,
+    "seconds": 110.1,
+    "usd": 0.1062
+   }
+  ],
+  "share_of_claude_seconds": 0.6862,
+  "share_of_claude_usd": 0.4519
+ },
+ "cost_usd": 4.636999,
+ "cost_usd_claude_only": 4.636999,
+ "done": {
+  "l1-quoted-names": true,
+  "l2-graph-header": false,
+  "l3-line-errors": false,
+  "l4-output-format": true,
+  "l5-file-bytes": true,
+  "l6-compression": true,
+  "l7-line-parser": true,
+  "l8-line-writer": false,
+  "l9-text-file": false
+ },
+ "false_alarms": 0,
+ "flow": {
+  "changes_on_main": 11,
+  "changes_per_hour": 15.02,
+  "pieces_waited": 11,
+  "retries": 18,
+  "wait_s_median": 93.57,
+  "wait_s_p95": 2322.55
+ },
+ "guard": {
+  "1": {
+   "added": 344,
+   "files": 7,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 26,
+   "test_added": 64
+  },
+  "2": {
+   "added": 311,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 36,
+   "test_added": 37
+  },
+  "3": {
+   "added": 287,
+   "files": 9,
+   "paths": [
+    "networkx/exception.py",
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 88,
+   "test_added": 22
+  },
+  "4": {
+   "added": 404,
+   "files": 10,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/readwrite/tests/test_gml.py",
+    "networkx/readwrite/tests/test_pajek.py"
+   ],
+   "removed": 78,
+   "test_added": 66
+  },
+  "5": {
+   "added": 321,
+   "files": 8,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 43,
+   "test_added": 28
+  },
+  "6": {
+   "added": 439,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/utils/decorators.py"
+   ],
+   "removed": 59,
+   "test_added": 32
+  },
+  "7": {
+   "added": 260,
+   "files": 5,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py"
+   ],
+   "removed": 148,
+   "test_added": 22
+  },
+  "8": {
+   "added": 197,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py"
+   ],
+   "removed": 146,
+   "test_added": 15
+  },
+  "9": {
+   "added": 269,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 168,
+   "test_added": 15
+  }
+ },
+ "handback_sha256": "6fd7b3122b8117411cc0ed4c0d009c7fabcf8fc0cece68b7701181214314281e",
+ "harness": "real",
+ "integrate_conflicts": 18,
+ "integrated_by_agent": 9,
+ "integration": {
+  "i1-parser-quoted-names": true,
+  "i10-file-line-errors": true,
+  "i11-file-compression": false,
+  "i12-header-file-bytes": true,
+  "i2-parser-graph-header": true,
+  "i3-parser-line-errors": true,
+  "i4-parser-line-ends": false,
+  "i5-writer-quoted-names": true,
+  "i6-writer-output-format": true,
+  "i7-writer-graph-header": false,
+  "i8-file-graph-header": true,
+  "i9-file-bytes": true
+ },
+ "integration_passed": 9,
+ "integration_total": 12,
+ "integrations": {
+  "1": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 420.63
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 500.91
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 594.67
+   }
+  ],
+  "2": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 380.37
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 473.94
+   }
+  ],
+  "3": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 511.01
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 682.05
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 787.39
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 869.2
+   }
+  ],
+  "4": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 308.65
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 392.13
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 556.68
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 653.15
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 2540.79
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 2631.2
+   }
+  ],
+  "5": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 539.97
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 722.19
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 806.18
+   },
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 906.1
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 1082.48
+   }
+  ],
+  "6": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 636.97
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 724.33
+   }
+  ],
+  "7": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 124.83
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 202.81
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 209.51
+   }
+  ],
+  "8": [
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 117.5
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 125.04
+   }
+  ],
+  "9": [
+   {
+    "exit": 1,
+    "status": "conflict",
+    "t_s": 233.01
+   },
+   {
+    "exit": 0,
+    "status": "integrated",
+    "t_s": 343.11
+   }
+  ]
+ },
+ "interventions": 0,
+ "kit": 2,
+ "land_conflicts": 0,
+ "limit_kills": [],
+ "limits": {
+  "claude_budget_usd": 1.5,
+  "max_tokens": 40000000,
+  "max_turns": 600,
+  "timeout_s": 7200
+ },
+ "log": [],
+ "long_tools": true,
+ "lost_lines": {
+  "per_agent": {
+   "1": 5,
+   "2": 19,
+   "3": 10,
+   "4": 0,
+   "5": 3,
+   "6": 6,
+   "7": 28,
+   "8": 33,
+   "9": 37
+  },
+  "total": 141
+ },
+ "merge_conflicts": 0,
+ "merges": [
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 1,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 2,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 3,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 4,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 5,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 6,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 7,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 8,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  },
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 9,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "on main"
+  }
+ ],
+ "models": {
+  "claude": [
+   "claude-sonnet-5-5"
+  ]
+ },
+ "n_tasks": 9,
+ "needs_human": 0,
+ "plan": {
+  "after": {
+   "1": [
+    7,
+    8
+   ],
+   "2": [
+    7,
+    8
+   ],
+   "3": [
+    7,
+    9
+   ],
+   "4": [
+    8
+   ],
+   "5": [
+    7,
+    9
+   ],
+   "6": [
+    9
+   ]
+  },
+  "file": "long-refactors-first.json",
+  "sha256": "d88f09476018a9ef4c0144e9f52cd7860d8cb7d4c7526667d5b5ade87d0e8662",
+  "starts": {
+   "1": {
+    "after": [
+     7,
+     8
+    ],
+    "after_on_main": {
+     "7": true,
+     "8": true
+    },
+    "base": "618420d9ce1a6e79d88666353d6cca1c67e18dfe",
+    "start_s": 214.25
+   },
+   "2": {
+    "after": [
+     7,
+     8
+    ],
+    "after_on_main": {
+     "7": true,
+     "8": true
+    },
+    "base": "618420d9ce1a6e79d88666353d6cca1c67e18dfe",
+    "start_s": 214.26
+   },
+   "3": {
+    "after": [
+     7,
+     9
+    ],
+    "after_on_main": {
+     "7": true,
+     "9": true
+    },
+    "base": "fb9ba51a9d1df4b6a79849bc3c8cd5c86df616b8",
+    "start_s": 348.77
+   },
+   "4": {
+    "after": [
+     8
+    ],
+    "after_on_main": {
+     "8": true
+    },
+    "base": "5c879b754b4d3fd7e4604bfbf4717d9f0876f6f9",
+    "start_s": 130.49
+   },
+   "5": {
+    "after": [
+     7,
+     9
+    ],
+    "after_on_main": {
+     "7": true,
+     "9": true
+    },
+    "base": "fb9ba51a9d1df4b6a79849bc3c8cd5c86df616b8",
+    "start_s": 348.74
+   },
+   "6": {
+    "after": [
+     9
+    ],
+    "after_on_main": {
+     "9": true
+    },
+    "base": "fb9ba51a9d1df4b6a79849bc3c8cd5c86df616b8",
+    "start_s": 348.77
+   },
+   "7": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.02
+   },
+   "8": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.02
+   },
+   "9": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.02
+   }
+  },
+  "waited_s": 1605.34
+ },
+ "preamble_sha256": "3d562305fc46e364513bb86f292d824f35e88d7e3194380dd39ef1b587546bdd",
+ "reacted": 0,
+ "rep": 51,
+ "repo": "networkx",
+ "run": "A2-networkx-long-r51-real-plan-long-refactors-first",
+ "set": "long",
+ "set_agents": 9,
+ "set_mix": [
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude"
+ ],
+ "setup_s": 1.93,
+ "started": "2026-12-05T18:10:39",
+ "status": "done",
+ "suite_green": true,
+ "suite_green_all": true,
+ "suite_green_pinned": true,
+ "suite_pinned_s": 64.22,
+ "suite_s": 60.22,
+ "suite_tail_all": "..... [ 87%]\n........................................................................ [ 88%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n..................................ssssssssssssssssssssssssssssssssssssss [ 95%]\nsss..................................................................... [ 96%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n.........................ss.s..s........................................ [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n..........................                                               [100%]\n9102 passed, 54 skipped, 741 xfailed in 59.05s\n",
+ "suite_tail_pinned": "%]\n........................................................................ [ 87%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n........................................................................ [ 94%]\n........sssssssssssssssssssssssssssssssssssssssss....................... [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n......................................................................ss [ 97%]\n.s..s................................................................... [ 98%]\n........................................................................ [ 99%]\n.......................................................................  [100%]\n9075 passed, 54 skipped, 741 xfailed in 63.01s (0:01:03)\n",
+ "tasks_on_main": 5,
+ "test_command": {
+  "1": {
+   "passed": true,
+   "runs": 4
+  },
+  "2": {
+   "passed": true,
+   "runs": 3
+  },
+  "3": {
+   "passed": true,
+   "runs": 8
+  },
+  "4": {
+   "passed": true,
+   "runs": 10
+  },
+  "5": {
+   "passed": true,
+   "runs": 8
+  },
+  "6": {
+   "passed": true,
+   "runs": 6
+  },
+  "7": {
+   "passed": true,
+   "runs": 4
+  },
+  "8": {
+   "passed": true,
+   "runs": 3
+  },
+  "9": {
+   "passed": true,
+   "runs": 3
+  }
+ },
+ "test_files_restored": [
+  "networkx/readwrite/tests/test_adjlist.py",
+  "networkx/readwrite/tests/test_edgelist.py",
+  "networkx/readwrite/tests/test_gml.py",
+  "networkx/readwrite/tests/test_pajek.py"
+ ],
+ "test_pad_s": 0.0,
+ "test_pad_scope": "suite",
+ "test_passed_agents": 9,
+ "tokens_cache_write": 500801,
+ "tokens_cached_in": 12011324,
+ "tokens_fresh_in": 501253,
+ "tokens_in": 12512577,
+ "tokens_out": 143176,
+ "tool_calls": 219,
+ "treeyard_sha256": "32d0bd4bb3af04506d36d1aee43f7bdd57a0b64d26cc500f00fc476c1cceeac1",
+ "treeyard_version": "treeyard 0.2.0",
+ "user_config_after": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_before": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_unchanged": true,
+ "wall_s": 2637.24,
+ "warned": 0,
+ "warned_pairs": [],
+ "warnings": {
+  "1": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "2": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "3": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "4": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "5": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "6": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "7": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "8": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "9": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  }
+ }
+}

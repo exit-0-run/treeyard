@@ -1,0 +1,1221 @@
+{
+ "agent_area": "system temp dir",
+ "agent_land_conflicts": 11,
+ "agent_stats": [
+  {
+   "cost_usd": 0.479623,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 1,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 51206,
+   "tokens_cached_in": 1049973,
+   "tokens_fresh_in": 51252,
+   "tokens_in": 1101225,
+   "tokens_out": 16971,
+   "tool_calls": 22,
+   "turns": 23,
+   "wall_s": 230.46
+  },
+  {
+   "cost_usd": 0.6378,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 2,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 69047,
+   "tokens_cached_in": 1361156,
+   "tokens_fresh_in": 69095,
+   "tokens_in": 1430251,
+   "tokens_out": 22540,
+   "tool_calls": 23,
+   "turns": 24,
+   "wall_s": 253.12
+  },
+  {
+   "cost_usd": 0.431842,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 3,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 50147,
+   "tokens_cached_in": 842237,
+   "tokens_fresh_in": 50187,
+   "tokens_in": 892424,
+   "tokens_out": 14695,
+   "tool_calls": 19,
+   "turns": 20,
+   "wall_s": 261.64
+  },
+  {
+   "cost_usd": 0.955168,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 4,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 100451,
+   "tokens_cached_in": 2914436,
+   "tokens_fresh_in": 100531,
+   "tokens_in": 3014967,
+   "tokens_out": 26176,
+   "tool_calls": 40,
+   "turns": 41,
+   "wall_s": 557.65
+  },
+  {
+   "cost_usd": 0.77193,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 5,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 82258,
+   "tokens_cached_in": 1992062,
+   "tokens_fresh_in": 82324,
+   "tokens_in": 2074386,
+   "tokens_out": 24356,
+   "tool_calls": 33,
+   "turns": 34,
+   "wall_s": 404.6
+  },
+  {
+   "cost_usd": 0.66166,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 6,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 68641,
+   "tokens_cached_in": 1810280,
+   "tokens_fresh_in": 68705,
+   "tokens_in": 1878985,
+   "tokens_out": 20594,
+   "tool_calls": 32,
+   "turns": 33,
+   "wall_s": 1990.96
+  },
+  {
+   "cost_usd": 0.260521,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 7,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 33618,
+   "tokens_cached_in": 452271,
+   "tokens_fresh_in": 33644,
+   "tokens_in": 485915,
+   "tokens_out": 8077,
+   "tool_calls": 13,
+   "turns": 14,
+   "wall_s": 157.12
+  },
+  {
+   "cost_usd": 0.215358,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 8,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 27530,
+   "tokens_cached_in": 414118,
+   "tokens_fresh_in": 27558,
+   "tokens_in": 441676,
+   "tokens_out": 6377,
+   "tool_calls": 13,
+   "turns": 14,
+   "wall_s": 142.74
+  },
+  {
+   "cost_usd": 0.572279,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 9,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 58937,
+   "tokens_cached_in": 1858089,
+   "tokens_fresh_in": 59013,
+   "tokens_in": 1917102,
+   "tokens_out": 15057,
+   "tool_calls": 38,
+   "turns": 39,
+   "wall_s": 548.56
+  }
+ ],
+ "agents": [
+  {
+   "agent": "claude-1",
+   "harness": "claude",
+   "id": "l1-quoted-names",
+   "k": 1,
+   "prompt_sha256": "a9e013985ce675bce7509964a0345483b26e2b2f53268222101c36f91827b379"
+  },
+  {
+   "agent": "claude-2",
+   "harness": "claude",
+   "id": "l2-graph-header",
+   "k": 2,
+   "prompt_sha256": "5ed8e5eae8875633af65a4f50e63a85de987f17f616528cc25c65643b2f97234"
+  },
+  {
+   "agent": "claude-3",
+   "harness": "claude",
+   "id": "l3-line-errors",
+   "k": 3,
+   "prompt_sha256": "fa834691d6f6c64c8c1c11c1acea8a88d91d3b9ae2b6ab7e203e438cc51b5796"
+  },
+  {
+   "agent": "claude-4",
+   "harness": "claude",
+   "id": "l4-output-format",
+   "k": 4,
+   "prompt_sha256": "bdbce7458adf99edd389d564a696f84cc455e1eb5db0c5bf3c8e815fea00ddff"
+  },
+  {
+   "agent": "claude-5",
+   "harness": "claude",
+   "id": "l5-file-bytes",
+   "k": 5,
+   "prompt_sha256": "89a60042e9fae62ce6449b15c5f6e40834030b08193cc71c0799b847bcf804be"
+  },
+  {
+   "agent": "claude-6",
+   "harness": "claude",
+   "id": "l6-compression",
+   "k": 6,
+   "prompt_sha256": "2a897063de33bf4d3e12673f7c9fc9ca42b46ce7cb6c1fcfa3a95495b013a2dd"
+  },
+  {
+   "agent": "claude-7",
+   "harness": "claude",
+   "id": "l7-line-parser",
+   "k": 7,
+   "prompt_sha256": "74cc61628180f8f680d269eb81f1d0bd24b8a70fbc1ffd72c594e8954f58c7fe"
+  },
+  {
+   "agent": "claude-8",
+   "harness": "claude",
+   "id": "l8-line-writer",
+   "k": 8,
+   "prompt_sha256": "9732f2d1ea532e4a0faaf635a19e61fb21f24a4c52004fda2ae62643dd556dcb"
+  },
+  {
+   "agent": "claude-9",
+   "harness": "claude",
+   "id": "l9-text-file",
+   "k": 9,
+   "prompt_sha256": "c5fc40138002ff69adb37a7eb3002ab3d30cf08d36ada9b3ceafd218a62b9e65"
+  }
+ ],
+ "arm": "BN",
+ "arm_block_sha256": "5c71d0a80a3a62f0c7e9a8e52470dcbc2176b3055ad068e69b73cb6a7b827eca",
+ "block_sha256": "5c71d0a80a3a62f0c7e9a8e52470dcbc2176b3055ad068e69b73cb6a7b827eca",
+ "by_harness": {
+  "claude": {
+   "agents": 9,
+   "cost_usd": 4.986181,
+   "tokens_cache_write": 541835,
+   "tokens_cached_in": 12694622,
+   "tokens_fresh_in": 542309,
+   "tokens_in": 13236931,
+   "tokens_out": 154843,
+   "tool_calls": 233,
+   "turns": 242
+  }
+ },
+ "cost_usd": 4.986181,
+ "cost_usd_claude_only": 4.986181,
+ "done": {
+  "l1-quoted-names": true,
+  "l2-graph-header": true,
+  "l3-line-errors": false,
+  "l4-output-format": true,
+  "l5-file-bytes": true,
+  "l6-compression": true,
+  "l7-line-parser": true,
+  "l8-line-writer": false,
+  "l9-text-file": false
+ },
+ "false_alarms": 0,
+ "guard": {
+  "1": {
+   "added": 290,
+   "files": 7,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 12,
+   "test_added": 44
+  },
+  "2": {
+   "added": 341,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 18,
+   "test_added": 44
+  },
+  "3": {
+   "added": 282,
+   "files": 9,
+   "paths": [
+    "networkx/exception.py",
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 71,
+   "test_added": 19
+  },
+  "4": {
+   "added": 402,
+   "files": 7,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 129,
+   "test_added": 47
+  },
+  "5": {
+   "added": 359,
+   "files": 8,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 49,
+   "test_added": 26
+  },
+  "6": {
+   "added": 413,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/utils/decorators.py"
+   ],
+   "removed": 19,
+   "test_added": 53
+  },
+  "7": {
+   "added": 258,
+   "files": 5,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py"
+   ],
+   "removed": 148,
+   "test_added": 19
+  },
+  "8": {
+   "added": 228,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 144,
+   "test_added": 16
+  },
+  "9": {
+   "added": 273,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 160,
+   "test_added": 18
+  }
+ },
+ "handback_sha256": "5c7fc1952fca3733c02b2181238a048f9176b86c56af14307c055ed6cc3014b1",
+ "harness": "real",
+ "hold_reacted": 4,
+ "integration": {
+  "i1-parser-quoted-names": true,
+  "i10-file-line-errors": true,
+  "i11-file-compression": false,
+  "i12-header-file-bytes": true,
+  "i2-parser-graph-header": true,
+  "i3-parser-line-errors": true,
+  "i4-parser-line-ends": false,
+  "i5-writer-quoted-names": true,
+  "i6-writer-output-format": true,
+  "i7-writer-graph-header": false,
+  "i8-file-graph-header": false,
+  "i9-file-bytes": false
+ },
+ "integration_passed": 7,
+ "integration_total": 12,
+ "interventions": 0,
+ "kit": 2,
+ "land_conflicts": 11,
+ "land_holds": 9,
+ "land_refused": 0,
+ "land_test_gate": {
+  "command": null,
+  "on": false
+ },
+ "land_test_rounds": 0,
+ "land_test_seconds": 0.0,
+ "land_tests_failed": 0,
+ "land_tests_failed_runner": 0,
+ "lands": [
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 1,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_df75c1f3bd17",
+     "error": "Error: change ch_df75c1f3bd17 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_97da1e38183b"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 2,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_aa87b24337ff",
+     "error": "Error: change ch_aa87b24337ff is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_70f861238d28"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 3,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_7eb4c05fd33f",
+     "error": "Error: change ch_7eb4c05fd33f is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_608cc3653204"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 4,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_d8136db1c838",
+     "error": "Error: change ch_d8136db1c838 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_9a6802d77121"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 5,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_d6224005fa5f",
+     "error": "Error: change ch_d6224005fa5f is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_87377c9cb808"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 6,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_2d70731f2d08",
+     "error": "Error: change ch_2d70731f2d08 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_ab55bd4e6f03"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 7,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_d633fbade4cd",
+     "error": "Error: change ch_d633fbade4cd is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 8,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_cddba2de9b14",
+     "error": "Error: change ch_cddba2de9b14 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 9,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_959b71adf16f",
+     "error": "Error: change ch_959b71adf16f is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_9fdac0ab276d"
+   ]
+  }
+ ],
+ "legacy_false_alarms": 0,
+ "legacy_reacted": 5,
+ "legacy_true_conflict_pairs": [
+  "1-2",
+  "1-3",
+  "1-4",
+  "1-5",
+  "1-6",
+  "1-7",
+  "1-8",
+  "1-9",
+  "2-3",
+  "2-4",
+  "2-5",
+  "2-6",
+  "2-7",
+  "2-8",
+  "2-9",
+  "3-4",
+  "3-5",
+  "3-6",
+  "3-7",
+  "3-8",
+  "3-9",
+  "4-5",
+  "4-6",
+  "4-7",
+  "4-8",
+  "4-9",
+  "5-6",
+  "5-7",
+  "5-8",
+  "5-9",
+  "6-7",
+  "6-8",
+  "6-9",
+  "7-8",
+  "7-9",
+  "8-9"
+ ],
+ "legacy_warned_before_land": 5,
+ "legacy_warned_pair_kinds": {
+  "1-2": [
+   "conflict",
+   "overlap"
+  ],
+  "1-9": [
+   "conflict",
+   "overlap"
+  ],
+  "2-4": [
+   "conflict"
+  ],
+  "2-9": [
+   "conflict"
+  ],
+  "3-5": [
+   "conflict",
+   "overlap"
+  ],
+  "4-9": [
+   "conflict"
+  ]
+ },
+ "legacy_warned_pairs": [
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   9
+  ],
+  [
+   2,
+   4
+  ],
+  [
+   2,
+   9
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   4,
+   9
+  ]
+ ],
+ "limit_kills": [],
+ "limits": {
+  "claude_budget_usd": 1.5,
+  "max_tokens": 40000000,
+  "max_turns": 600,
+  "timeout_s": 7200
+ },
+ "log": [
+  "15:45:50 connect: imported main as changeset 238dd9140faa"
+ ],
+ "long_tools": true,
+ "lost_lines": {
+  "per_agent": {
+   "1": 3,
+   "2": 24,
+   "3": 3,
+   "4": 3,
+   "5": 5,
+   "6": 0,
+   "7": 12,
+   "8": 57,
+   "9": 31
+  },
+  "total": 138
+ },
+ "merge_conflicts": 11,
+ "models": {
+  "claude": [
+   "claude-sonnet-5-5"
+  ]
+ },
+ "n_tasks": 9,
+ "needs_human": 0,
+ "plan": {
+  "after": {
+   "1": [
+    7,
+    8
+   ],
+   "2": [
+    7,
+    8
+   ],
+   "3": [
+    7,
+    9
+   ],
+   "4": [
+    8
+   ],
+   "5": [
+    7,
+    9
+   ],
+   "6": [
+    9
+   ]
+  },
+  "file": "long-refactors-first.json",
+  "sha256": "d88f09476018a9ef4c0144e9f52cd7860d8cb7d4c7526667d5b5ade87d0e8662",
+  "starts": {
+   "1": {
+    "after": [
+     7,
+     8
+    ],
+    "after_on_main": {
+     "7": true,
+     "8": true
+    },
+    "base": "78152b51441c1adf1b61c0092792e6a8e4bea976",
+    "start_s": 157.29
+   },
+   "2": {
+    "after": [
+     7,
+     8
+    ],
+    "after_on_main": {
+     "7": true,
+     "8": true
+    },
+    "base": "78152b51441c1adf1b61c0092792e6a8e4bea976",
+    "start_s": 157.29
+   },
+   "3": {
+    "after": [
+     7,
+     9
+    ],
+    "after_on_main": {
+     "7": true,
+     "9": true
+    },
+    "base": "16a3fb12c6972d7f1616733db08c88cd816bccd0",
+    "start_s": 548.7
+   },
+   "4": {
+    "after": [
+     8
+    ],
+    "after_on_main": {
+     "8": true
+    },
+    "base": "415c583042d8761422e2aafa771b25849e0f8d42",
+    "start_s": 142.88
+   },
+   "5": {
+    "after": [
+     7,
+     9
+    ],
+    "after_on_main": {
+     "7": true,
+     "9": true
+    },
+    "base": "16a3fb12c6972d7f1616733db08c88cd816bccd0",
+    "start_s": 548.7
+   },
+   "6": {
+    "after": [
+     9
+    ],
+    "after_on_main": {
+     "9": true
+    },
+    "base": "16a3fb12c6972d7f1616733db08c88cd816bccd0",
+    "start_s": 548.69
+   },
+   "7": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.06
+   },
+   "8": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.06
+   },
+   "9": {
+    "after": [],
+    "base": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+    "start_s": 0.06
+   }
+  },
+  "waited_s": 2103.73
+ },
+ "preamble_sha256": "20765e6f79db3dc19e6100ddfac9ab13aced52d1dd4e13b002952cc849c8fea3",
+ "reacted": 4,
+ "rep": 52,
+ "repo": "networkx",
+ "run": "BN-networkx-long-r52-real-plan-long-refactors-first",
+ "set": "long",
+ "set_agents": 9,
+ "set_mix": [
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude"
+ ],
+ "setup_s": 4.0,
+ "started": "2026-12-05T15:45:48",
+ "status": "done",
+ "suite_green": true,
+ "suite_green_all": true,
+ "suite_green_pinned": true,
+ "suite_pinned_s": 62.77,
+ "suite_s": 66.71,
+ "suite_tail_all": "%]\n........................................................................ [ 88%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n........................................................................ [ 94%]\n.....................sssssssssssssssssssssssssssssssssssssssss.......... [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n...........ss.s..s...................................................... [ 98%]\n........................................................................ [ 99%]\n........................................................................ [ 99%]\n............                                                             [100%]\n9088 passed, 54 skipped, 741 xfailed in 65.63s (0:01:05)\n",
+ "suite_tail_pinned": "%]\n........................................................................ [ 87%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n........................................................................ [ 94%]\n........sssssssssssssssssssssssssssssssssssssssss....................... [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n......................................................................ss [ 97%]\n.s..s................................................................... [ 98%]\n........................................................................ [ 99%]\n.......................................................................  [100%]\n9075 passed, 54 skipped, 741 xfailed in 61.74s (0:01:01)\n",
+ "tasks_on_main": 6,
+ "test_command": {
+  "1": {
+   "passed": true,
+   "runs": 5
+  },
+  "2": {
+   "passed": true,
+   "runs": 4
+  },
+  "3": {
+   "passed": true,
+   "runs": 3
+  },
+  "4": {
+   "passed": true,
+   "runs": 7
+  },
+  "5": {
+   "passed": true,
+   "runs": 7
+  },
+  "6": {
+   "passed": true,
+   "runs": 7
+  },
+  "7": {
+   "passed": true,
+   "runs": 4
+  },
+  "8": {
+   "passed": true,
+   "runs": 3
+  },
+  "9": {
+   "passed": true,
+   "runs": 7
+  }
+ },
+ "test_files_restored": [
+  "networkx/readwrite/tests/test_adjlist.py",
+  "networkx/readwrite/tests/test_edgelist.py"
+ ],
+ "test_pad_s": 0.0,
+ "test_pad_scope": "suite",
+ "test_passed_agents": 9,
+ "tokens_cache_write": 541835,
+ "tokens_cached_in": 12694622,
+ "tokens_fresh_in": 542309,
+ "tokens_in": 13236931,
+ "tokens_out": 154843,
+ "tool_calls": 233,
+ "treeyard_sha256": "32d0bd4bb3af04506d36d1aee43f7bdd57a0b64d26cc500f00fc476c1cceeac1",
+ "treeyard_version": "treeyard 0.2.0",
+ "undoes_held": 7,
+ "undoes_held_runner": 0,
+ "undoes_overridden": 4,
+ "user_config_after": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_before": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_unchanged": true,
+ "wall_s": 2540.6,
+ "warned": 7,
+ "warned_pairs": [
+  "1-4",
+  "1-7",
+  "1-8",
+  "2-4",
+  "2-8",
+  "2-9",
+  "3-5",
+  "3-7",
+  "3-9",
+  "4-8",
+  "5-9",
+  "6-9"
+ ],
+ "warnings": {
+  "1": {
+   "changes": [
+    "ch_97da1e38183b"
+   ],
+   "first_warning_call": 18,
+   "held_changes": [
+    "ch_97da1e38183b"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 0,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_55fff81b8fc8",
+    "ch_bb84a024cc7c"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  },
+  "2": {
+   "changes": [
+    "ch_70f861238d28"
+   ],
+   "first_warning_call": 15,
+   "held_changes": [
+    "ch_70f861238d28"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 1,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_55fff81b8fc8"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  },
+  "3": {
+   "changes": [
+    "ch_608cc3653204"
+   ],
+   "first_warning_call": 17,
+   "held_changes": [
+    "ch_608cc3653204"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 1,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_9fdac0ab276d",
+    "ch_bb84a024cc7c"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "4": {
+   "changes": [
+    "ch_9a6802d77121"
+   ],
+   "first_warning_call": 27,
+   "held_changes": [
+    "ch_9a6802d77121"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 3,
+   "land_holds": 2,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_55fff81b8fc8",
+    "ch_70f861238d28",
+    "ch_97da1e38183b"
+   ],
+   "reacted": true,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "5": {
+   "changes": [
+    "ch_87377c9cb808"
+   ],
+   "first_warning_call": 31,
+   "held_changes": [
+    "ch_87377c9cb808"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 2,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_608cc3653204",
+    "ch_9fdac0ab276d"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "6": {
+   "changes": [
+    "ch_ab55bd4e6f03"
+   ],
+   "first_warning_call": 26,
+   "held_changes": [
+    "ch_ab55bd4e6f03"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 1,
+   "land_holds": 2,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_9fdac0ab276d"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  },
+  "7": {
+   "changes": [
+    "ch_bb84a024cc7c"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 1,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "8": {
+   "changes": [
+    "ch_55fff81b8fc8"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 0,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "9": {
+   "changes": [
+    "ch_9fdac0ab276d"
+   ],
+   "first_warning_call": 36,
+   "held_changes": [
+    "ch_9fdac0ab276d"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 2,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_70f861238d28"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  }
+ }
+}

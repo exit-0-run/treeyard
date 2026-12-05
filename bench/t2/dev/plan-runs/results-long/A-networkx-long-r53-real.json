@@ -1,0 +1,950 @@
+{
+ "agent_area": "system temp dir",
+ "agent_stats": [
+  {
+   "cost_usd": 0.424373,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 1,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 44129,
+   "tokens_cached_in": 496394,
+   "tokens_fresh_in": 44153,
+   "tokens_in": 540547,
+   "tokens_out": 19817,
+   "tool_calls": 12,
+   "turns": 13,
+   "wall_s": 361.44
+  },
+  {
+   "cost_usd": 0.631133,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 2,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 62251,
+   "tokens_cached_in": 1606136,
+   "tokens_fresh_in": 62309,
+   "tokens_in": 1668445,
+   "tokens_out": 22140,
+   "tool_calls": 28,
+   "turns": 30,
+   "wall_s": 467.24
+  },
+  {
+   "cost_usd": 0.565441,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 3,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 55587,
+   "tokens_cached_in": 1421285,
+   "tokens_fresh_in": 55649,
+   "tokens_in": 1476934,
+   "tokens_out": 20084,
+   "tool_calls": 29,
+   "turns": 31,
+   "wall_s": 695.2
+  },
+  {
+   "cost_usd": 0.713242,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 4,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 71293,
+   "tokens_cached_in": 1940548,
+   "tokens_fresh_in": 71361,
+   "tokens_in": 2011909,
+   "tokens_out": 23388,
+   "tool_calls": 33,
+   "turns": 35,
+   "wall_s": 343.14
+  },
+  {
+   "cost_usd": 0.803146,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 5,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 80756,
+   "tokens_cached_in": 2225083,
+   "tokens_fresh_in": 80828,
+   "tokens_in": 2305911,
+   "tokens_out": 25747,
+   "tool_calls": 34,
+   "turns": 36,
+   "wall_s": 491.53
+  },
+  {
+   "cost_usd": 0.538913,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 6,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 57398,
+   "tokens_cached_in": 1276429,
+   "tokens_fresh_in": 57452,
+   "tokens_in": 1333881,
+   "tokens_out": 18157,
+   "tool_calls": 26,
+   "turns": 28,
+   "wall_s": 296.58
+  },
+  {
+   "cost_usd": 0.626503,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 7,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 63273,
+   "tokens_cached_in": 884390,
+   "tokens_fresh_in": 63309,
+   "tokens_in": 947699,
+   "tokens_out": 28490,
+   "tool_calls": 20,
+   "turns": 22,
+   "wall_s": 539.32
+  },
+  {
+   "cost_usd": 0.400897,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 8,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 46780,
+   "tokens_cached_in": 841627,
+   "tokens_fresh_in": 46822,
+   "tokens_in": 888449,
+   "tokens_out": 12953,
+   "tool_calls": 21,
+   "turns": 23,
+   "wall_s": 267.14
+  },
+  {
+   "cost_usd": 0.811741,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 9,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 79892,
+   "tokens_cached_in": 2399884,
+   "tokens_fresh_in": 79974,
+   "tokens_in": 2479858,
+   "tokens_out": 25202,
+   "tool_calls": 39,
+   "turns": 41,
+   "wall_s": 657.48
+  }
+ ],
+ "agents": [
+  {
+   "agent": "claude-1",
+   "harness": "claude",
+   "id": "l1-quoted-names",
+   "k": 1,
+   "prompt_sha256": "5662f7e79e03a6c9d9b1d04be38ed13a06e40685c8bd48c897c89bc9a38d0a0f"
+  },
+  {
+   "agent": "claude-2",
+   "harness": "claude",
+   "id": "l2-graph-header",
+   "k": 2,
+   "prompt_sha256": "cccc8dc201e1a1c3cd1d8afbde814eff29bae4e70d01a807f193d007f9b7e7e6"
+  },
+  {
+   "agent": "claude-3",
+   "harness": "claude",
+   "id": "l3-line-errors",
+   "k": 3,
+   "prompt_sha256": "131258c43a604a46e2226361206a12e460388e274fce12c253750d80b51a989c"
+  },
+  {
+   "agent": "claude-4",
+   "harness": "claude",
+   "id": "l4-output-format",
+   "k": 4,
+   "prompt_sha256": "1128e044cba7c409bf7039be98c382c833a0924c1d41572b495759fd0eeefe5d"
+  },
+  {
+   "agent": "claude-5",
+   "harness": "claude",
+   "id": "l5-file-bytes",
+   "k": 5,
+   "prompt_sha256": "320cfe73d1af7ca51f7a7a91c51f099de4f9f2b21d155b0fcf810eacfe1aee17"
+  },
+  {
+   "agent": "claude-6",
+   "harness": "claude",
+   "id": "l6-compression",
+   "k": 6,
+   "prompt_sha256": "759e5a7aa0c86a0be98ee923e316c3d674156cbc4c184cbc9b21d190fec2651a"
+  },
+  {
+   "agent": "claude-7",
+   "harness": "claude",
+   "id": "l7-line-parser",
+   "k": 7,
+   "prompt_sha256": "159684bfd81190a3220f5d6bdeacbe84b43368b2c6e578ba2c4c17df19b703bd"
+  },
+  {
+   "agent": "claude-8",
+   "harness": "claude",
+   "id": "l8-line-writer",
+   "k": 8,
+   "prompt_sha256": "3ad3e76ed0f3989f692320e479023435dcfefcde948da956607213947fc31a7d"
+  },
+  {
+   "agent": "claude-9",
+   "harness": "claude",
+   "id": "l9-text-file",
+   "k": 9,
+   "prompt_sha256": "7dafe6a562647f399c743068a454b34c5c0b9ab6b7c17575ae65637236aad286"
+  }
+ ],
+ "arm": "A",
+ "by_harness": {
+  "claude": {
+   "agents": 9,
+   "cost_usd": 5.515389,
+   "tokens_cache_write": 561359,
+   "tokens_cached_in": 13091776,
+   "tokens_fresh_in": 561857,
+   "tokens_in": 13653633,
+   "tokens_out": 195978,
+   "tool_calls": 242,
+   "turns": 259
+  }
+ },
+ "conflict_work": {
+  "claude_seconds": 1492.6,
+  "claude_seconds_total": 4102.6,
+  "claude_usd": 2.4317,
+  "claude_usd_total": 5.5154,
+  "episodes": 8,
+  "per_agent": [
+   {
+    "episodes": 0,
+    "k": 1,
+    "seconds": 0.0,
+    "usd": 0.0
+   },
+   {
+    "episodes": 1,
+    "k": 2,
+    "seconds": 183.5,
+    "usd": 0.23
+   },
+   {
+    "episodes": 1,
+    "k": 3,
+    "seconds": 82.4,
+    "usd": 0.1105
+   },
+   {
+    "episodes": 1,
+    "k": 4,
+    "seconds": 79.4,
+    "usd": 0.3541
+   },
+   {
+    "episodes": 1,
+    "k": 5,
+    "seconds": 211.6,
+    "usd": 0.3735
+   },
+   {
+    "episodes": 1,
+    "k": 6,
+    "seconds": 41.0,
+    "usd": 0.1715
+   },
+   {
+    "episodes": 1,
+    "k": 7,
+    "seconds": 389.8,
+    "usd": 0.4644
+   },
+   {
+    "episodes": 1,
+    "k": 8,
+    "seconds": 124.9,
+    "usd": 0.2391
+   },
+   {
+    "episodes": 1,
+    "k": 9,
+    "seconds": 379.9,
+    "usd": 0.4885
+   }
+  ],
+  "share_of_claude_seconds": 0.3638,
+  "share_of_claude_usd": 0.4409
+ },
+ "cost_usd": 5.515389,
+ "cost_usd_claude_only": 5.515389,
+ "done": {
+  "l1-quoted-names": true,
+  "l2-graph-header": true,
+  "l3-line-errors": false,
+  "l4-output-format": true,
+  "l5-file-bytes": true,
+  "l6-compression": true,
+  "l7-line-parser": true,
+  "l8-line-writer": true,
+  "l9-text-file": false
+ },
+ "false_alarms": 0,
+ "flow": {
+  "changes_on_main": 9,
+  "changes_per_hour": 15.33,
+  "pieces_waited": 0,
+  "retries": 0,
+  "wait_s_median": null,
+  "wait_s_p95": null
+ },
+ "guard": {
+  "1": {
+   "added": 345,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_quoting.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 65,
+   "test_added": 58
+  },
+  "2": {
+   "added": 383,
+   "files": 5,
+   "paths": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 23,
+   "test_added": 73
+  },
+  "3": {
+   "added": 345,
+   "files": 7,
+   "paths": [
+    "networkx/exception.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/tests/test_exceptions.py"
+   ],
+   "removed": 82,
+   "test_added": 0
+  },
+  "4": {
+   "added": 436,
+   "files": 10,
+   "paths": [
+    "networkx/readwrite/_text_options.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/readwrite/tests/test_gml.py",
+    "networkx/readwrite/tests/test_pajek.py"
+   ],
+   "removed": 32,
+   "test_added": 70
+  },
+  "5": {
+   "added": 394,
+   "files": 10,
+   "paths": [
+    "networkx/readwrite/_textio.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/readwrite/tests/test_leda.py",
+    "networkx/readwrite/tests/test_pajek.py"
+   ],
+   "removed": 30,
+   "test_added": 80
+  },
+  "6": {
+   "added": 383,
+   "files": 13,
+   "paths": [
+    "networkx/readwrite/_compression.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/utils/decorators.py"
+   ],
+   "removed": 4,
+   "test_added": 33
+  },
+  "7": {
+   "added": 404,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_lineparser.py",
+    "networkx/readwrite/_quoting.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "removed": 247,
+   "test_added": 17
+  },
+  "8": {
+   "added": 274,
+   "files": 6,
+   "paths": [
+    "networkx/readwrite/_linewriter.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py"
+   ],
+   "removed": 194,
+   "test_added": 15
+  },
+  "9": {
+   "added": 355,
+   "files": 12,
+   "paths": [
+    "networkx/readwrite/_textfile.py",
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py",
+    "networkx/readwrite/tests/test_textfile.py"
+   ],
+   "removed": 258,
+   "test_added": 23
+  }
+ },
+ "handback_sha256": "6fd7b3122b8117411cc0ed4c0d009c7fabcf8fc0cece68b7701181214314281e",
+ "harness": "real",
+ "integration": {
+  "i1-parser-quoted-names": true,
+  "i10-file-line-errors": true,
+  "i11-file-compression": false,
+  "i12-header-file-bytes": true,
+  "i2-parser-graph-header": true,
+  "i3-parser-line-errors": true,
+  "i4-parser-line-ends": true,
+  "i5-writer-quoted-names": true,
+  "i6-writer-output-format": true,
+  "i7-writer-graph-header": true,
+  "i8-file-graph-header": true,
+  "i9-file-bytes": false
+ },
+ "integration_passed": 10,
+ "integration_total": 12,
+ "interventions": 0,
+ "kit": 2,
+ "land_conflicts": 0,
+ "limit_kills": [],
+ "limits": {
+  "claude_budget_usd": 1.5,
+  "max_tokens": 40000000,
+  "max_turns": 600,
+  "timeout_s": 7200
+ },
+ "log": [],
+ "long_tools": true,
+ "lost_lines": {
+  "per_agent": {
+   "1": 67,
+   "2": 57,
+   "3": 83,
+   "4": 47,
+   "5": 50,
+   "6": 14,
+   "7": 0,
+   "8": 0,
+   "9": 0
+  },
+  "total": 318
+ },
+ "merge_conflicts": 8,
+ "merges": [
+  {
+   "conflict": false,
+   "conflict_files": [],
+   "handback": null,
+   "intervention": false,
+   "k": 1,
+   "left_out": false,
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "intervention": false,
+   "k": 2,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/tests/test_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_adjlist.py\nAuto-merging networkx/readwrite/tests/test_edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_edgelist.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py"
+   ],
+   "intervention": false,
+   "k": 3,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "intervention": false,
+   "k": 4,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/pajek.py\nCONFLICT (content): Merge conflict in networkx/readwrite/pajek.py\nAuto-merging networkx/readwrite/tests/test_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_adjlist.py\nAuto-merging networkx/readwrite/tests/test_edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_edgelist.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/readwrite/tests/test_pajek.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py",
+    "networkx/readwrite/tests/test_pajek.py"
+   ],
+   "intervention": false,
+   "k": 5,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/leda.py\nCONFLICT (content): Merge conflict in networkx/readwrite/leda.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/pajek.py\nCONFLICT (content): Merge conflict in networkx/readwrite/pajek.py\nAuto-merging networkx/readwrite/tests/test_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_adjlist.py\nAuto-merging networkx/readwrite/tests/test_edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_edgelist.py\nAuto-merging networkx/readwrite/tests/test_pajek.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_pajek.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "intervention": false,
+   "k": 6,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/gml.py\nCONFLICT (content): Merge conflict in networkx/readwrite/gml.py\nAuto-merging networkx/readwrite/leda.py\nCONFLICT (content): Merge conflict in networkx/readwrite/leda.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/pajek.py\nCONFLICT (content): Merge conflict in networkx/readwrite/pajek.py\nAuto-merging networkx/readwrite/tests/test_edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_edgelist.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/tests/test_edgelist.py"
+   ],
+   "intervention": false,
+   "k": 7,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/tests/test_edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_edgelist.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/tests/test_adjlist.py"
+   ],
+   "intervention": false,
+   "k": 8,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/pajek.py\nCONFLICT (content): Merge conflict in networkx/readwrite/pajek.py\nAuto-merging networkx/readwrite/tests/test_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/tests/test_adjlist.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  },
+  {
+   "conflict": true,
+   "conflict_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py"
+   ],
+   "handback": "resolved",
+   "handback_files": [
+    "networkx/readwrite/adjlist.py",
+    "networkx/readwrite/edgelist.py",
+    "networkx/readwrite/gexf.py",
+    "networkx/readwrite/gml.py",
+    "networkx/readwrite/graph6.py",
+    "networkx/readwrite/graphml.py",
+    "networkx/readwrite/leda.py",
+    "networkx/readwrite/multiline_adjlist.py",
+    "networkx/readwrite/pajek.py",
+    "networkx/readwrite/sparse6.py"
+   ],
+   "intervention": false,
+   "k": 9,
+   "left_out": false,
+   "merge_output": "Auto-merging networkx/readwrite/adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/adjlist.py\nAuto-merging networkx/readwrite/edgelist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/edgelist.py\nAuto-merging networkx/readwrite/gexf.py\nCONFLICT (content): Merge conflict in networkx/readwrite/gexf.py\nAuto-merging networkx/readwrite/gml.py\nCONFLICT (content): Merge conflict in networkx/readwrite/gml.py\nAuto-merging networkx/readwrite/graph6.py\nCONFLICT (content): Merge conflict in networkx/readwrite/graph6.py\nAuto-merging networkx/readwrite/graphml.py\nCONFLICT (content): Merge conflict in networkx/readwrite/graphml.py\nAuto-merging networkx/readwrite/leda.py\nCONFLICT (content): Merge conflict in networkx/readwrite/leda.py\nAuto-merging networkx/readwrite/multiline_adjlist.py\nCONFLICT (content): Merge conflict in networkx/readwrite/multiline_adjlist.py\nAuto-merging networkx/readwrite/pajek.py\nCONFLICT (content): Merge conflict in networkx/readwrite/pajek.py\nAuto-merging networkx/readwrite/sparse6.py\nCONFLICT (content): Merge conflict in networkx/readwrite/sparse6.py\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "needs_human": false,
+   "skipped_paths": [],
+   "status": "merged"
+  }
+ ],
+ "models": {
+  "claude": [
+   "claude-sonnet-5-5"
+  ]
+ },
+ "n_tasks": 9,
+ "needs_human": 0,
+ "preamble_sha256": "3d562305fc46e364513bb86f292d824f35e88d7e3194380dd39ef1b587546bdd",
+ "reacted": 0,
+ "rep": 53,
+ "repo": "networkx",
+ "run": "A-networkx-long-r53-real",
+ "set": "long",
+ "set_agents": 9,
+ "set_mix": [
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude"
+ ],
+ "setup_s": 2.29,
+ "started": "2026-12-05T21:46:33",
+ "status": "done",
+ "suite_green": true,
+ "suite_green_all": true,
+ "suite_green_pinned": true,
+ "suite_pinned_s": 64.83,
+ "suite_s": 68.93,
+ "suite_tail_all": "%]\n........................................................................ [ 88%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n......................................ssssssssssssssssssssssssssssssssss [ 95%]\nsssssss................................................................. [ 96%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n.................................ss.s..s................................ [ 98%]\n........................................................................ [ 98%]\n........................................................................ [ 99%]\n..................................                                       [100%]\n9110 passed, 54 skipped, 741 xfailed in 67.72s (0:01:07)\n",
+ "suite_tail_pinned": "%]\n........................................................................ [ 87%]\n........................................................................ [ 88%]\n........................................................................ [ 89%]\n........................................................................ [ 89%]\n........................................................................ [ 90%]\n........................................................................ [ 91%]\n........................................................................ [ 91%]\n........................................................................ [ 92%]\n........................................................................ [ 93%]\n........................................................................ [ 94%]\n........................................................................ [ 94%]\n........sssssssssssssssssssssssssssssssssssssssss....................... [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 97%]\n.......................................................................s [ 97%]\ns.s..s.................................................................. [ 98%]\n........................................................................ [ 99%]\n........................................................................ [100%]\n9076 passed, 54 skipped, 741 xfailed in 63.68s (0:01:03)\n",
+ "tasks_on_main": 7,
+ "test_command": {
+  "1": {
+   "passed": true,
+   "runs": 3
+  },
+  "2": {
+   "passed": true,
+   "runs": 4
+  },
+  "3": {
+   "passed": true,
+   "runs": 11
+  },
+  "4": {
+   "passed": true,
+   "runs": 2
+  },
+  "5": {
+   "passed": true,
+   "runs": 6
+  },
+  "6": {
+   "passed": true,
+   "runs": 3
+  },
+  "7": {
+   "passed": true,
+   "runs": 5
+  },
+  "8": {
+   "passed": true,
+   "runs": 5
+  },
+  "9": {
+   "passed": true,
+   "runs": 8
+  }
+ },
+ "test_files_restored": [
+  "networkx/readwrite/tests/test_adjlist.py",
+  "networkx/readwrite/tests/test_edgelist.py",
+  "networkx/readwrite/tests/test_gml.py",
+  "networkx/readwrite/tests/test_leda.py",
+  "networkx/readwrite/tests/test_pajek.py",
+  "networkx/readwrite/tests/test_textfile.py"
+ ],
+ "test_pad_s": 0.0,
+ "test_pad_scope": "suite",
+ "test_passed_agents": 9,
+ "tokens_cache_write": 561359,
+ "tokens_cached_in": 13091776,
+ "tokens_fresh_in": 561857,
+ "tokens_in": 13653633,
+ "tokens_out": 195978,
+ "tool_calls": 242,
+ "treeyard_sha256": "32d0bd4bb3af04506d36d1aee43f7bdd57a0b64d26cc500f00fc476c1cceeac1",
+ "treeyard_version": "treeyard 0.2.0",
+ "user_config_after": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_before": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_unchanged": true,
+ "wall_s": 2113.01,
+ "warned": 0,
+ "warned_pairs": [],
+ "warnings": {
+  "1": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "2": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "3": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "4": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "5": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "6": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "7": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "8": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  },
+  "9": {
+   "first_warning_call": null,
+   "kinds": [],
+   "others": [],
+   "reacted": false,
+   "warned": false,
+   "with_main": false
+  }
+ }
+}
