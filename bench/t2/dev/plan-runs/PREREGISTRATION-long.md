@@ -69,7 +69,8 @@ the pilot's status and the cost of earlier attempts in the forecast) are in this
 ## Stops
 
 - `series_long.py` starts no run when the Claude cost so far (list price, on the subscription) plus the dearest
-  run so far would pass 60 USD, the pilot and any earlier attempt included: a forecast, not a bound.
+  run so far would pass 80 USD, the pilot and any earlier attempt included: a forecast, not a bound. (60 USD
+  before the pilot; the pilot cost 4.39 USD, so 16 runs need about 70.)
 - A run that ends with status `stopped` ends the series; the cause is fixed and written here before a rerun,
   and its run file is kept in `results-long/attempts/`.
 - No run is dropped for its result.
@@ -78,3 +79,10 @@ the pilot's status and the cost of earlier attempts in the forecast) are in this
 
 - Kit: branch `plan-waves`. Binary `target/debug/treeyard` 0.2.0, sha256
   `32d0bd4bb3af04506d36d1aee43f7bdd57a0b64d26cc500f00fc476c1cceeac1`. Plan sha256 `d88f09476018a9ef4c0144e9f52cd7860d8cb7d4c7526667d5b5ade87d0e8662`. Claude Code 2.1.337.
+
+## History
+
+- 2026-12-05, pilot (BN+plan, repetition 50, not counted): done, 1115 s, 10.94 M tokens, 4.39 USD, 5/9 tasks
+  (l2, l3 and the refactors l8 and l9 failed their hidden tests), 10/12 integration tests, green suite, 11 land
+  conflicts, no limit kill; the agents started in plan order, every earlier task on main. After it only the
+  budget line changed (60 to 80 USD).
