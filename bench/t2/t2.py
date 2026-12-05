@@ -1878,7 +1878,7 @@ def real_command(harness, prompt, a, c, limits, resume_msg=None, session=None, p
         if c["arm"] in NATIVE_ARMS:
             # The `start` directory is in the box's TMPDIR, outside the cwd: the agent edits it with Edit/Write.
             cmd += ["--add-dir", str(box / "tmp")]
-        if c["arm"] in ("G", "Q", "Q2"):
+        if c["arm"] in ("G", "Q", "Q2") or c.get("long_tools"):
             # `t2-integrate` (G) and `land` (Q) wait for tests, maybe several runs: longer tool timeouts than the
             # CLI's defaults, the same in both arms.
             env.update(LONG_TOOL_ENV)
@@ -2534,7 +2534,7 @@ sys.exit(d["exit"])
 class Run:
     def __init__(self, scratch, arm, repo, s, rep, harness, limits=None, agents=None, tasks_dir=None, repo_spec=None,
                  run_dir=None, health_url=None, results=None, block_file=None, agent_root=None, land_test=False,
-                 test_pad_s=0, test_pad_scope="suite", land_batch=None, plan=None, mix=None):
+                 test_pad_s=0, test_pad_scope="suite", land_batch=None, plan=None, mix=None, long_tools=False):
         self.scratch, self.arm, self.repo, self.set, self.rep, self.harness = scratch, arm, repo, s, rep, harness
         self.tasks_dir = tasks_dir or TASKS_DIR
         # Set-level settings (set.json of an extra set; else 5 agents, MIX, the frozen LIMITS): the agent
@@ -2576,6 +2576,9 @@ class Run:
             raise ValueError("--land-batch must be >= 1")
         if self.land_batch is not None and self.land_batch != LAND_BATCH:
             self.name += f"-batch{self.land_batch}"
+        # --long-tools: every arm's Claude agents get the long tool timeouts (`LONG_TOOL_ENV`), for a suite that
+        # takes minutes when all agents test at once.
+        self.long_tools = bool(long_tools)
         # --plan (arms A2 and BN): a task starts only when the tasks it comes after have ended (`load_plan`).
         # The run name ends in -plan-<file stem>.
         self.plan_file = Path(plan) if plan else None
@@ -2671,7 +2674,7 @@ class Run:
         tasks = tasks[: self.n_agents]
         self.agents = []
         counts = {}
-        ctx = {"arm": self.arm, "run_dir": str(self.run_dir), "agents": [], "treeyard": str(self.ty)}
+        ctx = {"arm": self.arm, "run_dir": str(self.run_dir), "agents": [], "treeyard": str(self.ty), "long_tools": self.long_tools}
         if self.arm in B_ARMS:
             ty = self.ty
             # The mode explicitly: `connect` is native by default, arm B is the API mode.
@@ -3977,6 +3980,7 @@ class Run:
             if self.arm == "BN":
                 result["land_test_gate"] = {"on": self.land_test, "command": LAND_TEST_CMD if self.land_test else None}
             result["test_pad_s"] = self.test_pad_s
+            result["long_tools"] = self.long_tools
             result["test_pad_scope"] = self.test_pad_scope
             if self.arm in QUEUE_ARMS:
                 result["q_note_sha256"] = sha_text(self.q_note())
@@ -4875,6 +4879,8 @@ def main(argv=None):
             p.add_argument("--land-test", action="store_true", help="arm BN: land only what passed the suite on the rebased "
                            "change (connect --land-test t2-test); the run name ends in -gate")
             p.add_argument("--land-batch", type=int, help=f"arm Q: changes the land queue tests together (default {LAND_BATCH})")
+            p.add_argument("--long-tools", action="store_true", help="every arm: the long tool timeouts of arms G and Q "
+                           "for the Claude agents (a suite that takes minutes when all agents test at once)")
             p.add_argument("--mix", choices=["claude", "codex"], help="every agent slot runs this harness instead of the "
                            "set's mix (real runs); the run file records it as set_mix")
             p.add_argument("--plan", type=Path, help='arms A2 and BN: a JSON file {"after": {TASK: [TASK, ...]}}; a task '
@@ -4983,6 +4989,8 @@ def main(argv=None):
         if a.arm not in QUEUE_ARMS:
             raise SystemExit("--land-batch is for arm Q")
         kw["land_batch"] = a.land_batch
+    if a.cmd == "run" and a.long_tools:
+        kw["long_tools"] = True
     if a.cmd == "run" and a.mix:
         kw["mix"] = a.mix
     if a.cmd == "run" and a.plan:
