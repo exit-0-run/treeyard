@@ -1,0 +1,9 @@
+{
+  "after": {
+    "h3-secrets": ["h1-prompt-text", "h2-help-items"],
+    "h5-prompt-attempts": ["h1-prompt-text"],
+    "h7-byte-size": ["h1-prompt-text", "h2-help-items"],
+    "h8-choice-menu": ["h1-prompt-text"],
+    "h9-help-theme": ["h2-help-items"]
+  }
+}

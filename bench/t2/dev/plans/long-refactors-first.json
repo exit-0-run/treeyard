@@ -1,0 +1,10 @@
+{
+  "after": {
+    "l1-quoted-names": ["l7-line-parser", "l8-line-writer"],
+    "l2-graph-header": ["l7-line-parser", "l8-line-writer"],
+    "l3-line-errors": ["l7-line-parser", "l9-text-file"],
+    "l4-output-format": ["l8-line-writer"],
+    "l5-file-bytes": ["l7-line-parser", "l9-text-file"],
+    "l6-compression": ["l9-text-file"]
+  }
+}

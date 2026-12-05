@@ -83,6 +83,7 @@ REHEARSE_ARMS = ("A", "A2", "B", "BN")
 B_ARMS = ("B", "BN", "Q", "Q2")
 NATIVE_ARMS = ("BN", "Q", "Q2")
 QUEUE_ARMS = ("Q", "Q2")
+PLAN_ARMS = ("A2", "BN")  # `run --plan`: the arms that can start their agents in the order of a plan file
 LAND_BATCH = 8  # arm Q: changes tested together in one queue run (`--land-batch`)
 G_CLIENT_WAIT_S = 7200  # arm G: how long `t2-integrate` waits for the runner's answer (tests, repeats)
 # Arms G and Q, Claude Code: tool timeouts long enough for a command or an MCP call that waits for tests.
@@ -485,6 +486,47 @@ def generate_extra(scratch, mod):
 def task_ops(t):
     """Every edit op of a task: its own and those of its `combined_edits`."""
     return [*t["edits"], *t.get("combined_edits", [])]
+
+
+def load_plan(path, agents):
+    """The plan file of `run --plan`: {"after": {TASK: [TASK, ...]}}. A task named as a key starts when every task
+    in its list has ended; a task that is not a key starts at once. TASK is a task id (meta.json), the name of
+    its directory or its number in the set. Returns {k: [k, ...]} for the agents' slots; ValueError on an
+    unknown task, a task that comes after itself, or a cycle."""
+    names = {}
+    for a in agents:
+        for n in (a["id"], Path(a["task_dir"]).name, str(a["k"])):
+            names[n] = a["k"]
+    data = json.loads(Path(path).read_text())
+    if not isinstance(data, dict) or not isinstance(data.get("after"), dict):
+        raise ValueError('want {"after": {TASK: [TASK, ...]}}')
+    after = {}
+    for task, deps in data["after"].items():
+        if not isinstance(deps, list):
+            raise ValueError(f"{task}: want a list of tasks")
+        for n in (task, *deps):
+            if str(n) not in names:
+                raise ValueError(f"unknown task {n}")
+        k = names[str(task)]
+        ks = sorted({names[str(d)] for d in deps})
+        if k in ks:
+            raise ValueError(f"{task} comes after itself")
+        if ks:
+            after[k] = sorted(set(after.get(k, [])) | set(ks))
+    state = {}
+
+    def visit(k):
+        if state.get(k) == 1:
+            raise ValueError(f"cycle through task {k}")
+        if state.get(k) != 2:
+            state[k] = 1
+            for d in after.get(k, []):
+                visit(d)
+            state[k] = 2
+
+    for k in after:
+        visit(k)
+    return after
 
 
 def set_spec(tasks_dir, repo, s):
@@ -2492,7 +2534,7 @@ sys.exit(d["exit"])
 class Run:
     def __init__(self, scratch, arm, repo, s, rep, harness, limits=None, agents=None, tasks_dir=None, repo_spec=None,
                  run_dir=None, health_url=None, results=None, block_file=None, agent_root=None, land_test=False,
-                 test_pad_s=0, test_pad_scope="suite", land_batch=None):
+                 test_pad_s=0, test_pad_scope="suite", land_batch=None, plan=None, mix=None):
         self.scratch, self.arm, self.repo, self.set, self.rep, self.harness = scratch, arm, repo, s, rep, harness
         self.tasks_dir = tasks_dir or TASKS_DIR
         # Set-level settings (set.json of an extra set; else 5 agents, MIX, the frozen LIMITS): the agent
@@ -2500,6 +2542,9 @@ class Run:
         self.set_spec = set_spec(self.tasks_dir, repo, s)
         self.expected = self.set_spec["agents"]
         self.mix = self.set_spec["mix"]
+        # --mix H: every slot runs harness H instead of the set's mix (the run file has it as `set_mix`).
+        if mix:
+            self.mix = [mix] * len(self.mix)
         self.limits = {**LIMITS, **self.set_spec["limits"], **(limits or {})}
         self.n_agents = self.expected if agents is None else agents
         self.spec = repo_spec or REPOS[repo]
@@ -2531,6 +2576,14 @@ class Run:
             raise ValueError("--land-batch must be >= 1")
         if self.land_batch is not None and self.land_batch != LAND_BATCH:
             self.name += f"-batch{self.land_batch}"
+        # --plan (arms A2 and BN): a task starts only when the tasks it comes after have ended (`load_plan`).
+        # The run name ends in -plan-<file stem>.
+        self.plan_file = Path(plan) if plan else None
+        self.after = {}
+        if self.plan_file:
+            if arm not in PLAN_ARMS:
+                raise ValueError("--plan is for arms " + " and ".join(PLAN_ARMS))
+            self.name += f"-plan-{self.plan_file.stem}"
         # The runner's directory (ctx.json, transcripts, final trees, the archive of the agent area):
         # never within an agent's reach. The agents' directory is `agent_area()`.
         self.run_dir = run_dir or scratch / "t2" / "runner" / self.name
@@ -2686,6 +2739,11 @@ class Run:
         self.ctx_data = ctx
         if len(self.agents) != self.expected:
             raise Stop(f"agent count {len(self.agents)}, want {self.expected}")
+        if self.plan_file:
+            try:
+                self.after = load_plan(self.plan_file, self.agents)
+            except ValueError as e:
+                raise Stop(f"plan {self.plan_file.name}: {e}") from None
         if self.arm in B_ARMS:
             wss = json.loads(sh([str(self.ty), "call", "--url", self.url, "changes", "{}"]).stdout)
             n_open = len(wss.get("changes", wss) if isinstance(wss, dict) else wss)
@@ -2800,7 +2858,8 @@ class Run:
             done.wait(HEALTH_EVERY_S)
 
     def run_agents(self, which=None, resume=None):
-        """Starts the agents (all, or `which`) at once; stops the run on an anomaly."""
+        """Starts the agents (all, or `which`) at once; stops the run on an anomaly. With a plan (`run --plan`)
+        an agent's first start waits until every agent it comes after has ended (`plan_start`)."""
         which = which or self.agents
         if resume is None and len(which) != self.expected:
             raise Stop(f"agent count {len(which)}, want {self.expected}")
@@ -2811,7 +2870,10 @@ class Run:
         mon = threading.Thread(target=self.monitor, args=(done,), daemon=True)
         mon.start()
 
-        def one(a):
+        ended = {a["k"]: threading.Event() for a in which}
+        by_k = {a["k"]: a for a in self.agents}
+
+        def run_one(a):
             msg = (resume or {}).get(a["k"])
             cmd, env, parser = self.command(a, resume_msg=msg, session=(a.get("stats") or {}).get("session"))
             a["parser"] = parser
@@ -2824,6 +2886,24 @@ class Run:
                 self.stop_reason = f"zero tool calls: agent-{a['k']} ({a['agent']}) made no tool call"
                 kill_all(self.registry)
 
+        def one(a):
+            try:
+                if resume is None and self.plan_file:
+                    for d in self.after.get(a["k"], ()):
+                        while d in ended and not ended[d].wait(0.1):
+                            if self.stop_reason:
+                                return
+                    if self.stop_reason:
+                        return
+                    self.plan_start(a, by_k)
+                run_one(a)
+            except Exception as e:  # noqa: BLE001 - a thread's error must stop the run, not hang the agents behind it
+                if self.stop_reason is None:
+                    self.stop_reason = f"agent-{a['k']}: {type(e).__name__}: {e}"
+                kill_all(self.registry)
+            finally:
+                ended[a["k"]].set()
+
         threads = [threading.Thread(target=one, args=(a,)) for a in which]
         for t in threads:
             t.start()
@@ -2833,9 +2913,37 @@ class Run:
         mon.join()
         for a in which:
             a["stats"] = merge_stats(a.get("stats"), results.get(a["k"], {}))
-            a["invocations"] = a.get("invocations", 0) + 1
+            a["invocations"] = a.get("invocations", 0) + (a["k"] in results)  # not one that a stop kept from starting
         if self.stop_reason:
             raise Stop(self.stop_reason)
+
+    def on_main(self, a):
+        """Whether work of agent `a` is on main now: arm A2 an integration of its own that moved main, arm BN a
+        landed change of its own."""
+        if self.arm in A2_ARMS:
+            return any(x.get("status") == "integrated" for x in a.get("integrations", []))
+        d = self.call("changes", {"state": "landed"})
+        return any(ch.get("agent") == a["agent"] for ch in (d.get("changes", []) if isinstance(d, dict) else d))
+
+    def plan_start(self, a, by_k):
+        """The start of agent `a` under a plan, after the agents it comes after have ended. Arm A2: its untouched
+        worktree moves to main as it is now (arm BN needs nothing: `start` copies main at the call). Records the
+        start time (after that move), the base commit and, per earlier agent, whether its work was on main by then; an
+        earlier agent that ended without integrating or landing does not hold the later one back."""
+        deps = self.after.get(a["k"], [])
+        rec = {"after": deps}
+        if deps:
+            rec["after_on_main"] = {str(d): self.on_main(by_k[d]) for d in deps}
+            if self.arm in A2_ARMS:
+                git("merge", "-q", "--ff-only", "main", cwd=a["cwd"])
+        # `base`: arm A2 the commit the agent's worktree is on when its process starts. Arm BN: main at this
+        # moment; the agent's real base is main when it calls `start`, some seconds later (as without a plan).
+        if self.arm in GIT_ARMS:
+            rec["base"] = git("rev-parse", "HEAD", cwd=a["cwd"]).stdout.strip()
+        else:
+            rec["base"] = git("ls-remote", f"{self.url}/git", "refs/heads/main", cwd=self.run_dir).stdout.split("\t")[0].strip()
+        rec["start_s"] = round(time.time() - self.t_agents, 2)
+        a["plan"] = rec
 
     # -------------------------------------------------------------- finalize, arm A
 
@@ -3853,6 +3961,8 @@ class Run:
         if self.set_spec["from_file"]:
             result["set_agents"] = self.expected
             result["set_mix"] = self.mix
+        elif self.mix != self.set_spec["mix"]:
+            result["set_mix"] = self.mix
         if self.harness == "real":
             result["user_config_before"] = user_config_hashes()
         service = None
@@ -3878,8 +3988,14 @@ class Run:
                     result["block_file"] = self.block_file.name
             if self.arm in A2_ARMS:
                 service = self.start_integrator()
+            if self.plan_file:
+                result["plan"] = {"file": self.plan_file.name, "sha256": sha_text(self.plan_file.read_text()),
+                                  "after": {str(k): v for k, v in sorted(self.after.items())}}
             t_agents = self.t_agents = time.time()
             self.run_agents()
+            if self.plan_file:
+                result["plan"]["starts"] = {str(a["k"]): a.get("plan") for a in self.agents}
+                result["plan"]["waited_s"] = round(sum((a.get("plan") or {}).get("start_s", 0) for a in self.agents), 2)
             if service:
                 self.integrate_open = False
             if self.arm == "G":
@@ -4759,6 +4875,10 @@ def main(argv=None):
             p.add_argument("--land-test", action="store_true", help="arm BN: land only what passed the suite on the rebased "
                            "change (connect --land-test t2-test); the run name ends in -gate")
             p.add_argument("--land-batch", type=int, help=f"arm Q: changes the land queue tests together (default {LAND_BATCH})")
+            p.add_argument("--mix", choices=["claude", "codex"], help="every agent slot runs this harness instead of the "
+                           "set's mix (real runs); the run file records it as set_mix")
+            p.add_argument("--plan", type=Path, help='arms A2 and BN: a JSON file {"after": {TASK: [TASK, ...]}}; a task '
+                           "starts when the tasks it comes after have ended; the run name ends in -plan-<file stem>")
         if n in ("run", "rehearse"):
             p.add_argument("--test-pad-s", type=float, default=0, help="t2-test = the suite plus a sleep of this many seconds "
                            "(the agents' runs, arm G's integrate, arm Q's queue); the run name ends in -pad<S>")
@@ -4863,6 +4983,14 @@ def main(argv=None):
         if a.arm not in QUEUE_ARMS:
             raise SystemExit("--land-batch is for arm Q")
         kw["land_batch"] = a.land_batch
+    if a.cmd == "run" and a.mix:
+        kw["mix"] = a.mix
+    if a.cmd == "run" and a.plan:
+        if a.arm not in PLAN_ARMS:
+            raise SystemExit("--plan is for arms " + " and ".join(PLAN_ARMS))
+        if not a.plan.is_file():
+            raise SystemExit(f"--plan: no file {a.plan}")
+        kw["plan"] = a.plan.resolve()
     if a.cmd == "run":
         if a.dry_run:
             for line in Run(scratch, a.arm, a.repo, a.set, a.rep, a.harness, block_file=a.block, land_test=a.land_test, **kw).dry_run():

@@ -1682,6 +1682,93 @@ class DevLongTests(unittest.TestCase):
         self.assertIn("oracle_undo", meta)
 
 
+class PlanTests(StubBase):
+    """`run --plan`: a task starts when the tasks it comes after have ended, on main as it is then."""
+
+    CHAIN = {"after": {"t2": ["t1"], "t3": ["t2"], "t4": ["t3"], "t5": ["t4"]}}
+
+    def run_plan(self, arm, plan, harness="oracle", modes="ok,ok,ok,ok,ok"):
+        os.environ["T2_STUB_MODES"] = modes
+        spec, tasks = oracle_world(self.tmp / "w")
+        if plan is self.CHAIN:  # task i starts on a main that holds tasks 1 to i-1: its patch against that main
+            for i in range(1, 6):
+                d = tasks / "mini" / "colliding" / f"{i}-t{i}"
+                shutil.copyfile(d / f"resolved-{i}.patch", d / "reference.patch")
+        f = self.tmp / "chain.json"
+        f.write_text(json.dumps(plan))
+        r = k.Run(self.tmp, arm, "mini", "colliding", 1, harness, limits={"max_turns": 50, "max_tokens": 10**9, "timeout_s": 60},
+                  tasks_dir=tasks, repo_spec=spec, run_dir=self.tmp / "run", results=self.tmp / "results", plan=f)
+        return r.execute()
+
+    def assert_chain(self, res):
+        self.assertEqual(res["status"], "done", res.get("stop_reason"))
+        self.assertEqual((res["tasks_on_main"], res["interventions"]), (5, 0))
+        self.assertEqual((self.tmp / "run" / "final" / "a.txt").read_text(), "".join(f"task {i}\n" for i in range(1, 6)))
+        plan = res["plan"]
+        self.assertEqual(plan["file"], "chain.json")
+        self.assertEqual(plan["after"], {"2": [1], "3": [2], "4": [3], "5": [4]})
+        starts = [plan["starts"][str(i)] for i in range(1, 6)]
+        self.assertEqual([x["after"] for x in starts], [[], [1], [2], [3], [4]])
+        self.assertEqual([x["start_s"] for x in starts], sorted(x["start_s"] for x in starts))
+        self.assertEqual([x.get("after_on_main") for x in starts[1:]], [{str(i): True} for i in range(1, 5)])
+        self.assertEqual(len({x["base"] for x in starts}), 5)  # each one starts from a main that moved
+        self.assertAlmostEqual(plan["waited_s"], sum(x["start_s"] for x in starts), places=1)
+
+    def test_a2_chain_starts_each_task_on_the_main_before_it(self):
+        res = self.run_plan("A2", self.CHAIN)
+        self.assertEqual(res["run"], "A2-mini-colliding-r1-oracle-plan-chain")
+        self.assert_chain(res)
+        # Without a plan the neighbouring lines conflict (ArmA2Tests); in plan order no integration does.
+        self.assertEqual((res["integrate_conflicts"], res["merge_conflicts"], res["integrated_by_agent"]), (0, 0, 5))
+
+    @unittest.skipUnless(HAS_TREEYARD, "needs target/debug/treeyard (or T2_TREEYARD)")
+    def test_bn_chain_lands_without_a_conflict(self):
+        res = self.run_plan("BN", self.CHAIN)
+        self.assert_chain(res)
+        self.assertEqual(res["land_conflicts"], 0)
+
+    def test_a_task_outside_the_plan_starts_at_once(self):
+        res = self.run_plan("A2", {"after": {"5-t5": ["1"]}})
+        self.assertEqual(res["status"], "done", res.get("stop_reason"))
+        starts = res["plan"]["starts"]
+        self.assertEqual([starts[str(i)]["after"] for i in range(1, 6)], [[], [], [], [], [1]])
+        self.assertEqual(res["tasks_on_main"], 5)
+
+    def test_an_earlier_task_that_ends_without_integrating_does_not_hold_the_later_one(self):
+        res = self.run_plan("A2", {"after": {"t2": ["t1"]}}, harness="noop")
+        self.assertEqual(res["status"], "done", res.get("stop_reason"))
+        self.assertEqual(res["plan"]["starts"]["2"]["after_on_main"], {"1": False})
+
+    def test_a_stop_ends_the_agents_that_wait(self):
+        res = self.run_plan("A2", self.CHAIN, harness="stub", modes="zero,ok,ok,ok,ok")
+        self.assertEqual(res["status"], "stopped")
+        self.assertIn("zero tool calls", res["stop_reason"])
+        self.assertEqual(res["agent_stats"][1]["invocations"], 0)  # agent 2 never started
+
+    def test_plan_file_errors(self):
+        agents = [{"k": i, "id": f"t{i}", "task_dir": f"/x/{i}-t{i}"} for i in range(1, 4)]
+        f = self.tmp / "p.json"
+
+        def load(data):
+            f.write_text(json.dumps(data))
+            return k.load_plan(f, agents)
+
+        self.assertEqual(load({"after": {"t3": ["t1", "2-t2", 1], "t2": []}}), {3: [1, 2]})
+        for bad, word in (({"after": {"t9": ["t1"]}}, "unknown task t9"), ({"after": {"t1": ["t1"]}}, "after itself"),
+                          ({"after": {"t1": ["t2"], "t2": ["t1"]}}, "cycle"), ({"waves": []}, "want"), ({"after": {"t1": "t2"}}, "list")):
+            with self.assertRaises(ValueError) as e:
+                load(bad)
+            self.assertIn(word, str(e.exception))
+        with self.assertRaises(ValueError):
+            k.Run(self.tmp, "A", "mini", "colliding", 1, "noop", tasks_dir=self.tasks, repo_spec=self.spec, plan=f)
+
+    def test_a_bad_plan_stops_the_run_before_any_agent(self):
+        res = self.run_plan("A2", {"after": {"t9": ["t1"]}})
+        self.assertEqual(res["status"], "stopped")
+        self.assertIn("unknown task t9", res["stop_reason"])
+        self.assertEqual(res["tool_calls"], 0)
+
+
 class ArmGQTests(StubBase):
     """Arm G (git, a test for every change: `t2-integrate` tests the merged result and moves main with a
     compare-and-swap) and arm Q (arm BN with the land queue), with the oracle and the entry stubs."""

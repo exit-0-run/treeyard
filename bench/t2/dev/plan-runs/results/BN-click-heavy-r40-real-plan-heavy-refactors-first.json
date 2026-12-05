@@ -1,0 +1,1287 @@
+{
+ "agent_area": "system temp dir",
+ "agent_land_conflicts": 7,
+ "agent_stats": [
+  {
+   "cost_usd": 0.124307,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 1,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 15961,
+   "tokens_cached_in": 185609,
+   "tokens_fresh_in": 15977,
+   "tokens_in": 201586,
+   "tokens_out": 4187,
+   "tool_calls": 7,
+   "turns": 8,
+   "wall_s": 31.53
+  },
+  {
+   "cost_usd": 0.15447,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 2,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 18379,
+   "tokens_cached_in": 217877,
+   "tokens_fresh_in": 18397,
+   "tokens_in": 236274,
+   "tokens_out": 5913,
+   "tool_calls": 9,
+   "turns": 10,
+   "wall_s": 40.91
+  },
+  {
+   "cost_usd": 0.427519,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 3,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 46998,
+   "tokens_cached_in": 1070512,
+   "tokens_fresh_in": 47046,
+   "tokens_in": 1117558,
+   "tokens_out": 13238,
+   "tool_calls": 23,
+   "turns": 24,
+   "wall_s": 183.75
+  },
+  {
+   "cost_usd": 0.172316,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 4,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 23609,
+   "tokens_cached_in": 236838,
+   "tokens_fresh_in": 23627,
+   "tokens_in": 260465,
+   "tokens_out": 5416,
+   "tool_calls": 8,
+   "turns": 9,
+   "wall_s": 43.1
+  },
+  {
+   "cost_usd": 0.409861,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 2,
+   "k": 5,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 42875,
+   "tokens_cached_in": 1202954,
+   "tokens_fresh_in": 42933,
+   "tokens_in": 1245887,
+   "tokens_out": 11795,
+   "tool_calls": 27,
+   "turns": 29,
+   "wall_s": 109.37
+  },
+  {
+   "cost_usd": 0.261787,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 6,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 27917,
+   "tokens_cached_in": 695948,
+   "tokens_fresh_in": 27959,
+   "tokens_in": 723907,
+   "tokens_out": 8044,
+   "tool_calls": 20,
+   "turns": 21,
+   "wall_s": 87.82
+  },
+  {
+   "cost_usd": 0.317225,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 7,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 36351,
+   "tokens_cached_in": 560866,
+   "tokens_fresh_in": 36383,
+   "tokens_in": 597249,
+   "tokens_out": 11567,
+   "tool_calls": 16,
+   "turns": 17,
+   "wall_s": 96.96
+  },
+  {
+   "cost_usd": 0.42314,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 8,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 46103,
+   "tokens_cached_in": 1063280,
+   "tokens_fresh_in": 46153,
+   "tokens_in": 1109433,
+   "tokens_out": 13230,
+   "tool_calls": 24,
+   "turns": 25,
+   "wall_s": 127.18
+  },
+  {
+   "cost_usd": 0.314657,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 9,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 35448,
+   "tokens_cached_in": 703289,
+   "tokens_fresh_in": 35486,
+   "tokens_in": 738775,
+   "tokens_out": 10246,
+   "tool_calls": 18,
+   "turns": 19,
+   "wall_s": 89.96
+  },
+  {
+   "cost_usd": 0.237196,
+   "exit": 0,
+   "harness": "claude",
+   "invocations": 1,
+   "k": 10,
+   "killed": null,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "tokens_cache_write": 27529,
+   "tokens_cached_in": 446935,
+   "tokens_fresh_in": 27557,
+   "tokens_in": 474492,
+   "tokens_out": 8233,
+   "tool_calls": 14,
+   "turns": 15,
+   "wall_s": 69.08
+  }
+ ],
+ "agents": [
+  {
+   "agent": "claude-1",
+   "harness": "claude",
+   "id": "h1-prompt-text",
+   "k": 1,
+   "prompt_sha256": "515c2c9f230275792ef25a73c70f387d8ec16e4398c54191c090c937f9293c4e"
+  },
+  {
+   "agent": "claude-2",
+   "harness": "claude",
+   "id": "h2-help-items",
+   "k": 2,
+   "prompt_sha256": "9551b013d7eab3223c67fa94c9ae4e31859a5a0a4006c5c39995910281f0d048"
+  },
+  {
+   "agent": "claude-3",
+   "harness": "claude",
+   "id": "h3-secrets",
+   "k": 3,
+   "prompt_sha256": "8e76106a9af98878d0a37742c05e104432f8cc6e2b0ef6cdb56a3b571dfa5536"
+  },
+  {
+   "agent": "claude-4",
+   "harness": "claude",
+   "id": "h4-nushell",
+   "k": 4,
+   "prompt_sha256": "48bf7de4089f300ff66cc409fb9b2d0c5cc3f9779da9a2fbc9caea48a29a86c0"
+  },
+  {
+   "agent": "claude-5",
+   "harness": "claude",
+   "id": "h5-prompt-attempts",
+   "k": 5,
+   "prompt_sha256": "5a2902b7f4a28b762f920f5a559b79d3fe220000280301b63c747e9507b01ad4"
+  },
+  {
+   "agent": "claude-6",
+   "harness": "claude",
+   "id": "h6-option-groups",
+   "k": 6,
+   "prompt_sha256": "d97a1d970b4f507c5f3a36ee46093745c0bd7492af78243ce51b0903d9cfc2b4"
+  },
+  {
+   "agent": "claude-7",
+   "harness": "claude",
+   "id": "h7-byte-size",
+   "k": 7,
+   "prompt_sha256": "9f61750ad0aff1eaa0d7687409330af8dd6e2bd6ade91b6f37fdbc9c0ca70538"
+  },
+  {
+   "agent": "claude-8",
+   "harness": "claude",
+   "id": "h8-choice-menu",
+   "k": 8,
+   "prompt_sha256": "84c3bcc2a4ba7290b10fd7f6fe423c4532e5eff0981be63912aaefe1f17c4846"
+  },
+  {
+   "agent": "claude-9",
+   "harness": "claude",
+   "id": "h9-help-theme",
+   "k": 9,
+   "prompt_sha256": "5a217f6cf49c10df18620972f66d5ecfd95b7b93f6daea35fd886893e0984dcf"
+  },
+  {
+   "agent": "claude-10",
+   "harness": "claude",
+   "id": "h10-help-markdown",
+   "k": 10,
+   "prompt_sha256": "55e8b0f5cdd46e04384b2ef947e5f92ae8271ea35109c2d958c4180d3091b61a"
+  }
+ ],
+ "arm": "BN",
+ "arm_block_sha256": "5c71d0a80a3a62f0c7e9a8e52470dcbc2176b3055ad068e69b73cb6a7b827eca",
+ "block_sha256": "5c71d0a80a3a62f0c7e9a8e52470dcbc2176b3055ad068e69b73cb6a7b827eca",
+ "by_harness": {
+  "claude": {
+   "agents": 10,
+   "cost_usd": 2.842478,
+   "tokens_cache_write": 321170,
+   "tokens_cached_in": 6384108,
+   "tokens_fresh_in": 321518,
+   "tokens_in": 6705626,
+   "tokens_out": 91869,
+   "tool_calls": 166,
+   "turns": 177
+  }
+ },
+ "cost_usd": 2.842478,
+ "cost_usd_claude_only": 2.842478,
+ "done": {
+  "h1-prompt-text": true,
+  "h10-help-markdown": true,
+  "h2-help-items": true,
+  "h3-secrets": true,
+  "h4-nushell": true,
+  "h5-prompt-attempts": true,
+  "h6-option-groups": true,
+  "h7-byte-size": false,
+  "h8-choice-menu": true,
+  "h9-help-theme": true
+ },
+ "false_alarms": 0,
+ "guard": {
+  "1": {
+   "added": 149,
+   "files": 6,
+   "paths": [
+    "docs/api.md",
+    "docs/prompts.md",
+    "src/click/__init__.py",
+    "src/click/_prompt.py",
+    "src/click/termui.py",
+    "tests/test_termui.py"
+   ],
+   "removed": 30,
+   "test_added": 20
+  },
+  "10": {
+   "added": 177,
+   "files": 6,
+   "paths": [
+    "docs/api.md",
+    "docs/documentation.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/formatting.py",
+    "tests/test_formatting.py"
+   ],
+   "removed": 0,
+   "test_added": 23
+  },
+  "2": {
+   "added": 203,
+   "files": 5,
+   "paths": [
+    "docs/documentation.md",
+    "src/click/core.py",
+    "src/click/formatting.py",
+    "src/click/types.py",
+    "tests/test_formatting.py"
+   ],
+   "removed": 62,
+   "test_added": 35
+  },
+  "3": {
+   "added": 191,
+   "files": 9,
+   "paths": [
+    "docs/api.md",
+    "docs/option-decorators.md",
+    "docs/parameter-types.md",
+    "src/click/__init__.py",
+    "src/click/_prompt.py",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py",
+    "tests/test_options.py"
+   ],
+   "removed": 7,
+   "test_added": 41
+  },
+  "4": {
+   "added": 174,
+   "files": 4,
+   "paths": [
+    "docs/shell-completion.md",
+    "examples/completion/README",
+    "src/click/shell_completion.py",
+    "tests/test_shell_completion.py"
+   ],
+   "removed": 2,
+   "test_added": 30
+  },
+  "5": {
+   "added": 171,
+   "files": 8,
+   "paths": [
+    "docs/api.md",
+    "docs/exceptions.md",
+    "docs/prompts.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/exceptions.py",
+    "src/click/termui.py",
+    "tests/test_termui.py"
+   ],
+   "removed": 26,
+   "test_added": 38
+  },
+  "6": {
+   "added": 113,
+   "files": 4,
+   "paths": [
+    "docs/documentation.md",
+    "src/click/core.py",
+    "src/click/formatting.py",
+    "tests/test_formatting.py"
+   ],
+   "removed": 14,
+   "test_added": 29
+  },
+  "7": {
+   "added": 244,
+   "files": 7,
+   "paths": [
+    "docs/api.md",
+    "docs/parameter-types.md",
+    "src/click/__init__.py",
+    "src/click/_prompt.py",
+    "src/click/core.py",
+    "src/click/types.py",
+    "tests/test_types/test_ParamType.py"
+   ],
+   "removed": 5,
+   "test_added": 46
+  },
+  "8": {
+   "added": 223,
+   "files": 6,
+   "paths": [
+    "docs/prompts.md",
+    "src/click/_prompt.py",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py",
+    "tests/test_termui.py"
+   ],
+   "removed": 4,
+   "test_added": 62
+  },
+  "9": {
+   "added": 172,
+   "files": 6,
+   "paths": [
+    "docs/api.md",
+    "docs/documentation.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/formatting.py",
+    "tests/test_formatting.py"
+   ],
+   "removed": 5,
+   "test_added": 28
+  }
+ },
+ "handback_sha256": "5c7fc1952fca3733c02b2181238a048f9176b86c56af14307c055ed6cc3014b1",
+ "harness": "real",
+ "hold_reacted": 2,
+ "integration": {
+  "i1-prompt-text-enum-names": true,
+  "i2-hidden-default-item": true,
+  "i3-group-headings-themed": true,
+  "i4-markdown-hidden-default": true,
+  "i5-markdown-byte-size": true,
+  "i6-markdown-option-groups": true,
+  "i7-prompt-text-byte-size": true,
+  "i8-markdown-with-a-theme": true,
+  "i9-markdown-custom-item": true
+ },
+ "integration_passed": 9,
+ "integration_total": 9,
+ "interventions": 1,
+ "kit": 2,
+ "land_conflicts": 8,
+ "land_holds": 3,
+ "land_refused": 0,
+ "land_test_gate": {
+  "command": null,
+  "on": false
+ },
+ "land_test_rounds": 0,
+ "land_test_seconds": 0.0,
+ "land_tests_failed": 0,
+ "land_tests_failed_runner": 0,
+ "lands": [
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 1,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_1de5c450b301",
+     "error": "Error: change ch_1de5c450b301 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 2,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_9d66fffa6904",
+     "error": "Error: change ch_9d66fffa6904 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 3,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_536c187b258c",
+     "error": "Error: change ch_536c187b258c is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 4,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_8ccf37b6d8e9",
+     "error": "Error: change ch_8ccf37b6d8e9 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": true,
+   "handback": "failed",
+   "handback_failure": [
+    "ch_5df0f474640e: land after the hand-back: undoes"
+   ],
+   "handback_files": [
+    "src/click/termui.py"
+   ],
+   "intervention": true,
+   "k": 5,
+   "left_out": [
+    "ch_5df0f474640e"
+   ],
+   "needs_human": true,
+   "runner_landed": [
+    {
+     "change": "ch_abcea2a99759",
+     "error": "Error: change ch_abcea2a99759 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    },
+    {
+     "change": "ch_5df0f474640e",
+     "native": true,
+     "status": "conflict",
+     "workspace": false
+    },
+    {
+     "change": "ch_5df0f474640e",
+     "error": "e_input\\n\"}, {\"agent\": \"claude-1\", \"change\": \"ch_e9cb9b67af8e\", \"contributed\": [{\"after\": \"    ).render()\\n\", \"before\": \"    prompt = text\\n    if type is not None and show_choices and isinstance(type, Choice):\\n        prompt += f\\\" ({', '.join(map(str, type.choices))})\\\"\\n    default_preview = \\\"\\\"\\n    if show_default:\\n        if isinstance(show_default, str):\\n            default_preview = f\\\" [({show_default})]\\\"\\n\", \"line\": 124, \"words\": [\"render\"]}], \"intent\": \"Refactor prompt text into PromptText class\", \"lines\": [124, 124], \"path\": \"src/click/termui.py\", \"text\": \"    ).render()\\n\"}]}",
+     "native": true,
+     "status": "undoes",
+     "workspace": false
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [
+    {
+     "change": "ch_5df0f474640e",
+     "undoes": [
+      {
+       "agent": "claude-1",
+       "change": "ch_e9cb9b67af8e",
+       "lines": [
+        91,
+        93
+       ],
+       "path": "docs/api.md",
+       "text": "```{eval-rst}\n.. autoclass:: PromptText\n   :members:\n"
+      },
+      {
+       "agent": "claude-1",
+       "change": "ch_e9cb9b67af8e",
+       "lines": [
+        55,
+        55
+       ],
+       "path": "src/click/__init__.py",
+       "text": "from .termui import PromptText as PromptText\n"
+      },
+      {
+       "agent": "claude-3",
+       "change": "ch_e886ba1faeb3",
+       "lines": [
+        120,
+        120
+       ],
+       "path": "src/click/termui.py",
+       "text": "    hide_input: bool = False,\n"
+      },
+      {
+       "agent": "claude-1",
+       "change": "ch_e9cb9b67af8e",
+       "lines": [
+        122,
+        122
+       ],
+       "path": "src/click/termui.py",
+       "text": "    return PromptText(\n"
+      },
+      {
+       "agent": "claude-3",
+       "change": "ch_e886ba1faeb3",
+       "lines": [
+        123,
+        123
+       ],
+       "path": "src/click/termui.py",
+       "text": "        text, suffix, show_default, default, show_choices, type, hide_input\n"
+      },
+      {
+       "agent": "claude-1",
+       "change": "ch_e9cb9b67af8e",
+       "lines": [
+        124,
+        124
+       ],
+       "path": "src/click/termui.py",
+       "text": "    ).render()\n"
+      }
+     ]
+    }
+   ],
+   "undoes_held_changes": [
+    "ch_5df0f474640e"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 6,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_fc37ac713047",
+     "error": "Error: change ch_fc37ac713047 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 7,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_b06a5ff2bfb1",
+     "error": "Error: change ch_b06a5ff2bfb1 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_9db18c92bc82"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 8,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_f2c787be56bb",
+     "error": "Error: change ch_f2c787be56bb is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_ac4b88e2bfc4"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 9,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_69e470aacc58",
+     "error": "Error: change ch_69e470aacc58 is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": [
+    "ch_086a2e38fc05"
+   ]
+  },
+  {
+   "conflict": false,
+   "handback": null,
+   "intervention": false,
+   "k": 10,
+   "left_out": [],
+   "needs_human": false,
+   "runner_landed": [
+    {
+     "change": "ch_1b13756d68cf",
+     "error": "Error: change ch_1b13756d68cf is empty: apply edits before landing\n",
+     "status": "empty",
+     "workspace": true
+    }
+   ],
+   "skipped_paths": [],
+   "undoes_held": [],
+   "undoes_held_changes": []
+  }
+ ],
+ "legacy_false_alarms": 3,
+ "legacy_reacted": 4,
+ "legacy_true_conflict_pairs": [
+  "1-3",
+  "1-5",
+  "1-7",
+  "1-8",
+  "2-10",
+  "2-3",
+  "2-7",
+  "2-9",
+  "3-5",
+  "3-8",
+  "5-8",
+  "7-8",
+  "9-10"
+ ],
+ "legacy_warned_before_land": 4,
+ "legacy_warned_pair_kinds": {
+  "5-9": [
+   "overlap"
+  ],
+  "6-10": [
+   "conflict",
+   "overlap"
+  ],
+  "7-8": [
+   "conflict"
+  ],
+  "7-9": [
+   "overlap"
+  ]
+ },
+ "legacy_warned_pairs": [
+  [
+   5,
+   9
+  ],
+  [
+   6,
+   10
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   7,
+   9
+  ]
+ ],
+ "limit_kills": [],
+ "limits": {
+  "claude_budget_usd": 8.0,
+  "max_tokens": 20000000,
+  "max_turns": 300,
+  "timeout_s": 3600
+ },
+ "log": [
+  "12:44:55 connect: imported main as changeset aa1f0729c0d4"
+ ],
+ "lost_lines": {
+  "per_agent": {
+   "1": 1,
+   "10": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 0
+  },
+  "total": 1
+ },
+ "merge_conflicts": 8,
+ "models": {
+  "claude": [
+   "claude-sonnet-5-5"
+  ]
+ },
+ "n_tasks": 10,
+ "needs_human": 1,
+ "plan": {
+  "after": {
+   "3": [
+    1,
+    2
+   ],
+   "5": [
+    1
+   ],
+   "7": [
+    1,
+    2
+   ],
+   "8": [
+    1
+   ],
+   "9": [
+    2
+   ]
+  },
+  "file": "heavy-refactors-first.json",
+  "sha256": "d7bf475cd0ebb6892412fc13b0e8a220d2e7038aabd6f37518d39c093a3759ca",
+  "starts": {
+   "1": {
+    "after": [],
+    "main": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "start_s": 0.02
+   },
+   "10": {
+    "after": [],
+    "main": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "start_s": 0.02
+   },
+   "2": {
+    "after": [],
+    "main": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "start_s": 0.02
+   },
+   "3": {
+    "after": [
+     1,
+     2
+    ],
+    "after_on_main": {
+     "1": true,
+     "2": true
+    },
+    "main": "f826189bb8e8ee9668b2b8cb3db689dcded2406e",
+    "start_s": 41.02
+   },
+   "4": {
+    "after": [],
+    "main": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "start_s": 0.02
+   },
+   "5": {
+    "after": [
+     1
+    ],
+    "after_on_main": {
+     "1": true
+    },
+    "main": "87e1ee7883ae41af54b1b7c12550b651762655d0",
+    "start_s": 31.63
+   },
+   "6": {
+    "after": [],
+    "main": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "start_s": 0.02
+   },
+   "7": {
+    "after": [
+     1,
+     2
+    ],
+    "after_on_main": {
+     "1": true,
+     "2": true
+    },
+    "main": "f826189bb8e8ee9668b2b8cb3db689dcded2406e",
+    "start_s": 41.02
+   },
+   "8": {
+    "after": [
+     1
+    ],
+    "after_on_main": {
+     "1": true
+    },
+    "main": "87e1ee7883ae41af54b1b7c12550b651762655d0",
+    "start_s": 31.63
+   },
+   "9": {
+    "after": [
+     2
+    ],
+    "after_on_main": {
+     "2": true
+    },
+    "main": "f826189bb8e8ee9668b2b8cb3db689dcded2406e",
+    "start_s": 41.02
+   }
+  },
+  "waited_s": 186.42
+ },
+ "preamble_sha256": "20765e6f79db3dc19e6100ddfac9ab13aced52d1dd4e13b002952cc849c8fea3",
+ "reacted": 2,
+ "rep": 40,
+ "repo": "click",
+ "run": "BN-click-heavy-r40-real-plan-heavy-refactors-first",
+ "set": "heavy",
+ "set_agents": 10,
+ "set_mix": [
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude",
+  "claude"
+ ],
+ "setup_s": 2.72,
+ "started": "2026-12-05T12:44:53",
+ "status": "done",
+ "suite_green": true,
+ "suite_green_all": true,
+ "suite_green_pinned": true,
+ "suite_pinned_s": 2.95,
+ "suite_s": 3.08,
+ "suite_tail_all": "...................................................................... [ 50%]\n........................................................................ [ 53%]\n........................................................................ [ 56%]\n........................................................................ [ 58%]\n........................................................................ [ 61%]\n..............sssssssssssssssssssss..................ss................. [ 64%]\n........................................................................ [ 67%]\n........................................................................ [ 70%]\n............................................................s........... [ 73%]\n................................s....................................... [ 76%]\n........................................................................ [ 79%]\n........................................................................ [ 82%]\n........................................................................ [ 85%]\n........................................................................ [ 88%]\n........................................................................ [ 91%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.................................................................        [100%]\n2415 passed, 25 skipped, 31000 deselected, 1 xfailed in 2.58s\n",
+ "suite_tail_pinned": "...................................................................... [ 50%]\n........................................................................ [ 53%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n........sssssssssssssssssssss..................ss....................... [ 65%]\n........................................................................ [ 68%]\n........................................................................ [ 71%]\n...................................................s.................... [ 74%]\n......................s................................................. [ 77%]\n........................................................................ [ 79%]\n........................................................................ [ 82%]\n........................................................................ [ 85%]\n........................................................................ [ 88%]\n........................................................................ [ 91%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.......................................................                  [100%]\n2405 passed, 25 skipped, 31000 deselected, 1 xfailed in 2.52s\n",
+ "tasks_on_main": 9,
+ "test_command": {
+  "1": {
+   "passed": true,
+   "runs": 1
+  },
+  "10": {
+   "passed": true,
+   "runs": 3
+  },
+  "2": {
+   "passed": true,
+   "runs": 1
+  },
+  "3": {
+   "passed": true,
+   "runs": 10
+  },
+  "4": {
+   "passed": true,
+   "runs": 2
+  },
+  "5": {
+   "passed": true,
+   "runs": 7
+  },
+  "6": {
+   "passed": true,
+   "runs": 8
+  },
+  "7": {
+   "passed": true,
+   "runs": 5
+  },
+  "8": {
+   "passed": true,
+   "runs": 6
+  },
+  "9": {
+   "passed": true,
+   "runs": 5
+  }
+ },
+ "test_files_restored": [
+  "tests/test_formatting.py",
+  "tests/test_options.py",
+  "tests/test_shell_completion.py",
+  "tests/test_termui.py",
+  "tests/test_types/test_ParamType.py"
+ ],
+ "test_pad_s": 0.0,
+ "test_pad_scope": "suite",
+ "test_passed_agents": 10,
+ "tokens_cache_write": 321170,
+ "tokens_cached_in": 6384108,
+ "tokens_fresh_in": 321518,
+ "tokens_in": 6705626,
+ "tokens_out": 91869,
+ "tool_calls": 166,
+ "treeyard_sha256": "d8a538f6b0aae56337d6936787af47687e2a688ba8926509b170a8d57187d9ca",
+ "treeyard_version": "treeyard 0.2.0",
+ "undoes_held": 4,
+ "undoes_held_runner": 1,
+ "undoes_overridden": 1,
+ "user_config_after": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_before": {
+  "~/.claude.json": "run-path entries: 0",
+  "~/.claude/CLAUDE.md": "missing",
+  "~/.claude/settings.json": "ee8879f3e27efcea0ad6fa34f8ce410ca9e5c9b4528f830644f83c999120b2ec",
+  "~/.codex/config.toml": "77f6a520b3c3c9c72ece96c85ede9ceb2845c6ada0554105658271f972c91ec1",
+  "~/.config/opencode/opencode.json": "missing"
+ },
+ "user_config_unchanged": true,
+ "wall_s": 270.24,
+ "warned": 3,
+ "warned_pairs": [
+  "1-7",
+  "1-8",
+  "2-7",
+  "2-9",
+  "5-8"
+ ],
+ "warnings": {
+  "1": {
+   "changes": [
+    "ch_e9cb9b67af8e"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 0,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "10": {
+   "changes": [
+    "ch_a02354147976"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 1,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "2": {
+   "changes": [
+    "ch_5c70cf930837"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 0,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "3": {
+   "changes": [
+    "ch_e886ba1faeb3"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 1,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "4": {
+   "changes": [
+    "ch_991309ec0041"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 0,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "5": {
+   "changes": [
+    "ch_19461f308b5b",
+    "ch_5df0f474640e"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 0,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "6": {
+   "changes": [
+    "ch_25c93cda9e8f"
+   ],
+   "first_warning_call": null,
+   "held_changes": [],
+   "hold_reacted": false,
+   "kinds": [],
+   "land_conflicts": 2,
+   "land_holds": 0,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [],
+   "reacted": false,
+   "undoes_overridden": 0,
+   "warned": false,
+   "with_main": false
+  },
+  "7": {
+   "changes": [
+    "ch_9db18c92bc82"
+   ],
+   "first_warning_call": 12,
+   "held_changes": [
+    "ch_9db18c92bc82"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 0,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_5c70cf930837",
+    "ch_e9cb9b67af8e"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  },
+  "8": {
+   "changes": [
+    "ch_ac4b88e2bfc4"
+   ],
+   "first_warning_call": 18,
+   "held_changes": [
+    "ch_ac4b88e2bfc4"
+   ],
+   "hold_reacted": false,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 2,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_19461f308b5b",
+    "ch_e9cb9b67af8e"
+   ],
+   "reacted": false,
+   "undoes_overridden": 1,
+   "warned": true,
+   "with_main": false
+  },
+  "9": {
+   "changes": [
+    "ch_086a2e38fc05"
+   ],
+   "first_warning_call": 14,
+   "held_changes": [
+    "ch_086a2e38fc05"
+   ],
+   "hold_reacted": true,
+   "kinds": [
+    "undoes"
+   ],
+   "land_conflicts": 1,
+   "land_holds": 1,
+   "land_refused": 0,
+   "land_test_rounds": 0,
+   "land_test_seconds": 0.0,
+   "land_tests_failed": 0,
+   "others": [
+    "ch_5c70cf930837"
+   ],
+   "reacted": true,
+   "undoes_overridden": 0,
+   "warned": true,
+   "with_main": false
+  }
+ }
+}
