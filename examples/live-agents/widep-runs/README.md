@@ -4,7 +4,7 @@ Rules: [PREREGISTRATION.md](PREREGISTRATION.md). Run files: [`results/`](results
 pilot; the agents' last messages and session ids are removed, home paths shortened). 53 `claude -p` agents
 (model `sonnet`) per run, at most 12 at once, on more-itertools: 50 feature tasks and 3 refactors that each
 move six functions into a new module. 63 hidden checks. Cost at list price, on a subscription: 51.79 USD for
-the 9 runs (cap 150), and 37.87 USD for the 6 follow-up runs.
+the 9 runs (cap 150), and 37.73 USD for the 6 follow-up runs.
 
 | Cell | Cost USD (3 runs) | mean | Tokens M | mean | Hidden checks of 63 | Refactors held | Wall s |
 |---|---|---|---|---|---|---|---|
