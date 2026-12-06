@@ -83,7 +83,7 @@ REHEARSE_ARMS = ("A", "A2", "B", "BN")
 B_ARMS = ("B", "BN", "Q", "Q2")
 NATIVE_ARMS = ("BN", "Q", "Q2")
 QUEUE_ARMS = ("Q", "Q2")
-PLAN_ARMS = ("A2", "BN")  # `run --plan`: the arms that can start their agents in the order of a plan file
+PLAN_ARMS = ("A2", "G", "BN")  # `run --plan`: the arms that can start their agents in the order of a plan file
 LAND_BATCH = 8  # arm Q: changes tested together in one queue run (`--land-batch`)
 G_CLIENT_WAIT_S = 7200  # arm G: how long `t2-integrate` waits for the runner's answer (tests, repeats)
 # Arms G and Q, Claude Code: tool timeouts long enough for a command or an MCP call that waits for tests.
@@ -2324,9 +2324,25 @@ def arm_bn_test_note():
     return f"You work in the directory `dir` of your `start` reply, not in this directory: run `{TEST_CMD}` from `dir`."
 
 
-def preamble(arm):
+# `run --guards`: one more item of the preamble, the same text in every arm. A guard is an ordinary test of the
+# repository that states a rule later changes must keep; nothing but the arm's own test step enforces it (arm G:
+# `t2-integrate`, arm BN with --land-test: `land`). The run file records its sha256 (`guards.sha256`).
+GUARDS_NOTE = (
+    "- When your change sets up a rule that later changes must keep (a class or helper that every caller must go "
+    "through, options that must exist in two places, a registry that must list every item), add one more test whose "
+    "name starts with `test_guard_` and whose docstring states the rule in one sentence. Write it so that it finds "
+    "what it checks in the code as it is when the test runs (signatures, the names of a module, subclasses), never "
+    "from a list of today's functions or options: it must fail when a later change adds something that breaks the "
+    "rule. Check it once: make a small edit of the kind a later change could make that breaks the rule, see the "
+    "guard fail, and undo that edit. When your change sets up no such rule, add no guard.\n"
+    "- When a `test_guard_` test written by another agent fails on your change, the rule in its docstring holds for "
+    "your work too: change your code so that the rule holds. Do not edit or remove that test."
+)
+
+
+def preamble(arm, guards=False):
     note = {"B": arm_b_test_note, "BN": arm_bn_test_note, "Q": arm_bn_test_note, "Q2": arm_bn_test_note}.get(arm, lambda: "")()
-    return PREAMBLE + ("\n" + note if note else "")
+    return PREAMBLE + ("\n" + GUARDS_NOTE if guards else "") + ("\n" + note if note else "")
 
 
 def reach_check(adir, forbidden):
@@ -2534,7 +2550,7 @@ sys.exit(d["exit"])
 class Run:
     def __init__(self, scratch, arm, repo, s, rep, harness, limits=None, agents=None, tasks_dir=None, repo_spec=None,
                  run_dir=None, health_url=None, results=None, block_file=None, agent_root=None, land_test=False,
-                 test_pad_s=0, test_pad_scope="suite", land_batch=None, plan=None, mix=None, long_tools=False):
+                 test_pad_s=0, test_pad_scope="suite", land_batch=None, plan=None, mix=None, long_tools=False, guards=False):
         self.scratch, self.arm, self.repo, self.set, self.rep, self.harness = scratch, arm, repo, s, rep, harness
         self.tasks_dir = tasks_dir or TASKS_DIR
         # Set-level settings (set.json of an extra set; else 5 agents, MIX, the frozen LIMITS): the agent
@@ -2579,7 +2595,8 @@ class Run:
         # --long-tools: every arm's Claude agents get the long tool timeouts (`LONG_TOOL_ENV`), for a suite that
         # takes minutes when all agents test at once.
         self.long_tools = bool(long_tools)
-        # --plan (arms A2 and BN): a task starts only when the tasks it comes after have ended (`load_plan`).
+        self.guards = bool(guards)
+        # --plan (arms A2, G and BN): a task starts only when the tasks it comes after have ended (`load_plan`).
         # The run name ends in -plan-<file stem>.
         self.plan_file = Path(plan) if plan else None
         self.after = {}
@@ -2587,6 +2604,8 @@ class Run:
             if arm not in PLAN_ARMS:
                 raise ValueError("--plan is for arms " + " and ".join(PLAN_ARMS))
             self.name += f"-plan-{self.plan_file.stem}"
+        if self.guards:
+            self.name += "-guards"
         # The runner's directory (ctx.json, transcripts, final trees, the archive of the agent area):
         # never within an agent's reach. The agents' directory is `agent_area()`.
         self.run_dir = run_dir or scratch / "t2" / "runner" / self.name
@@ -2825,7 +2844,7 @@ class Run:
     def prompt(self, a):
         """[arm block, empty line,] the common preamble, an empty line, the frozen task prompt."""
         text = Path(a["task_dir"], "prompt.md").read_text()
-        parts = [x for x in (self.arm_block(), preamble(self.arm), text) if x]
+        parts = [x for x in (self.arm_block(), preamble(self.arm, self.guards), text) if x]
         return "\n\n".join(parts)
 
     def command(self, a, resume_msg=None, session=None):
@@ -2938,6 +2957,8 @@ class Run:
         if deps:
             rec["after_on_main"] = {str(d): self.on_main(by_k[d]) for d in deps}
             if self.arm in A2_ARMS:
+                if self.arm == "G":  # its own clone: main comes in by a fetch first
+                    self.sync_main_g(a["cwd"])
                 git("merge", "-q", "--ff-only", "main", cwd=a["cwd"])
         # `base`: arm A2 the commit the agent's worktree is on when its process starts. Arm BN: main at this
         # moment; the agent's real base is main when it calls `start`, some seconds later (as without a plan).
@@ -3883,7 +3904,7 @@ class Run:
         try:
             self.setup()
             lines.append(json.dumps({"run": self.name, "agent_area": "system temp dir" if self.made_root else "--agent-root or scratch",
-                                     "preamble_sha256": sha_text(preamble(self.arm)),
+                                     "preamble_sha256": sha_text(preamble(self.arm, self.guards)),
                                      "arm_block_sha256": sha_text(self.arm_block()) if self.arm_block() else None,
                                      "handback_sha256": sha_text(HANDBACK_BN if self.arm in NATIVE_ARMS else HANDBACK)}))
             for a in self.agents:
@@ -3959,7 +3980,7 @@ class Run:
         t0 = time.time()
         result = {"run": self.name, "arm": self.arm, "repo": self.repo, "set": self.set, "rep": self.rep, "kit": KIT_VERSION,
                   "harness": self.harness, "limits": self.limits, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                  "preamble_sha256": sha_text(preamble(self.arm)),
+                  "preamble_sha256": sha_text(preamble(self.arm, self.guards)),
                   "handback_sha256": sha_text(HANDBACK_BN if self.arm in NATIVE_ARMS else HANDBACK)}
         if self.set_spec["from_file"]:
             result["set_agents"] = self.expected
@@ -3981,6 +4002,7 @@ class Run:
                 result["land_test_gate"] = {"on": self.land_test, "command": LAND_TEST_CMD if self.land_test else None}
             result["test_pad_s"] = self.test_pad_s
             result["long_tools"] = self.long_tools
+            result["guards"] = {"on": self.guards, "sha256": sha_text(GUARDS_NOTE) if self.guards else None}
             result["test_pad_scope"] = self.test_pad_scope
             if self.arm in QUEUE_ARMS:
                 result["q_note_sha256"] = sha_text(self.q_note())
@@ -4879,11 +4901,13 @@ def main(argv=None):
             p.add_argument("--land-test", action="store_true", help="arm BN: land only what passed the suite on the rebased "
                            "change (connect --land-test t2-test); the run name ends in -gate")
             p.add_argument("--land-batch", type=int, help=f"arm Q: changes the land queue tests together (default {LAND_BATCH})")
+            p.add_argument("--guards", action="store_true", help="every arm: the preamble also asks for `test_guard_` "
+                           "tests (rules later changes must keep); the run name ends in -guards")
             p.add_argument("--long-tools", action="store_true", help="every arm: the long tool timeouts of arms G and Q "
                            "for the Claude agents (a suite that takes minutes when all agents test at once)")
             p.add_argument("--mix", choices=["claude", "codex"], help="every agent slot runs this harness instead of the "
                            "set's mix (real runs); the run file records it as set_mix")
-            p.add_argument("--plan", type=Path, help='arms A2 and BN: a JSON file {"after": {TASK: [TASK, ...]}}; a task '
+            p.add_argument("--plan", type=Path, help='arms A2, G and BN: a JSON file {"after": {TASK: [TASK, ...]}}; a task '
                            "starts when the tasks it comes after have ended; the run name ends in -plan-<file stem>")
         if n in ("run", "rehearse"):
             p.add_argument("--test-pad-s", type=float, default=0, help="t2-test = the suite plus a sleep of this many seconds "
@@ -4991,6 +5015,8 @@ def main(argv=None):
         kw["land_batch"] = a.land_batch
     if a.cmd == "run" and a.long_tools:
         kw["long_tools"] = True
+    if a.cmd == "run" and a.guards:
+        kw["guards"] = True
     if a.cmd == "run" and a.mix:
         kw["mix"] = a.mix
     if a.cmd == "run" and a.plan:

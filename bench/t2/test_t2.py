@@ -1721,6 +1721,25 @@ class PlanTests(StubBase):
         # Without a plan the neighbouring lines conflict (ArmA2Tests); in plan order no integration does.
         self.assertEqual((res["integrate_conflicts"], res["merge_conflicts"], res["integrated_by_agent"]), (0, 0, 5))
 
+    def test_g_chain_starts_each_clone_on_the_main_before_it(self):
+        res = self.run_plan("G", self.CHAIN)
+        self.assertEqual(res["run"], "G-mini-colliding-r1-oracle-plan-chain")
+        self.assert_chain(res)
+        self.assertEqual(res["integrate_conflicts"], 0)
+
+    def test_guards_note_is_in_the_prompt_only_when_asked(self):
+        self.assertNotIn("test_guard_", k.preamble("A2"))
+        self.assertIn(k.GUARDS_NOTE, k.preamble("A2", True))
+        self.assertIn(k.GUARDS_NOTE, k.preamble("BN", True))
+        os.environ["T2_STUB_MODES"] = "ok,ok,ok,ok,ok"
+        spec, tasks = oracle_world(self.tmp / "w")
+        r = k.Run(self.tmp, "A2", "mini", "colliding", 1, "oracle", limits={"max_turns": 50, "max_tokens": 10**9, "timeout_s": 60},
+                  tasks_dir=tasks, repo_spec=spec, run_dir=self.tmp / "run", results=self.tmp / "results", guards=True)
+        res = r.execute()
+        self.assertEqual(res["run"], "A2-mini-colliding-r1-oracle-guards")
+        self.assertEqual(res["guards"], {"on": True, "sha256": k.sha_text(k.GUARDS_NOTE)})
+        self.assertNotEqual(res["preamble_sha256"], k.sha_text(k.preamble("A2")))
+
     @unittest.skipUnless(HAS_TREEYARD, "needs target/debug/treeyard (or T2_TREEYARD)")
     def test_bn_chain_lands_without_a_conflict(self):
         res = self.run_plan("BN", self.CHAIN)

@@ -34,8 +34,12 @@ Also seen:
 
 - **The tasks the plan starts first are the ones lost.** The plan starts the three refactors (l7, l8, l9) first
   and the six other tasks on top of them. l8 and l9 are not delivered in all 10 plan runs; in cell A, l8 is
-  delivered in all 5 runs and l9 in 4. l2 and l3 are lost almost everywhere, in every cell. Why the refactors
-  fail their hidden tests at the end of a plan run was not analysed here.
+  delivered in all 5 runs and l9 in 4. l2 and l3 are lost almost everywhere, in every cell. Checked afterwards on the final trees
+  of two plan runs (A2+plan r53, BN+plan r51): the hidden tests of l8 and l9 fail on "every option of the
+  functions is an option of the class" (`header`, `comments`, `compression` are missing in the class) and on a
+  file opened with an argument the class does not take. The refactor landed first; the feature tasks that
+  started after it added options to the functions and not to the class, and the visible suite stayed green.
+  In cell A the refactor agent merges late and sees those options.
 - **Cell A is not unaided.** Its runner handed 8 merge conflicts back to agents in every run and they resolved
   them all. Conflicts in A2+plan: 15 to 19 per run (integrate); in BN+plan: 8 to 16 (land).
 - **Waiting.** Agents waited 1199 to 2352 agent-seconds per run in A2+plan and 1287 to 3287 in BN+plan.
