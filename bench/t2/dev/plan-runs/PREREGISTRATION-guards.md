@@ -57,3 +57,6 @@ below before any rerun.
   (delivery by the hidden tests); beside them the result will report, per run, whether each option the feature
   tasks added to a generate function is reachable through `LineWriter` at all (constructor or method), as a
   measure added after the pilot. The 6 runs of block 1 start after this note.
+- 2026-12-06, block 1 done: 6 runs, all status done. Result in [README-guards.md](README-guards.md). l8 + l9
+  delivered: G+guards 3 of 6, control 1 of 6. The rule "the lever exists" needs 4 of 6: not met. Block 2 not
+  run, as registered.
