@@ -75,3 +75,14 @@ is the same the other way round, without the condition on checks. Anything else:
   a conflict there and the agent resolves it. Why: git lost the refactors through `merge=union`, and the open
   question is what git costs and delivers without it. It is read against treeyard-plan with the same rule as
   answer 2. Written before its first run.
+- 2026-12-06, git-plan-nounion done (18.74 USD): cost 5.84, 5.98, 6.91; tokens 11.69, 12.11, 12.97 M; checks
+  57, 57, 61; all 9 moves held. **Its delivery is not a fair reading of git.** The 7 agents that did not land
+  (3, 3, 1) all stopped at the same place: after resolving a conflict they ran
+  `GIT_EDITOR=true git rebase --continue`, the runner's permission list (`Bash(git:*)`) refused a command that
+  starts with a variable, and the agent ended asking for approval. That is the runner, not git. The same
+  refusal can sit behind feature checks that the registered git cells missed (their moves were lost through
+  `merge=union`, which is a different cause). Fix, for the git arm: `GIT_EDITOR=true` in the agents'
+  environment and `Bash(GIT_EDITOR=true git:*)` allowed. The three runs are kept as they are. The cell is run
+  again with the fix as **git-plan-nounion-b** (tags r1b, r2b, r3b), written before its first run.
+- 2026-12-06, git-plan-nounion-b done: 63, 63, 63 checks; cost 6.40, 6.46, 6.13; tokens 13.07, 13.60, 12.46 M.
+  Result in README.md, "Follow-up".

@@ -212,7 +212,7 @@ NOT_LANDED = """Your change is not landed yet. Finish it, run the tests, and run
 
 ALLOWED_RUST = ["Bash(cargo:*)", "Bash(./target/debug/rg:*)", "Bash(target/debug/rg:*)", "Bash(echo:*)",
                 "Bash(printf:*)", "Bash(mkdir:*)", "Bash(cd:*)"]
-ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(git:*)", "Bash(python3:*)", f"Bash({PY}:*)",
+ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(git:*)", "Bash(GIT_EDITOR=true git:*)", "Bash(python3:*)", f"Bash({PY}:*)",
            "Bash(treeyard:*)", "Bash(cat:*)", "Bash(ls:*)", "Bash(grep:*)", "Bash(sed:*)", "Bash(head:*)",
            "Bash(tail:*)", "Bash(wc:*)", "Bash(diff:*)"]
 
@@ -332,7 +332,8 @@ def arm_git():
         with open(os.path.join(G, "repo", ".git", "info", "attributes"), "a") as f:
             f.write("more_itertools/more.py !merge\n")
     dirs = [os.path.join(G, f"wt-{i}") for i in range(len(TASKS))]
-    base_env = {**os.environ, "DEMO_PY": PY, "DEMO_TEST": TEST_CMD}
+    # GIT_EDITOR: `git rebase --continue` must not wait for an editor in a session without a terminal.
+    base_env = {**os.environ, "DEMO_PY": PY, "DEMO_TEST": TEST_CMD, "GIT_EDITOR": "true"}
     prompts = [common(t, d, n) + GIT_FINISH.format(name=n) for n, t, d in TASKS]
     agents, wall, setup_s = [], 0, 0
     for wave in WAVES:  # a wave's worktrees start from the master of that moment
