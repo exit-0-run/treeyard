@@ -45,3 +45,22 @@ screen they recovered part of what the planned order loses (the refactor's rule 
 land later must follow it), and whether the recovered work matches the hidden test depends on how well the
 author of the guard worded the rule. The effect is smaller than the registered threshold, so it stays a lead,
 not a result.
+
+## Where the time goes in these runs (looked at after the result, not registered)
+
+From `entry.calls` of the 6 counted run files and from replaying the merge commits of each final tree with
+`git merge-tree`:
+
+- The first integrate call comes about 2 minutes into a run. The rest of the run (1588 to 3203 s in total) is
+  integration: 28 to 32 integrate calls per run, of which 9 to 11 integrate and 17 to 21 return a conflict.
+- 117 of the 182 merge commits in the six final trees conflict textually when replayed with plain git, mostly
+  in the same four files (`edgelist.py`, `adjlist.py`, `multiline_adjlist.py`, `tests/test_edgelist.py`). An
+  agent resolves each one by hand and then runs the suite again.
+- 6 to 11 suite runs per run are wasted because main moved while the suite ran. Agents already test in
+  parallel, each in its own clone (up to 3 or 4 suite runs at once).
+- **Upper bound for a merge train** (a coordinator that tests queued changes speculatively so that no suite run
+  is wasted): if every wasted suite run cost nothing, wall time would shrink by a factor of 1.13 to 1.57 over
+  the six runs. If every suite run cost nothing at all, 1.33 to 2.09. A merge train therefore cannot halve the
+  wall time on this set; it was not built.
+- What takes the time here is agents resolving text conflicts with each other in a few shared files. Whether a
+  syntax-aware merge tool would resolve those 117 conflicts without an agent was not measured.
