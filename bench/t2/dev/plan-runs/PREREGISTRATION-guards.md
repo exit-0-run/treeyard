@@ -47,3 +47,13 @@ A run that ends with a status other than done stops the series; its file is kept
 below before any rerun.
 
 ## History
+
+- 2026-12-06, pilot (G with guards, repetition 60, not counted): status done, 2523 s, 3.98 USD, 5/9 tasks,
+  10/12 integration tests, green, 14 test runs at integration, none failed, no limit kills. 8 `test_guard_`
+  tests in the final tree. l8 and l9 not delivered. Seen in the final tree: the l8 agent's guard states "every
+  option of a generate function is a keyword of LineWriter" and accepts the constructor or the method; later
+  agents then added `header` and `comments` to the method `LineWriter.edgelist`, and the hidden test of l8 asks
+  for the constructor. So the guard was kept and the hidden test still fails. The rules above stay as written
+  (delivery by the hidden tests); beside them the result will report, per run, whether each option the feature
+  tasks added to a generate function is reachable through `LineWriter` at all (constructor or method), as a
+  measure added after the pilot. The 6 runs of block 1 start after this note.
