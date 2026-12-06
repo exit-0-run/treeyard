@@ -9,7 +9,9 @@ DEMO_SET=hard: 4 pairs of feature requests, two agents per function).
 Env: DEMO_DIR (work dir, default ~/.cache/treeyard-live-agents), TREEYARD_BIN, DEMO_MODEL (sonnet),
 DEMO_N (use the first N tasks), DEMO_POOL (at most this many claude -p at once; default all),
 DEMO_LANDING (TreeYard landing mode: optimistic, the default, or queue: batches of 8 tested before they land),
-DEMO_LAND_AND_GO=1 (TreeYard agents do not wait for the tests; a rejected or reverted change resumes its agent).
+DEMO_LAND_AND_GO=1 (TreeYard agents do not wait for the tests; a rejected or reverted change resumes its agent),
+DEMO_PLAN=refactors-first (set widep, both arms: the refactor agents start first; the others start, from the
+main of that moment, when those have exited), DEMO_TAG (a suffix of the result and agent file names).
 Needs the `claude` CLI (Claude Code); each run starts 8 `claude -p` sessions.
 
 Same model, tasks and task text in both arms; only the way work reaches master differs.
@@ -24,8 +26,8 @@ TY = os.environ.get("TREEYARD_BIN") or shutil.which("treeyard") or os.path.join(
 SET = os.environ.get("DEMO_SET", "bugs")  # bugs: 8 real bugs; hard: 4 pairs; wide: 50 tasks; rg: 50 ripgrep tasks
 RUST = SET == "rg"
 SRC = os.path.join(D, "src-rg" if RUST else "src")
-BASE = {"bugs": "2fe1b2e", "hard": "4aeb433", "wide": "4aeb433", "rg": "3fce3b5bb0236da2df6d99672afb8a719642eca7"}[SET]
-PROBES = {"bugs": "probes.py", "hard": "probes_hard.py", "wide": "probes_wide.py", "rg": "probes_rg.py"}[SET]
+BASE = {"bugs": "2fe1b2e", "hard": "4aeb433", "wide": "4aeb433", "widep": "4aeb433", "rg": "3fce3b5bb0236da2df6d99672afb8a719642eca7"}[SET]
+PROBES = {"bugs": "probes.py", "hard": "probes_hard.py", "wide": "probes_wide.py", "widep": "probes_widep.py", "rg": "probes_rg.py"}[SET]
 # The suite the merge queue (land.py) and TreeYard's landing run; the same command in both arms.
 TEST_CMD = "cargo test --workspace -q" if RUST else f"{PY} -m pytest -q -x tests"
 if RUST:  # both arms: at most this many rustc jobs per build, so 10 agents building at once fit in memory
@@ -98,19 +100,35 @@ if SET == "hard":
 if SET == "wide":  # 10 pairs on one function each and 30 single tasks (tasks_wide.py)
     sys.path.insert(0, HERE)
     from tasks_wide import TASKS
+REFACTORS = set()
+if SET == "widep":  # the 50 tasks of wide and 3 refactors that move functions they change (tasks_widep.py)
+    sys.path.insert(0, HERE)
+    from tasks_widep import TASKS, REFACTORS as _R
+    REFACTORS = {r[0] for r in _R}
 if RUST:  # 10 pairs and 30 single tasks on ripgrep (tasks_rg.py)
     sys.path.insert(0, HERE)
     from tasks_rg import TASKS
 TASKS = TASKS[:int(os.environ.get("DEMO_N", len(TASKS)))]
 POOL = int(os.environ.get("DEMO_POOL", len(TASKS)))
+PLAN = os.environ.get("DEMO_PLAN", "")
+assert PLAN in ("", "refactors-first") and (not PLAN or SET == "widep"), PLAN
+TAG = os.environ.get("DEMO_TAG", "")
+RUN = SET + (f"-plan-{PLAN}" if PLAN else "") + (f"-{TAG}" if TAG else "")  # names the files of this run
+# The start order: one wave (everyone at once), or the refactors and then the rest.
+_ref = [i for i, t in enumerate(TASKS) if t[0] in REFACTORS]
+WAVES = [_ref, [i for i in range(len(TASKS)) if i not in _ref]] if PLAN and _ref else [list(range(len(TASKS)))]
 LANDING = os.environ.get("DEMO_LANDING", "optimistic")
 LIMIT_S = 2400 if len(TASKS) <= 16 else 5400  # one agent's wall-clock limit
 # With many agents on few cores, each agent runs only the tests of its function; the merge queue and
 # TreeYard's landing still run the whole suite.
 WHERE = ("more_itertools/more.py (and its type stub in more_itertools/more.pyi when the\nsignature changes)",
-         "tests/test_more.py") if SET != "wide" else (
+         "tests/test_more.py") if SET not in ("wide", "widep") else (
          "the module that defines the function, more_itertools/more.py or recipes.py (and its type\nstub, more.pyi or "
          "recipes.pyi, when the signature changes)", "tests/test_more.py or tests/test_recipes.py")
+if SET == "widep":  # a refactor may have moved the function: the same text for every agent, plan or not
+    WHERE = ("the module that defines the function: more_itertools/more.py, recipes.py, or another\nmodule of the "
+             "package if the function was moved there (and its type stub, more.pyi or recipes.pyi,\nwhen the signature "
+             "changes)", WHERE[1])
 ONLY = (" -k NAME` (NAME: the function you changed without underscores, for example mapif for map_if, since the\n"
         "test classes are named like MapIfTests; landing runs the whole suite)") if len(TASKS) > 16 else "`"
 
@@ -120,6 +138,13 @@ same repository. Your task: {title}.
 Make the change in {where[0]} with the smallest clean change, update the docstring, and add tests in
 {where[1]} next to the existing tests of that function. Follow the existing style. Run the tests
 with `{py} -m pytest -q -x tests{only}. Do not change anything else.
+"""
+
+COMMON_REFACTOR = """You are one of {n} coding agents that work on the more-itertools library at the same time, in the
+same repository. Your task: {title}.
+{desc}
+Follow the existing style. Run the tests with `{py} -m pytest -q -x tests` (the whole suite). Do not change
+anything else.
 """
 
 COMMON_RG = """You are one of {n} coding agents that work on ripgrep (Rust) at the same time, in the same
@@ -190,7 +215,9 @@ ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(git:*)", "Bash(python3
            "Bash(tail:*)", "Bash(wc:*)", "Bash(diff:*)"]
 
 
-def common(title, desc):
+def common(title, desc, name=None):
+    if name in REFACTORS:
+        return COMMON_REFACTOR.format(n=len(TASKS), title=title, desc=desc, py=PY)
     if RUST:
         return COMMON_RG.format(n=len(TASKS), title=title, desc=desc)
     return COMMON.format(n=len(TASKS), title=title, desc=desc, py=PY, only=ONLY, where=WHERE)
@@ -210,8 +237,8 @@ def run_agents(arm, dirs, prompts, env, only=None, resume=None, tag=""):
     resume = resume or {}
 
     def start(i):
-        out = open(os.path.join(D, "agents", f"{SET}-{arm}{tag}-{i}.json"), "w")
-        err = open(os.path.join(D, "agents", f"{SET}-{arm}{tag}-{i}.err"), "w")
+        out = open(os.path.join(D, "agents", f"{RUN}-{arm}{tag}-{i}.json"), "w")
+        err = open(os.path.join(D, "agents", f"{RUN}-{arm}{tag}-{i}.err"), "w")
         cmd = ["claude", "-p", prompts[i], "--output-format", "json", "--model", MODEL, "--max-turns", "80",
                "--permission-mode", "acceptEdits", "--allowedTools", *ALLOWED, *(ALLOWED_RUST if RUST else []),
                "--mcp-config", '{"mcpServers":{}}', "--strict-mcp-config"]
@@ -236,15 +263,27 @@ def run_agents(arm, dirs, prompts, env, only=None, resume=None, tag=""):
     agents = []
     for i, p, _ in procs:
         try:
-            r = json.load(open(os.path.join(D, "agents", f"{SET}-{arm}{tag}-{i}.json")))
+            r = json.load(open(os.path.join(D, "agents", f"{RUN}-{arm}{tag}-{i}.json")))
         except Exception:
             r = {}
         agents.append({"task": TASKS[i][0], "index": i, "session": r.get("session_id"), "exit": p.returncode,
                        "wall_s": round(ends[i], 1),
                        "turns": r.get("num_turns"), "cost_usd": r.get("total_cost_usd"),
                        "duration_ms": r.get("duration_ms"), "is_error": r.get("is_error"),
+                       "tokens": {k: (r.get("usage") or {}).get(k) or 0 for k in TOKEN_KEYS},
                        "last": (r.get("result") or "")[-400:]})
     return agents, round(time.time() - t0, 1)
+
+
+TOKEN_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+
+
+def totals(agents):
+    """Cost and tokens of every claude -p call of a run (resumed calls included)."""
+    tok = {k: sum(a["tokens"][k] for a in agents) for k in TOKEN_KEYS}
+    return {"cost_usd": round(sum(a["cost_usd"] or 0 for a in agents), 4), "tokens": tok,
+            "tokens_all": sum(tok.values()), "calls": len(agents),
+            "calls_without_cost": sum(a["cost_usd"] is None for a in agents)}
 
 
 def cpu_s(pid):
@@ -287,17 +326,20 @@ def arm_git():
     t0 = time.time()
     sh(["git", "clone", "-q", SRC, os.path.join(G, "repo")])
     sh(["git", "checkout", "-q", "-B", "master", BASE], cwd=os.path.join(G, "repo"))
-    dirs = []
-    for i, (name, _, _) in enumerate(TASKS):
-        wt = os.path.join(G, f"wt-{i}")
-        sh(["git", "worktree", "add", "-q", "-b", f"task-{name}", wt, "master"], cwd=os.path.join(G, "repo"))
-        dirs.append(wt)
-    setup_s = round(time.time() - t0, 2)
+    dirs = [os.path.join(G, f"wt-{i}") for i in range(len(TASKS))]
     base_env = {**os.environ, "DEMO_PY": PY, "DEMO_TEST": TEST_CMD}
-    prompts = [common(t, d) + GIT_FINISH.format(name=n) for n, t, d in TASKS]
-    agents, wall = run_agents("git", dirs, prompts, [base_env] * len(TASKS))
+    prompts = [common(t, d, n) + GIT_FINISH.format(name=n) for n, t, d in TASKS]
+    agents, wall, setup_s = [], 0, 0
+    for wave in WAVES:  # a wave's worktrees start from the master of that moment
+        t_w = time.time()
+        for i in wave:
+            sh(["git", "worktree", "add", "-q", "-b", f"task-{TASKS[i][0]}", dirs[i], "master"], cwd=os.path.join(G, "repo"))
+        setup_s += time.time() - (t0 if wave is WAVES[0] else t_w)
+        a, w = run_agents("git", dirs, prompts, [base_env] * len(TASKS), only=wave)
+        agents, wall = agents + a, wall + w
+    setup_s = round(setup_s, 2)
     log = [json.loads(l) for l in open(os.path.join(G, "land.log"))] if os.path.exists(os.path.join(G, "land.log")) else []
-    json.dump(log, open(os.path.join(D, "results", f"{SET}-git-land-log.json"), "w"), indent=1)
+    json.dump(log, open(os.path.join(D, "results", f"{RUN}-git-land-log.json"), "w"), indent=1)
     t_landed = [r["t"] for r in log if r["result"] == "landed"]
     return {"arm": "git worktrees + merge queue", "setup_s": setup_s, "agents_wall_s": wall, "agents": agents,
             "land_attempts": len(log), "landed": len(t_landed),
@@ -335,35 +377,37 @@ def arm_treeyard():
             time.sleep(0.1)
     daemon = subprocess.Popen([TY, "daemon"], env=env, stdout=open(os.path.join(T, "daemon.log"), "w"),
                               stderr=subprocess.STDOUT)
-    dirs, envs, prompts = [], [], []
-    for i, (name, title, desc) in enumerate(TASKS):
+    n = len(TASKS)
+    dirs, envs, prompts = [None] * n, [None] * n, [None] * n
+
+    def create(i):
+        name, title, desc = TASKS[i]
         ws = f"agent-{i}"
         # Rust: the first workspace builds the tests once and saves target/ as a layer (keyed by Cargo.lock);
         # every other workspace gets a copy-on-write clone of it, already built.
         setup = ["--setup", "cargo test --workspace --no-run -q"] if RUST else []
-        out = json.loads(sh([TY, "workspace", "create", ws, "--agent", ws, f"--intent={title}", *setup], env=env).stdout)
+        sh([TY, "workspace", "create", ws, "--agent", ws, f"--intent={title}", *setup], env=env)
         w = json.loads(open(os.path.join(home, "meta", f"{ws}.json")).read())
-        dirs.append(w["dir"])
-        envs.append({**env, "TREEYARD_WORKSPACE": ws, "TREEYARD_AGENT": ws})
+        dirs[i] = w["dir"]
+        envs[i] = {**env, "TREEYARD_WORKSPACE": ws, "TREEYARD_AGENT": ws}
         finish = TY_GO.format(ws=ws) if LAND_AND_GO else TY_FINISH.format(ws=ws, change=w["change"])
-        prompts.append(common(title, desc) + finish)
-    setup_s = round(time.time() - t0, 2)
-    t_agents = time.time()
-    agents, wall = run_agents("treeyard", dirs, prompts, envs)
-    rounds = []
-    if LAND_AND_GO:
-        def verdicts():
-            out = {}
-            for i in range(len(TASKS)):
-                ch = json.loads(open(os.path.join(home, "meta", f"agent-{i}.json")).read())["change"]
-                out[i] = call("land_status", {"change": ch})
-            return out
+        prompts[i] = common(title, desc, name) + finish
 
+    def verdicts(idx):
+        out = {}
+        for i in idx:
+            ch = json.loads(open(os.path.join(home, "meta", f"agent-{i}.json")).read())["change"]
+            out[i] = call("land_status", {"change": ch})
+        return out
+
+    def fixups(idx, agents):
+        """Land and go: waits for the server's tests of every change of `idx` and resumes the agents whose
+        change did not pass, up to 3 rounds. Appends their calls to `agents`."""
         sessions = {a["index"]: a["session"] for a in agents if a.get("session")}
         for rnd in range(1, 4):
             t_s = time.time()
             while time.time() - t_s < 900:  # the server's tests of every landed or queued change
-                v = verdicts()
+                v = verdicts(idx)
                 if not any(x["verdict"] in ("pending", "queued") for x in v.values()):
                     break
                 time.sleep(3)
@@ -380,12 +424,29 @@ def arm_treeyard():
                     fix[i] = FIXUP.format(verdict=v[i]["verdict"], output=str(v[i].get("output") or "")[-3000:],
                                           ws=f"agent-{i}")
             more, _ = run_agents("treeyard", dirs, fix, envs, only=bad,
-                                 resume={i: sessions[i] for i in bad if i in sessions}, tag=f"-fix{rnd}")
+                                 resume={i: sessions[i] for i in bad if i in sessions}, tag=f"-fix{rnd}-{len(rounds)}")
             for a in more:
                 a["round"] = rnd
                 sessions[a["index"]] = a.get("session") or sessions.get(a["index"])
             agents += more
-        wall = round(time.time() - t_agents, 1)  # until every change passed: comparable with the git arm
+
+    agents, rounds, setup_s, t_agents = [], [], 0, None
+    for wave in WAVES:  # a wave's workspaces start from the main of that moment
+        t_w = time.time()
+        for i in wave:
+            create(i)
+        setup_s += time.time() - (t0 if wave is WAVES[0] else t_w)
+        t_agents = t_agents or time.time()
+        a, _ = run_agents("treeyard", dirs, prompts, envs, only=wave)
+        agents += a
+        if LAND_AND_GO:
+            fixups(wave, agents)
+        elif LANDING == "queue" and wave is not WAVES[-1]:  # the next wave starts on a main with this one in
+            t_q = time.time()
+            while time.time() - t_q < 900 and call("queue", {})["queue"]:
+                time.sleep(3)
+    setup_s = round(setup_s, 2)
+    wall = round(time.time() - t_agents, 1)  # until every agent exited and, with land and go, every change passed
     # Optimistic landing tests main after the lands: wait for the worker to settle.
     t_wait = time.time()
     while time.time() - t_wait < 600:
@@ -413,8 +474,8 @@ def arm_treeyard():
     result["cpu_s"] = {"serve": cpu_s(serve.pid), "daemon": cpu_s(daemon.pid)}
     runs = [e for e in ev if e["kind"] == "test_run"]
     result["test_runs"] = {"count": len(runs), "seconds": round(sum(float(e.get("seconds") or 0) for e in runs), 1)}
-    json.dump(ev, open(os.path.join(D, "results", f"{SET}-treeyard-events.json"), "w"), indent=1)
-    shutil.copy(os.path.join(T, "serve.log"), os.path.join(D, "results", f"{SET}-treeyard-serve.log"))
+    json.dump(ev, open(os.path.join(D, "results", f"{RUN}-treeyard-events.json"), "w"), indent=1)
+    shutil.copy(os.path.join(T, "serve.log"), os.path.join(D, "results", f"{RUN}-treeyard-serve.log"))
     daemon.terminate()
     serve.terminate()
     return result
@@ -425,7 +486,9 @@ def main():
     os.makedirs(os.path.join(D, "results"), exist_ok=True)
     r = arm_git() if arm == "git" else arm_treeyard()
     r["model"] = MODEL
-    json.dump(r, open(os.path.join(D, "results", f"{SET}-{arm}.json"), "w"), indent=2)
+    r.update({"set": SET, "plan": PLAN or None, "tag": TAG or None, "pool": POOL, "n_tasks": len(TASKS),
+              "waves": WAVES, "totals": totals(r["agents"])})
+    json.dump(r, open(os.path.join(D, "results", f"{RUN}-{arm}.json"), "w"), indent=2)
     print(json.dumps({k: v for k, v in r.items() if k != "agents"}, indent=2))
 
 
