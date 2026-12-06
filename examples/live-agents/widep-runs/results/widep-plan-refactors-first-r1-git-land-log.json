@@ -1,0 +1,521 @@
+[
+ {
+  "branch": "task-move_selecting",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 5.98,
+  "seconds": 6.01,
+  "t": 1796586461.84522
+ },
+ {
+  "branch": "task-move_combining",
+  "result": "landed",
+  "waited_s": 2.42,
+  "test_s": 5.92,
+  "seconds": 8.39,
+  "t": 1796586467.814358
+ },
+ {
+  "branch": "task-move_chunking",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 5.91,
+  "seconds": 5.96,
+  "t": 1796586486.418933
+ },
+ {
+  "branch": "task-iterate_until",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 5.97,
+  "seconds": 6.02,
+  "t": 1796586510.82753
+ },
+ {
+  "branch": "task-one_pred",
+  "result": "landed",
+  "waited_s": 4.55,
+  "test_s": 6.05,
+  "seconds": 10.66,
+  "t": 1796586516.932674
+ },
+ {
+  "branch": "task-intersperse_leading",
+  "result": "landed",
+  "waited_s": 10.5,
+  "test_s": 6.04,
+  "seconds": 16.6,
+  "t": 1796586523.041931
+ },
+ {
+  "branch": "task-lstrip_value",
+  "result": "landed",
+  "waited_s": 15.78,
+  "test_s": 6.04,
+  "seconds": 21.88,
+  "t": 1796586529.142519
+ },
+ {
+  "branch": "task-iterate_times",
+  "result": "conflict",
+  "files": [
+   "more_itertools/more.pyi",
+   "tests/test_more.py"
+  ],
+  "waited_s": 20.93,
+  "t": 1796586529.1943061
+ },
+ {
+  "branch": "task-one_default",
+  "result": "conflict",
+  "files": [
+   "more_itertools/selecting.py",
+   "tests/test_more.py"
+  ],
+  "waited_s": 20.74,
+  "t": 1796586529.24261
+ },
+ {
+  "branch": "task-argmax_last",
+  "result": "landed",
+  "waited_s": 20.37,
+  "test_s": 6.02,
+  "seconds": 26.46,
+  "t": 1796586535.332858
+ },
+ {
+  "branch": "task-argmax_default",
+  "result": "conflict",
+  "files": [
+   "more_itertools/more.pyi",
+   "more_itertools/selecting.py",
+   "tests/test_more.py"
+  ],
+  "waited_s": 25.5,
+  "t": 1796586535.382081
+ },
+ {
+  "branch": "task-intersperse_trailing",
+  "result": "conflict",
+  "files": [
+   "more_itertools/more.pyi"
+  ],
+  "waited_s": 22.88,
+  "t": 1796586535.4354649
+ },
+ {
+  "branch": "task-chunked_fillvalue",
+  "result": "landed",
+  "waited_s": 20.58,
+  "test_s": 6.16,
+  "seconds": 26.8,
+  "t": 1796586541.656378
+ },
+ {
+  "branch": "task-chunked_as_tuples",
+  "result": "conflict",
+  "files": [
+   "more_itertools/chunking.py",
+   "more_itertools/more.pyi"
+  ],
+  "waited_s": 25.34,
+  "t": 1796586541.708292
+ },
+ {
+  "branch": "task-lstrip_limit",
+  "result": "conflict",
+  "files": [
+   "more_itertools/more.pyi",
+   "tests/test_more.py"
+  ],
+  "waited_s": 21.92,
+  "t": 1796586541.7615318
+ },
+ {
+  "branch": "task-last_pred",
+  "result": "landed",
+  "waited_s": 2.52,
+  "test_s": 6.15,
+  "seconds": 8.73,
+  "t": 1796586547.975152
+ },
+ {
+  "branch": "task-split_into_fillvalue",
+  "result": "landed",
+  "waited_s": 4.39,
+  "test_s": 6.07,
+  "seconds": 10.51,
+  "t": 1796586554.103125
+ },
+ {
+  "branch": "task-last_too_short",
+  "result": "conflict",
+  "files": [
+   "more_itertools/more.pyi",
+   "more_itertools/selecting.py",
+   "tests/test_more.py"
+  ],
+  "waited_s": 8.1,
+  "t": 1796586554.161689
+ },
+ {
+  "branch": "task-argmax_default",
+  "result": "landed",
+  "waited_s": 5.62,
+  "test_s": 6.12,
+  "seconds": 11.81,
+  "t": 1796586560.349899
+ },
+ {
+  "branch": "task-split_into_rest",
+  "result": "conflict",
+  "files": [
+   "more_itertools/chunking.py",
+   "more_itertools/more.pyi",
+   "tests/test_more.py"
+  ],
+  "waited_s": 11.33,
+  "t": 1796586560.393315
+ },
+ {
+  "branch": "task-iterate_times",
+  "result": "landed",
+  "waited_s": 9.56,
+  "test_s": 6.03,
+  "seconds": 15.66,
+  "t": 1796586566.485049
+ },
+ {
+  "branch": "task-powerset_min_size",
+  "result": "landed",
+  "waited_s": 12.57,
+  "test_s": 6.12,
+  "seconds": 18.74,
+  "t": 1796586572.657769
+ },
+ {
+  "branch": "task-lstrip_limit",
+  "result": "landed",
+  "waited_s": 17.02,
+  "test_s": 6.06,
+  "seconds": 23.15,
+  "t": 1796586578.781348
+ },
+ {
+  "branch": "task-tabulate_step",
+  "result": "landed",
+  "waited_s": 20.9,
+  "test_s": 6.09,
+  "seconds": 27.05,
+  "t": 1796586584.930045
+ },
+ {
+  "branch": "task-powerset_max_size",
+  "result": "conflict",
+  "files": [
+   "more_itertools/recipes.py",
+   "more_itertools/recipes.pyi",
+   "tests/test_recipes.py"
+  ],
+  "waited_s": 26.16,
+  "t": 1796586584.9723039
+ },
+ {
+  "branch": "task-tabulate_stop",
+  "result": "conflict",
+  "files": [
+   "more_itertools/recipes.py",
+   "more_itertools/recipes.pyi",
+   "tests/test_recipes.py"
+  ],
+  "waited_s": 22.16,
+  "t": 1796586585.0146859
+ },
+ {
+  "branch": "task-interleave_longest_fillvalue",
+  "result": "landed",
+  "waited_s": 18.81,
+  "test_s": 6.09,
+  "seconds": 24.96,
+  "t": 1796586591.1632378
+ },
+ {
+  "branch": "task-locate_value",
+  "result": "landed",
+  "waited_s": 18.67,
+  "test_s": 6.12,
+  "seconds": 24.86,
+  "t": 1796586597.355784
+ },
+ {
+  "branch": "task-chunked_as_tuples",
+  "result": "landed",
+  "waited_s": 21.71,
+  "test_s": 6.07,
+  "seconds": 27.85,
+  "t": 1796586603.495312
+ },
+ {
+  "branch": "task-split_into_rest",
+  "result": "landed",
+  "waited_s": 26.4,
+  "test_s": 6.09,
+  "seconds": 32.55,
+  "t": 1796586609.648916
+ },
+ {
+  "branch": "task-replace_negative_count",
+  "result": "landed",
+  "waited_s": 29.66,
+  "test_s": 6.09,
+  "seconds": 35.81,
+  "t": 1796586615.801273
+ },
+ {
+  "branch": "task-side_effect_chunk_size",
+  "result": "landed",
+  "waited_s": 31.34,
+  "test_s": 6.04,
+  "seconds": 37.45,
+  "t": 1796586621.913677
+ },
+ {
+  "branch": "task-last_too_short",
+  "result": "landed",
+  "waited_s": 34.37,
+  "test_s": 6.06,
+  "seconds": 40.5,
+  "t": 1796586628.0434
+ },
+ {
+  "branch": "task-collapse_negative_levels",
+  "result": "landed",
+  "waited_s": 36.66,
+  "test_s": 6.09,
+  "seconds": 42.81,
+  "t": 1796586634.1963048
+ },
+ {
+  "branch": "task-powerset_max_size",
+  "result": "landed",
+  "waited_s": 31.3,
+  "test_s": 6.07,
+  "seconds": 37.43,
+  "t": 1796586640.321347
+ },
+ {
+  "branch": "task-peekable_length_hint",
+  "result": "landed",
+  "waited_s": 35.65,
+  "test_s": 6.13,
+  "seconds": 41.86,
+  "t": 1796586646.5297868
+ },
+ {
+  "branch": "task-tabulate_stop",
+  "result": "landed",
+  "waited_s": 39.53,
+  "test_s": 6.09,
+  "seconds": 45.69,
+  "t": 1796586652.6865458
+ },
+ {
+  "branch": "task-distinct_permutations_negative_r",
+  "result": "landed",
+  "waited_s": 39.7,
+  "test_s": 6.09,
+  "seconds": 45.87,
+  "t": 1796586658.854613
+ },
+ {
+  "branch": "task-interleave_evenly_negative_lengths",
+  "result": "landed",
+  "waited_s": 43.75,
+  "test_s": 6.07,
+  "seconds": 49.88,
+  "t": 1796586664.982569
+ },
+ {
+  "branch": "task-sample_weights_length",
+  "result": "landed",
+  "waited_s": 48.32,
+  "test_s": 6.07,
+  "seconds": 54.46,
+  "t": 1796586671.127627
+ },
+ {
+  "branch": "task-substrings_reverse",
+  "result": "landed",
+  "waited_s": 43.75,
+  "test_s": 6.06,
+  "seconds": 49.88,
+  "t": 1796586677.258581
+ },
+ {
+  "branch": "task-duplicates_everseen_once",
+  "result": "tests_failed",
+  "waited_s": 48.92,
+  "test_s": 1.16,
+  "t": 1796586678.4824371
+ },
+ {
+  "branch": "task-unique_to_each_key",
+  "result": "landed",
+  "waited_s": 44.34,
+  "test_s": 6.06,
+  "seconds": 50.48,
+  "t": 1796586684.6192472
+ },
+ {
+  "branch": "task-count_cycle_start",
+  "result": "landed",
+  "waited_s": 47.26,
+  "test_s": 6.08,
+  "seconds": 53.41,
+  "t": 1796586690.7702668
+ },
+ {
+  "branch": "task-nth_or_last_negative_n",
+  "result": "landed",
+  "waited_s": 45.68,
+  "test_s": 6.11,
+  "seconds": 51.86,
+  "t": 1796586696.9487722
+ },
+ {
+  "branch": "task-run_length_decode_negative",
+  "result": "landed",
+  "waited_s": 45.17,
+  "test_s": 6.05,
+  "seconds": 51.29,
+  "t": 1796586703.071837
+ },
+ {
+  "branch": "task-map_if_pred_none",
+  "result": "landed",
+  "waited_s": 47.4,
+  "test_s": 6.14,
+  "seconds": 53.62,
+  "t": 1796586709.296681
+ },
+ {
+  "branch": "task-consecutive_groups_step",
+  "result": "landed",
+  "waited_s": 43.14,
+  "test_s": 6.08,
+  "seconds": 49.31,
+  "t": 1796586715.4598882
+ },
+ {
+  "branch": "task-only_pred",
+  "result": "landed",
+  "waited_s": 42.45,
+  "test_s": 6.11,
+  "seconds": 48.64,
+  "t": 1796586721.646998
+ },
+ {
+  "branch": "task-stagger_offsets_iterator",
+  "result": "landed",
+  "waited_s": 40.35,
+  "test_s": 6.03,
+  "seconds": 46.45,
+  "t": 1796586727.74393
+ },
+ {
+  "branch": "task-zip_offset_offsets_iterator",
+  "result": "landed",
+  "waited_s": 45.63,
+  "test_s": 6.09,
+  "seconds": 51.79,
+  "t": 1796586733.902297
+ },
+ {
+  "branch": "task-duplicates_everseen_once",
+  "result": "landed",
+  "waited_s": 47.2,
+  "test_s": 6.08,
+  "seconds": 53.35,
+  "t": 1796586740.057128
+ },
+ {
+  "branch": "task-iequals_key",
+  "result": "landed",
+  "waited_s": 50.86,
+  "test_s": 6.03,
+  "seconds": 56.97,
+  "t": 1796586746.162465
+ },
+ {
+  "branch": "task-unzip_fillvalue",
+  "result": "landed",
+  "waited_s": 50.15,
+  "test_s": 6.08,
+  "seconds": 56.31,
+  "t": 1796586752.32967
+ },
+ {
+  "branch": "task-partitions_k",
+  "result": "landed",
+  "waited_s": 41.29,
+  "test_s": 6.05,
+  "seconds": 47.41,
+  "t": 1796586758.455092
+ },
+ {
+  "branch": "task-extract_default",
+  "result": "landed",
+  "waited_s": 46.85,
+  "test_s": 6.07,
+  "seconds": 53.0,
+  "t": 1796586764.60414
+ },
+ {
+  "branch": "task-tail_negative_n",
+  "result": "landed",
+  "waited_s": 52.76,
+  "test_s": 6.13,
+  "seconds": 58.95,
+  "t": 1796586770.79685
+ },
+ {
+  "branch": "task-grouper_validate_n",
+  "result": "landed",
+  "waited_s": 53.73,
+  "test_s": 6.03,
+  "seconds": 59.83,
+  "t": 1796586776.8889332
+ },
+ {
+  "branch": "task-dotproduct_length_mismatch",
+  "result": "landed",
+  "waited_s": 49.74,
+  "test_s": 6.09,
+  "seconds": 55.9,
+  "t": 1796586783.046323
+ },
+ {
+  "branch": "task-totient_validate_n",
+  "result": "landed",
+  "waited_s": 50.21,
+  "test_s": 6.15,
+  "seconds": 56.42,
+  "t": 1796586789.261451
+ },
+ {
+  "branch": "task-quantify_pred_none",
+  "result": "landed",
+  "waited_s": 53.03,
+  "test_s": 6.04,
+  "seconds": 59.15,
+  "t": 1796586795.3767822
+ },
+ {
+  "branch": "task-iter_index_negative_start",
+  "result": "landed",
+  "waited_s": 50.36,
+  "test_s": 6.1,
+  "seconds": 56.53,
+  "t": 1796586801.5460448
+ }
+]

@@ -11,7 +11,8 @@ DEMO_N (use the first N tasks), DEMO_POOL (at most this many claude -p at once; 
 DEMO_LANDING (TreeYard landing mode: optimistic, the default, or queue: batches of 8 tested before they land),
 DEMO_LAND_AND_GO=1 (TreeYard agents do not wait for the tests; a rejected or reverted change resumes its agent),
 DEMO_PLAN=refactors-first (set widep, both arms: the refactor agents start first; the others start, from the
-main of that moment, when those have exited), DEMO_TAG (a suffix of the result and agent file names).
+main of that moment, when those have exited), DEMO_TAG (a suffix of the result and agent file names), DEMO_NO_UNION=1 (git arm: more.py merges as plain
+text, not with the repository's merge=union).
 Needs the `claude` CLI (Claude Code); each run starts 8 `claude -p` sessions.
 
 Same model, tasks and task text in both arms; only the way work reaches master differs.
@@ -113,7 +114,8 @@ POOL = int(os.environ.get("DEMO_POOL", len(TASKS)))
 PLAN = os.environ.get("DEMO_PLAN", "")
 assert PLAN in ("", "refactors-first") and (not PLAN or SET == "widep"), PLAN
 TAG = os.environ.get("DEMO_TAG", "")
-RUN = SET + (f"-plan-{PLAN}" if PLAN else "") + (f"-{TAG}" if TAG else "")  # names the files of this run
+NO_UNION = os.environ.get("DEMO_NO_UNION") == "1"  # git arm: plain three-way merge of more.py
+RUN = SET + (f"-plan-{PLAN}" if PLAN else "") + ("-nounion" if NO_UNION else "") + (f"-{TAG}" if TAG else "")  # names the files of this run
 # The start order: one wave (everyone at once), or the refactors and then the rest.
 _ref = [i for i, t in enumerate(TASKS) if t[0] in REFACTORS]
 WAVES = [_ref, [i for i in range(len(TASKS)) if i not in _ref]] if PLAN and _ref else [list(range(len(TASKS)))]
@@ -326,6 +328,9 @@ def arm_git():
     t0 = time.time()
     sh(["git", "clone", "-q", SRC, os.path.join(G, "repo")])
     sh(["git", "checkout", "-q", "-B", "master", BASE], cwd=os.path.join(G, "repo"))
+    if NO_UNION:  # the repository's .gitattributes asks for merge=union on more.py: switch it off for this run
+        with open(os.path.join(G, "repo", ".git", "info", "attributes"), "a") as f:
+            f.write("more_itertools/more.py !merge\n")
     dirs = [os.path.join(G, f"wt-{i}") for i in range(len(TASKS))]
     base_env = {**os.environ, "DEMO_PY": PY, "DEMO_TEST": TEST_CMD}
     prompts = [common(t, d, n) + GIT_FINISH.format(name=n) for n, t, d in TASKS]
@@ -486,7 +491,7 @@ def main():
     os.makedirs(os.path.join(D, "results"), exist_ok=True)
     r = arm_git() if arm == "git" else arm_treeyard()
     r["model"] = MODEL
-    r.update({"set": SET, "plan": PLAN or None, "tag": TAG or None, "pool": POOL, "n_tasks": len(TASKS),
+    r.update({"set": SET, "plan": PLAN or None, "no_union": NO_UNION, "tag": TAG or None, "pool": POOL, "n_tasks": len(TASKS),
               "waves": WAVES, "totals": totals(r["agents"])})
     json.dump(r, open(os.path.join(D, "results", f"{RUN}-{arm}.json"), "w"), indent=2)
     print(json.dumps({k: v for k, v in r.items() if k != "agents"}, indent=2))

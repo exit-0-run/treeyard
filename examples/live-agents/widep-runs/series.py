@@ -10,20 +10,25 @@ import json, os, random, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.environ.get("DEMO_DIR", os.path.expanduser("~/.cache/treeyard-live-agents"))
 CELLS = {"git": ("git", ""), "git-plan": ("git", "refactors-first"), "treeyard-plan": ("treeyard", "refactors-first")}
+# Added after the 9 runs (PREREGISTRATION.md, History): git with the plan, more.py merged as plain text.
+EXTRA = {"git-plan-nounion": ("git", "refactors-first")}
 REPS = (1, 2, 3)
 SEED = 20261207
 ENV = {"DEMO_SET": "widep", "DEMO_POOL": "12", "DEMO_LANDING": "queue", "DEMO_LAND_AND_GO": "1", "DEMO_MODEL": "sonnet"}
 
 
 def result_path(cell, rep):
-    arm, plan = CELLS[cell]
-    return os.path.join(D, "results", "widep" + (f"-plan-{plan}" if plan else "") + f"-r{rep}-{arm}.json")
+    arm, plan = {**CELLS, **EXTRA}[cell]
+    return os.path.join(D, "results", "widep" + (f"-plan-{plan}" if plan else "") + ("-nounion" if cell in EXTRA else "")
+                        + f"-r{rep}-{arm}.json")
 
 
 def main():
     cap = float(sys.argv[sys.argv.index("--max-usd") + 1]) if "--max-usd" in sys.argv else 200.0
     runs = [(c, r) for r in REPS for c in CELLS]
     random.Random(SEED).shuffle(runs)
+    if "--extra" in sys.argv:  # the cell added later, after the registered nine
+        runs = [(c, r) for r in REPS for c in EXTRA]
     if "--dry" in sys.argv:
         print(runs)
         return
@@ -34,8 +39,8 @@ def main():
             if spent + dearest > cap:
                 print(f"stopped before {cell} r{rep}: {spent:.2f} USD spent, cap {cap}", flush=True)
                 sys.exit(2)
-            arm, plan = CELLS[cell]
-            env = {**os.environ, **ENV, "DEMO_PLAN": plan, "DEMO_TAG": f"r{rep}"}
+            arm, plan = {**CELLS, **EXTRA}[cell]
+            env = {**os.environ, **ENV, "DEMO_PLAN": plan, "DEMO_TAG": f"r{rep}", "DEMO_NO_UNION": "1" if cell in EXTRA else ""}
             log = open(os.path.join(D, f"widep-{cell}-r{rep}.log"), "w")
             rc = subprocess.run([sys.executable, os.path.join(HERE, "..", "demo.py"), arm], env=env, stdout=log, stderr=subprocess.STDOUT).returncode
             if rc != 0 or not os.path.exists(path):

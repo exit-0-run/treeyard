@@ -1,0 +1,68 @@
+[
+ {
+  "branch": "task-move_selecting",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 6.04,
+  "seconds": 6.09,
+  "t": 1796583179.65924
+ },
+ {
+  "branch": "task-move_chunking",
+  "result": "landed",
+  "waited_s": 5.28,
+  "test_s": 6.0,
+  "seconds": 11.34,
+  "t": 1796583185.713805
+ },
+ {
+  "branch": "task-move_combining",
+  "result": "tests_failed",
+  "waited_s": 8.26,
+  "test_s": 0.22,
+  "t": 1796583185.96841
+ },
+ {
+  "branch": "task-move_combining",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 5.96,
+  "seconds": 6.0,
+  "t": 1796583208.515614
+ },
+ {
+  "branch": "task-intersperse_leading",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 7.15,
+  "seconds": 7.2,
+  "t": 1796583242.562933
+ },
+ {
+  "branch": "task-chunked_as_tuples",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 7.17,
+  "seconds": 7.26,
+  "t": 1796583251.76495
+ },
+ {
+  "branch": "task-chunked_fillvalue",
+  "result": "conflict",
+  "files": [
+   "more_itertools/chunking.py",
+   "more_itertools/more.pyi",
+   "tests/test_more.py"
+  ],
+  "waited_s": 5.35,
+  "t": 1796583251.821863
+ },
+ {
+  "branch": "task-chunked_fillvalue",
+  "result": "landed",
+  "waited_s": 0.0,
+  "test_s": 7.83,
+  "seconds": 7.89,
+  "t": 1796583284.729032
+ }
+]

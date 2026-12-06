@@ -1,0 +1,308 @@
+{
+ "arm": "TreeYard workspaces + queue landing, land and go",
+ "setup_s": 0.66,
+ "agents_wall_s": 190.5,
+ "fixup_rounds": [
+  {
+   "round": 1,
+   "settle_s": 3.0,
+   "fixups": {
+    "move_chunking": "open"
+   }
+  },
+  {
+   "round": 2,
+   "settle_s": 0.0,
+   "fixups": {
+    "move_chunking": "open"
+   }
+  },
+  {
+   "round": 3,
+   "settle_s": 3.0,
+   "fixups": {}
+  },
+  {
+   "round": 1,
+   "settle_s": 0.0,
+   "fixups": {
+    "chunked_as_tuples": "open"
+   }
+  },
+  {
+   "round": 2,
+   "settle_s": 6.0,
+   "fixups": {}
+  }
+ ],
+ "settle_after_agents_s": 0.0,
+ "agents": [
+  {
+   "task": "move_selecting",
+   "index": 0,
+   "exit": 0,
+   "wall_s": 46.1,
+   "turns": 13,
+   "cost_usd": 0.17246760000000003,
+   "duration_ms": 43462,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 23304,
+    "cache_read_input_tokens": 367436,
+    "output_tokens": 4246
+   }
+  },
+  {
+   "task": "move_chunking",
+   "index": 1,
+   "exit": 0,
+   "wall_s": 42.1,
+   "turns": 11,
+   "cost_usd": 0.15148430000000002,
+   "duration_ms": 39533,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 21139,
+    "cache_read_input_tokens": 289983,
+    "output_tokens": 3789
+   }
+  },
+  {
+   "task": "move_combining",
+   "index": 2,
+   "exit": 0,
+   "wall_s": 32.1,
+   "turns": 8,
+   "cost_usd": 0.1247085,
+   "duration_ms": 30091,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 19818,
+    "cache_read_input_tokens": 189985,
+    "output_tokens": 2641
+   }
+  },
+  {
+   "task": "move_chunking",
+   "index": 1,
+   "exit": 0,
+   "wall_s": 20.0,
+   "turns": 5,
+   "cost_usd": 0.1887928,
+   "duration_ms": 18520,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 3279,
+    "cache_read_input_tokens": 143325,
+    "output_tokens": 984
+   },
+   "round": 1
+  },
+  {
+   "task": "move_chunking",
+   "index": 1,
+   "exit": 0,
+   "wall_s": 26.0,
+   "turns": 6,
+   "cost_usd": 0.24634700000000004,
+   "duration_ms": 23515,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 4389,
+    "cache_read_input_tokens": 239702,
+    "output_tokens": 1600
+   },
+   "round": 2
+  },
+  {
+   "task": "chunked_fillvalue",
+   "index": 3,
+   "exit": 0,
+   "wall_s": 40.1,
+   "turns": 8,
+   "cost_usd": 0.1214993,
+   "duration_ms": 38941,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 18920,
+    "cache_read_input_tokens": 154253,
+    "output_tokens": 3037
+   }
+  },
+  {
+   "task": "chunked_as_tuples",
+   "index": 4,
+   "exit": 0,
+   "wall_s": 44.1,
+   "turns": 8,
+   "cost_usd": 0.13392690000000002,
+   "duration_ms": 42350,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 20332,
+    "cache_read_input_tokens": 192309,
+    "output_tokens": 3334
+   }
+  },
+  {
+   "task": "intersperse_leading",
+   "index": 5,
+   "exit": 0,
+   "wall_s": 30.1,
+   "turns": 10,
+   "cost_usd": 0.10750590000000002,
+   "duration_ms": 28210,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 16399,
+    "cache_read_input_tokens": 179719,
+    "output_tokens": 2391
+   }
+  },
+  {
+   "task": "chunked_as_tuples",
+   "index": 4,
+   "exit": 0,
+   "wall_s": 32.1,
+   "turns": 5,
+   "cost_usd": 0.1858189,
+   "duration_ms": 30782,
+   "is_error": false,
+   "tokens": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 4580,
+    "cache_read_input_tokens": 176880,
+    "output_tokens": 1586
+   },
+   "round": 1
+  }
+ ],
+ "events": {
+  "collision": 6,
+  "conflict": 3,
+  "landed": 6,
+  "opened": 6,
+  "queued": 9,
+  "test_run": 6,
+  "undoes": 2
+ },
+ "collision_pairs_warned": 5,
+ "final": {
+  "pytest_exit": 0,
+  "pytest_tail": [
+   "769 passed, 21194 subtests passed in 8.08s"
+  ],
+  "hidden_checks_passed": 7,
+  "hidden_checks": {
+   "chunked_fillvalue": true,
+   "chunked_as_tuples": true,
+   "chunked_both": true,
+   "intersperse_leading": true,
+   "intersperse_trailing": "error: TypeError: intersperse() got an unexpected keyword argument 'trailing'",
+   "intersperse_both": "error: TypeError: intersperse() got an unexpected keyword argument 'trailing'",
+   "lstrip_value": "error: TypeError: 'int' object is not callable",
+   "lstrip_limit": "error: TypeError: lstrip() got an unexpected keyword argument 'limit'",
+   "lstrip_both": "error: TypeError: lstrip() got an unexpected keyword argument 'limit'",
+   "one_pred": "error: TypeError: one() got an unexpected keyword argument 'pred'",
+   "one_default": "error: TypeError: one() got an unexpected keyword argument 'default'",
+   "one_both": "error: TypeError: one() got an unexpected keyword argument 'pred'",
+   "argmax_default": "error: TypeError: argmax() got an unexpected keyword argument 'default'",
+   "argmax_last": "error: TypeError: argmax() got an unexpected keyword argument 'last'",
+   "argmax_both": "error: TypeError: argmax() got an unexpected keyword argument 'default'",
+   "iterate_times": "error: TypeError: iterate() got an unexpected keyword argument 'times'",
+   "iterate_until": "error: TypeError: iterate() got an unexpected keyword argument 'until'",
+   "iterate_both": "error: TypeError: iterate() got an unexpected keyword argument 'times'",
+   "last_pred": "error: TypeError: last() got an unexpected keyword argument 'pred'",
+   "last_too_short": "error: TypeError: last() got an unexpected keyword argument 'too_short'",
+   "last_both": "error: TypeError: last() got an unexpected keyword argument 'pred'",
+   "split_into_fillvalue": "error: TypeError: split_into() got an unexpected keyword argument 'fillvalue'",
+   "split_into_rest": "error: TypeError: split_into() got an unexpected keyword argument 'rest'",
+   "split_into_both": "error: TypeError: split_into() got an unexpected keyword argument 'rest'",
+   "powerset_min_size": "error: TypeError: powerset() got an unexpected keyword argument 'min_size'",
+   "powerset_max_size": "error: TypeError: powerset() got an unexpected keyword argument 'max_size'",
+   "powerset_both": "error: TypeError: powerset() got an unexpected keyword argument 'min_size'",
+   "tabulate_step": "error: TypeError: tabulate() got an unexpected keyword argument 'step'",
+   "tabulate_stop": "error: TypeError: tabulate() got an unexpected keyword argument 'stop'",
+   "tabulate_both": "error: TypeError: tabulate() got an unexpected keyword argument 'step'",
+   "interleave_longest_fillvalue": "error: TypeError: interleave_longest() got an unexpected keyword argument 'fillvalue'",
+   "locate_value": "error: TypeError: 'int' object is not callable",
+   "replace_negative_count": false,
+   "side_effect_chunk_size": false,
+   "collapse_negative_levels": false,
+   "peekable_length_hint": false,
+   "sample_weights_length": false,
+   "distinct_permutations_negative_r": false,
+   "interleave_evenly_negative_lengths": false,
+   "duplicates_everseen_once": "error: TypeError: duplicates_everseen() got an unexpected keyword argument 'once'",
+   "substrings_reverse": "error: TypeError: substrings() got an unexpected keyword argument 'reverse'",
+   "unique_to_each_key": "error: TypeError: unique_to_each() got an unexpected keyword argument 'key'",
+   "count_cycle_start": "error: TypeError: count_cycle() got an unexpected keyword argument 'start'",
+   "nth_or_last_negative_n": false,
+   "run_length_decode_negative": false,
+   "map_if_pred_none": "error: TypeError: 'NoneType' object is not callable",
+   "consecutive_groups_step": "error: TypeError: consecutive_groups() got an unexpected keyword argument 'step'",
+   "only_pred": "error: TypeError: only() got an unexpected keyword argument 'pred'",
+   "stagger_offsets_iterator": "error: TypeError: object of type 'tuple_iterator' has no len()",
+   "zip_offset_offsets_iterator": "error: TypeError: object of type 'tuple_iterator' has no len()",
+   "iequals_key": "error: TypeError: iequals() got an unexpected keyword argument 'key'",
+   "unzip_fillvalue": "error: TypeError: unzip() got an unexpected keyword argument 'fillvalue'",
+   "extract_default": "error: TypeError: extract() got an unexpected keyword argument 'default'",
+   "partitions_k": "error: TypeError: partitions() got an unexpected keyword argument 'k'",
+   "tail_negative_n": false,
+   "grouper_validate_n": false,
+   "dotproduct_length_mismatch": false,
+   "totient_validate_n": false,
+   "quantify_pred_none": "error: TypeError: 'NoneType' object is not callable",
+   "iter_index_negative_start": false,
+   "move_selecting": true,
+   "move_chunking": true,
+   "move_combining": true
+  }
+ },
+ "cpu_s": {
+  "serve": 2.0,
+  "daemon": 0.3
+ },
+ "test_runs": {
+  "count": 6,
+  "seconds": 50.4
+ },
+ "model": "sonnet",
+ "set": "widep",
+ "plan": "refactors-first",
+ "tag": "pilot",
+ "pool": 6,
+ "n_tasks": 6,
+ "waves": [
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   3,
+   4,
+   5
+  ]
+ ],
+ "totals": {
+  "cost_usd": 1.4326,
+  "tokens": {
+   "input_tokens": 134,
+   "cache_creation_input_tokens": 132160,
+   "cache_read_input_tokens": 1933592,
+   "output_tokens": 23608
+  },
+  "tokens_all": 2089494,
+  "calls": 9,
+  "calls_without_cost": 0
+ }
+}

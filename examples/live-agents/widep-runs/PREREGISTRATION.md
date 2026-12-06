@@ -68,3 +68,10 @@ is the same the other way round, without the condition on checks. Anything else:
   the suite does not see it). TreeYard: 1.43 USD, 2.09 M tokens, 7 of 7, suite green, 3 resumed calls. About
   0.16 to 0.24 USD per agent call, so a run of 53 agents is expected at 9 to 14 USD and the series at about
   100 to 125 USD. **Cost cap: 150 USD.** The rules above are unchanged by the pilot.
+- 2026-12-06, the 9 runs done, 51.79 USD. Result: [README.md](README.md).
+- 2026-12-06, a cell added after seeing the result, so it is a follow-up and not part of the registered
+  comparison: **git-plan-nounion**, 3 runs: git with the plan, `more.py` merged as plain text
+  (`DEMO_NO_UNION=1` writes `more_itertools/more.py !merge` to `.git/info/attributes`), so a rebase stops on
+  a conflict there and the agent resolves it. Why: git lost the refactors through `merge=union`, and the open
+  question is what git costs and delivers without it. It is read against treeyard-plan with the same rule as
+  answer 2. Written before its first run.
