@@ -1,0 +1,119 @@
+{
+ "set": "s02",
+ "arm": "treeyard",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T05:33:02Z",
+ "tasks": [
+  "theme-dim",
+  "theme-contrast",
+  "render-stdout"
+ ],
+ "interventions": 0,
+ "conflicts": 0,
+ "conflict_files": [],
+ "lost": [],
+ "notes": [],
+ "extra": [],
+ "treeyard_sha256": "c1c0a7e51cf878ff",
+ "plan": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  },
+  "waves": [
+   [
+    "t1"
+   ],
+   [
+    "t2"
+   ],
+   [
+    "t3"
+   ]
+  ],
+  "files": {
+   "t1": [
+    "src/grow.rs",
+    "src/lib.rs",
+    "src/cli.rs",
+    "src/render/gif.rs",
+    "src/render/mod.rs",
+    "src/main.rs"
+   ],
+   "t2": [
+    "src/grow.rs",
+    "src/lib.rs",
+    "src/cli.rs",
+    "src/render/gif.rs",
+    "src/render/mod.rs",
+    "src/main.rs"
+   ],
+   "t3": [
+    "src/lib.rs",
+    "src/render/gif.rs",
+    "src/render/svg.rs",
+    "src/main.rs"
+   ]
+  }
+ },
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 41.6,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1807955,
+   "tokens": 267562,
+   "turns": 7,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-2",
+   "seconds": 70.3,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.15888940000000001,
+   "tokens": 253368,
+   "turns": 7,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-3",
+   "seconds": 103.7,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1628999,
+   "tokens": 296975,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "agents_seconds": 104.5,
+ "task_states": {
+  "t1": "landed",
+  "t2": "landed",
+  "t3": "landed"
+ },
+ "green": true,
+ "seconds": 118.8,
+ "delivered": {
+  "theme-dim": true,
+  "theme-contrast": true,
+  "render-stdout": true
+ },
+ "cost_usd": 0.5026,
+ "tokens": 817905,
+ "timeouts": 0,
+ "complete": true
+}

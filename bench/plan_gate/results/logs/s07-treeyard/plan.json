@@ -1,0 +1,213 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  }
+ },
+ "created": 1798264564,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 4.8,
+     "why": [
+      "defines pinned",
+      "defines repo",
+      "mentions min"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 3.2,
+     "why": [
+      "mentions min",
+      "defines repo"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 2.0,
+     "why": [
+      "defines Common"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/github/org.rs",
+     "score": 2.0,
+     "why": [
+      "defines total"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/github/queries.rs",
+     "score": 2.0,
+     "why": [
+      "defines Repo"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/layout/tests.rs",
+     "score": 2.0,
+     "why": [
+      "defines branch"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "New setting `min_commits` in bonsai.toml (default 0) with the common flag `--min-commits N`: a repo with fewer total commits than N never gets a branch (a pinned repo still does).",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/cli.rs",
+     "src/rules.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/grid.rs",
+     "score": 6.0,
+     "symbols": [
+      "langs"
+     ],
+     "why": [
+      "defines langs"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 4.4,
+     "why": [
+      "defines pinned",
+      "defines repo",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 2.9,
+     "why": [
+      "defines Common",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 1.0,
+     "why": [
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.1,
+     "why": [
+      "mentions exclude"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "New setting `exclude_langs` in bonsai.toml (a list of language names, compared without case, default empty) with the common flag `--exclude-langs A,B`: a repo whose language is in the list never gets a branch (a pinned repo still does).",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t2"
+   ],
+   "because": {
+    "t2": [
+     "src/rules.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 11.5,
+     "symbols": [
+      "glob_match"
+     ],
+     "why": [
+      "defines glob_match",
+      "mentions abc",
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 6.0,
+     "why": [
+      "defines rules"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 2.3,
+     "why": [
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.lock",
+     "score": 1.8,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.1,
+     "why": [
+      "mentions exclude"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "`rules::glob_match` (used by `exclude` and `pin`) also understands character classes: `[abc]` matches one of the characters, `[a-z]` a range, `[!a]` any other character; matching stays case-insensitive.",
+   "wave": 3
+  }
+ ],
+ "waves": [
+  [
+   "t1"
+  ],
+  [
+   "t2"
+  ],
+  [
+   "t3"
+  ]
+ ]
+}

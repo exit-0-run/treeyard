@@ -1,0 +1,232 @@
+{
+ "after_json": {
+  "after": {}
+ },
+ "created": 1798265201,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 11.5,
+     "symbols": [
+      "glob_match"
+     ],
+     "why": [
+      "defines glob_match",
+      "mentions abc",
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 6.0,
+     "why": [
+      "defines rules"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 2.3,
+     "why": [
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.lock",
+     "score": 1.8,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.1,
+     "why": [
+      "mentions exclude"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "`rules::glob_match` (used by `exclude` and `pin`) also understands character classes: `[abc]` matches one of the characters, `[a-z]` a range, `[!a]` any other character; matching stays case-insensitive.",
+   "wave": 1
+  },
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 5.5,
+     "why": [
+      "defines summary",
+      "mentions debug",
+      "mentions bonsai",
+      "mentions map"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/ascii.rs",
+     "score": 4.9,
+     "why": [
+      "name matches ascii",
+      "mentions debug",
+      "mentions map"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 3.9,
+     "why": [
+      "defines Branch",
+      "mentions git",
+      "mentions bonsai",
+      "mentions map"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/layout/tests.rs",
+     "score": 2.6,
+     "why": [
+      "defines branch",
+      "mentions map"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 2.2,
+     "why": [
+      "mentions debug",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 1.3,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.6,
+     "why": [
+      "mentions debug",
+      "mentions git",
+      "mentions bonsai",
+      "mentions map"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 2.0,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 1.8,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "`git-bonsai debug --no-map` prints only the summary lines (the line that starts with the login, then one line per branch), without the ASCII map.",
+   "wave": 1
+  },
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 8.5,
+     "why": [
+      "defines ConfigError",
+      "mentions pin",
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 5.9,
+     "why": [
+      "mentions twice",
+      "mentions ConfigError",
+      "defines repo"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 1.0,
+     "why": [
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 1.3,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.lock",
+     "score": 1.8,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.2,
+     "why": [
+      "mentions exit"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "`pin` in bonsai.toml must not name a repo twice (compared without case): a new `ConfigError::DuplicatePin` with the message `pin lists <name> twice` (exit code 2).",
+   "wave": 1
+  }
+ ],
+ "waves": [
+  [
+   "t1",
+   "t2",
+   "t3"
+  ]
+ ]
+}

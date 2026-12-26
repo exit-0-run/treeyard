@@ -1,0 +1,168 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ]
+  }
+ },
+ "created": 1798263850,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 8.0,
+     "why": [
+      "defines ConfigError",
+      "mentions exclude",
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 4.8,
+     "why": [
+      "mentions pattern",
+      "mentions holds",
+      "mentions exclude",
+      "mentions empty"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 1.0,
+     "why": [
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 1.8,
+     "why": [
+      "mentions exclude",
+      "mentions empty"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 3.9,
+     "why": [
+      "mentions pattern",
+      "mentions exit",
+      "mentions exclude"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "A pattern in `exclude` of bonsai.toml that is empty or only spaces is a configuration error: a new `ConfigError::EmptyPattern` with the message `exclude holds an empty pattern` (exit code 2).",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/config.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 8.5,
+     "why": [
+      "defines ConfigError",
+      "mentions pin",
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 5.9,
+     "why": [
+      "mentions twice",
+      "mentions ConfigError",
+      "defines repo"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 1.0,
+     "why": [
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 1.3,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.lock",
+     "score": 1.8,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.2,
+     "why": [
+      "mentions exit"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "`pin` in bonsai.toml must not name a repo twice (compared without case): a new `ConfigError::DuplicatePin` with the message `pin lists <name> twice` (exit code 2).",
+   "wave": 2
+  },
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/palette.rs",
+     "score": 6.0,
+     "symbols": [
+      "colors"
+     ],
+     "why": [
+      "defines colors"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "Colour overrides in `[colors]` of bonsai.toml also accept the short form `#rgb` (each digit doubled: `#abc` is `#aabbcc`), in the validation and wherever the value is read.",
+   "wave": 1
+  }
+ ],
+ "waves": [
+  [
+   "t1",
+   "t3"
+  ],
+  [
+   "t2"
+  ]
+ ]
+}

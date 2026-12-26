@@ -1,0 +1,111 @@
+{
+ "set": "s02",
+ "arm": "git",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T05:35:16Z",
+ "tasks": [
+  "theme-dim",
+  "theme-contrast",
+  "render-stdout"
+ ],
+ "interventions": 2,
+ "conflicts": 2,
+ "conflict_files": [
+  {
+   "agent": 2,
+   "files": [
+    "README.md",
+    "action.yml",
+    "src/cli.rs",
+    "src/main.rs",
+    "src/palette.rs"
+   ]
+  },
+  {
+   "agent": 3,
+   "files": [
+    "tests/cli.rs"
+   ]
+  }
+ ],
+ "lost": [],
+ "notes": [],
+ "extra": [
+  {
+   "name": "resolve-2",
+   "seconds": 31.1,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1688793,
+   "tokens": 203819,
+   "turns": 6,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "resolve-3",
+   "seconds": 17.1,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1396323,
+   "tokens": 191297,
+   "turns": 5,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "treeyard_sha256": "c1c0a7e51cf878ff",
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 65.5,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1770199,
+   "tokens": 236662,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-2",
+   "seconds": 44.1,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.17320270000000001,
+   "tokens": 238303,
+   "turns": 7,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-3",
+   "seconds": 59.2,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.14583890000000002,
+   "tokens": 189856,
+   "turns": 5,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "agents_seconds": 66.2,
+ "green": true,
+ "seconds": 123.0,
+ "delivered": {
+  "theme-dim": true,
+  "theme-contrast": true,
+  "render-stdout": true
+ },
+ "cost_usd": 0.8046,
+ "tokens": 1059937,
+ "timeouts": 0,
+ "complete": true
+}

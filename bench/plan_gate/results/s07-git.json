@@ -1,0 +1,92 @@
+{
+ "set": "s07",
+ "arm": "git",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T05:59:25Z",
+ "tasks": [
+  "min-commits",
+  "exclude-langs",
+  "glob-classes"
+ ],
+ "interventions": 1,
+ "conflicts": 1,
+ "conflict_files": [
+  {
+   "agent": 2,
+   "files": [
+    "src/cli.rs",
+    "src/main.rs",
+    "src/rules.rs",
+    "tests/cli.rs"
+   ]
+  }
+ ],
+ "lost": [],
+ "notes": [],
+ "extra": [
+  {
+   "name": "resolve-2",
+   "seconds": 41.6,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.15562099999999998,
+   "tokens": 220928,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "treeyard_sha256": "c1c0a7e51cf878ff",
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 66.8,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.33346539999999997,
+   "tokens": 487845,
+   "turns": 15,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-2",
+   "seconds": 74.5,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.24196410000000002,
+   "tokens": 280638,
+   "turns": 9,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-3",
+   "seconds": 47.5,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.14139089999999999,
+   "tokens": 149443,
+   "turns": 4,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "agents_seconds": 75.5,
+ "green": true,
+ "seconds": 128.5,
+ "delivered": {
+  "min-commits": true,
+  "exclude-langs": true,
+  "glob-classes": true
+ },
+ "cost_usd": 0.8724,
+ "tokens": 1138854,
+ "timeouts": 0,
+ "complete": true
+}

@@ -1,0 +1,113 @@
+{
+ "set": "s05",
+ "arm": "git",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T05:46:15Z",
+ "tasks": [
+  "cmd-validate",
+  "cmd-themes",
+  "cmd-stats"
+ ],
+ "interventions": 2,
+ "conflicts": 2,
+ "conflict_files": [
+  {
+   "agent": 2,
+   "files": [
+    "README.md",
+    "src/cli.rs",
+    "src/main.rs",
+    "tests/cli.rs"
+   ]
+  },
+  {
+   "agent": 3,
+   "files": [
+    "README.md",
+    "src/cli.rs",
+    "src/main.rs",
+    "tests/cli.rs"
+   ]
+  }
+ ],
+ "lost": [],
+ "notes": [],
+ "extra": [
+  {
+   "name": "resolve-2",
+   "seconds": 27.0,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1523772,
+   "tokens": 195521,
+   "turns": 5,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "resolve-3",
+   "seconds": 25.2,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.16945870000000005,
+   "tokens": 241939,
+   "turns": 6,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "treeyard_sha256": "c1c0a7e51cf878ff",
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 48.2,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.18063330000000002,
+   "tokens": 212417,
+   "turns": 6,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-2",
+   "seconds": 45.4,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1397531,
+   "tokens": 194218,
+   "turns": 6,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-3",
+   "seconds": 38.5,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1548447,
+   "tokens": 201365,
+   "turns": 5,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "agents_seconds": 49.0,
+ "green": true,
+ "seconds": 109.7,
+ "delivered": {
+  "cmd-validate": true,
+  "cmd-themes": true,
+  "cmd-stats": true
+ },
+ "cost_usd": 0.7971,
+ "tokens": 1045460,
+ "timeouts": 0,
+ "complete": true
+}

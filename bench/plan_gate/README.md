@@ -3,8 +3,10 @@
 The gate of stage 1 of the on-prem plan: does the task planner, with two or three agents, bring main
 to green sooner and with fewer interventions than git worktrees with a merge at the end?
 
-Result: at the end of this file, once the series has run. The rules below were written and committed
-before the pilot and before any counted run.
+Result (2026-12-26): **not passed on time, passed on interventions.** Median time to a green main was
+116 s with TreeYard and the plan against 124 s with git worktrees (ratio 0.93; the gate asks for 0.75),
+with 0 interventions against 16. Both arms delivered 30 of 30 tasks. Details in [Result](#result).
+The rules below were written and committed before the pilot and before any counted run.
 
 ## Rules (2026-12-26, before any run with agents)
 
@@ -80,3 +82,73 @@ python3 bench/plan_gate/gate.py report
 Run files: `results/<set>-<arm>.json`; the plan and the final test log: `results/logs/<set>-<arm>/`. The
 agents' transcripts stay in the scratch directory (`runs/<set>-<arm>/*.jsonl`): they list the account's
 plugins and ids, so they are not in the repository.
+
+## Result
+
+20 counted runs on 2026-12-26, one per set and arm, three agents each (`claude-sonnet-5-6`), no agent
+stopped by the limit, no run repeated. The early stop did not apply (after 5 sets the medians were
+112 s and 123 s). `python3 bench/plan_gate/gate.py report` prints this table from `results/`:
+
+| Set | git s | TreeYard s | git interv. | TY interv. | git delivered | TY delivered | git USD | TY USD | Plan |
+|---|---|---|---|---|---|---|---|---|---|
+| s01 | 124 | 119 | 2 | 0 | 3/3 | 3/3 | 0.73 | 0.50 | t1, t2, t3 in a row |
+| s02 | 123 | 119 | 2 | 0 | 3/3 | 3/3 | 0.80 | 0.50 | in a row |
+| s03 | 127 | 112 | 2 | 0 | 3/3 | 3/3 | 0.67 | 0.42 | in a row |
+| s04 | 113 | 109 | 2 | 0 | 3/3 | 3/3 | 0.62 | 0.45 | t2 after t1, t3 at once |
+| s05 | 110 | 105 | 2 | 0 | 3/3 | 3/3 | 0.80 | 0.52 | in a row |
+| s06 | 147 | 171 | 2 | 0 | 3/3 | 3/3 | 0.81 | 0.62 | in a row |
+| s07 | 128 | 185 | 1 | 0 | 3/3 | 3/3 | 0.87 | 0.67 | in a row |
+| s08 | 79 | 106 | 1 | 0 | 3/3 | 3/3 | 0.51 | 0.47 | t1 and t2 after the refactor t3 |
+| s09 | 65 | 93 | 0 | 0 | 3/3 | 3/3 | 0.45 | 0.48 | all at once |
+| s10 | 131 | 152 | 2 | 0 | 3/3 | 3/3 | 0.71 | 0.47 | refactor t3, then t1, then t2 |
+
+| | git worktrees | TreeYard with the plan |
+|---|---|---|
+| Median seconds to a green main | 124 | 116 (ratio 0.93) |
+| Mean seconds | 115 | 127 |
+| Sets where it was faster | 5 | 5 |
+| Interventions | 16 (all merges that stopped with conflicts) | 0 |
+| Tasks delivered, final main green | 30 of 30, 10 of 10 | 30 of 30, 10 of 10 |
+| Cost at list prices (USD), tokens | 6.98, 9.3 M | 5.10, 9.1 M |
+
+**Verdict by the rule.** The median time is 93% of git's, not 75% or less: the gate is not passed.
+Interventions fell from 16 to 0, so that half of the rule holds.
+
+**Reading.**
+
+- The time is the same within what one run per cell can tell. The tasks are short: in arm `git` the
+  three agents work at once and all are done after 41 to 81 s; the merges, the resolve sessions and the
+  final test take another 37 to 73 s in the sets with a conflict. In arm `treeyard` the plan put the tasks of 7
+  sets in one row, so the run is three tasks one after another, each with its land test.
+- Where nothing meets (`s09`) TreeYard was slower, 93 s against 65 s: every agent's `land` runs the
+  whole test suite on the rebased change, and git tests main once.
+- Every set whose tasks meet by design needed 1 or 2 conflicted merges in arm `git` (16 in 9 sets); a
+  resolve session took 17 to 42 s (mean 28 s) and all 16 ended with the work of both sides and a
+  green main.
+- With the plan, `land` answered with a conflict in one set only: `s04`, where the plan left
+  `cfg-short-hex` at once with the two tasks it meets in `config.rs` (its guessed file was
+  `palette.rs`). The agents settled it themselves.
+
+**Outside the rules** (decided after the series; a hint, not a result):
+
+- How long the merging person takes decides the verdict on time. With the resolve session's time
+  replaced by H seconds per conflicted merge, git's median is 121 s at H = 30, 181 s at H = 60 (ratio
+  0.64) and 301 s at H = 120 (ratio 0.38). The ratio reaches 0.75 at about H = 47 s. The rules say
+  that the agent standing for the person flatters arm `git`; this is by how much it matters.
+- TreeYard without a plan (arm `native`, 10 more runs: the same server, tools and land test, every
+  agent starts at once): median 119 s, 0 interventions, 30 of 30 delivered, 5.91 USD, 11.8 M tokens.
+  So the fall from 16 interventions to 0 comes from the server (an agent whose `land` conflicts gets
+  its own conflict back and settles it), not from the plan. What the plan changed against no plan:
+  `land` replies with a conflict in the transcripts fell from about 40 to 4 (a reply can be counted
+  twice), cost from 5.91 to 5.10 USD, tokens from 11.8 M to 9.1 M; the time did not change (119 s and
+  116 s).
+
+**What it means for stage 1.** With three agents and tasks of about a minute, the plan does not make
+main green sooner; it trades conflicts for waiting at the same time and about 14% less cost than
+TreeYard without it. The part a person feels, no merge to do by hand, comes with TreeYard's `land`
+with or without the plan. Not measured: tasks of many minutes (where a wait costs more and a conflict
+may too), a person at the merge, more than one repository.
+
+Cost of everything: 18.79 USD at list prices (pilot 0.81, series 12.08, arm `native` 5.91), on a
+subscription. All 90 task checks of the 30 runs passed, and no check or task text was changed after
+the rules.

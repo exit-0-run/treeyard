@@ -1,0 +1,344 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  }
+ },
+ "created": 1798264218,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 10.2,
+     "symbols": [
+      "grow",
+      "plant"
+     ],
+     "why": [
+      "defines plant",
+      "defines grow"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 9.1,
+     "symbols": [
+      "run"
+     ],
+     "why": [
+      "defines run",
+      "defines summary",
+      "mentions debug",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 7.0,
+     "why": [
+      "defines grow",
+      "defines state",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 7.5,
+     "symbols": [
+      "run"
+     ],
+     "why": [
+      "defines run",
+      "mentions debug",
+      "mentions plant",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.7,
+     "why": [
+      "mentions debug",
+      "mentions grow",
+      "mentions plant",
+      "mentions run"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.6,
+     "why": [
+      "mentions run",
+      "mentions grow"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "New common flag `--dry-run` for `grow` and `plant`: everything is computed but nothing is written (no state file, no images), and the summary lines that `debug` prints (without the map) go to stdout.",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/grow.rs",
+     "src/lib.rs",
+     "src/main.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/render/mod.rs",
+     "score": 12.6,
+     "why": [
+      "defines gif",
+      "defines svg",
+      "mentions and"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 10.9,
+     "symbols": [
+      "grow",
+      "plant"
+     ],
+     "why": [
+      "defines plant",
+      "defines grow",
+      "mentions and"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 5.6,
+     "why": [
+      "defines grow",
+      "mentions plant",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 5.2,
+     "why": [
+      "mentions gif",
+      "mentions theme",
+      "mentions bonsai",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 3.6,
+     "why": [
+      "mentions plant",
+      "mentions bonsai",
+      "mentions grow",
+      "mentions theme"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 2.6,
+     "why": [
+      "mentions plant",
+      "mentions grow",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 4.9,
+     "why": [
+      "mentions grow",
+      "mentions bonsai",
+      "mentions plant",
+      "mentions gif"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 4.7,
+     "why": [
+      "mentions --gif",
+      "mentions bonsai",
+      "mentions gif",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 3.4,
+     "why": [
+      "mentions --gif",
+      "mentions gif",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "New flag `--out-prefix NAME` for `grow` and `plant` (default `bonsai`): the image files are `<NAME>-<theme>.svg` (and `<NAME>.gif` with `--gif`).",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t2"
+   ],
+   "because": {
+    "t2": [
+     "src/grow.rs",
+     "src/lib.rs",
+     "src/main.rs",
+     "src/render/mod.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 10.2,
+     "symbols": [
+      "grow",
+      "plant"
+     ],
+     "why": [
+      "defines plant",
+      "defines grow"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 7.6,
+     "why": [
+      "defines grow",
+      "defines grid",
+      "mentions plant",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/mod.rs",
+     "score": 6.0,
+     "why": [
+      "defines ascii"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grid.rs",
+     "score": 5.0,
+     "why": [
+      "name matches grid",
+      "defines Grid"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 4.8,
+     "why": [
+      "mentions debug",
+      "mentions ascii",
+      "mentions bonsai",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 4.1,
+     "why": [
+      "mentions debug",
+      "mentions plant",
+      "mentions bonsai",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 2.6,
+     "why": [
+      "mentions plant",
+      "mentions grow",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.9,
+     "why": [
+      "mentions debug",
+      "mentions grow",
+      "mentions bonsai",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.7,
+     "why": [
+      "mentions bonsai",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "examples/profile-workflow.yml",
+     "score": 1.5,
+     "why": [
+      "mentions bonsai",
+      "mentions grow"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "New flag `--ascii` for `grow` and `plant`: it also writes the grid as an ASCII map (the map that `debug` prints) to `bonsai.txt` in the output directory.",
+   "wave": 3
+  }
+ ],
+ "waves": [
+  [
+   "t1"
+  ],
+  [
+   "t2"
+  ],
+  [
+   "t3"
+  ]
+ ]
+}

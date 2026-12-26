@@ -1,0 +1,369 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  }
+ },
+ "created": 1798264098,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 6.6,
+     "symbols": [
+      "validate"
+     ],
+     "why": [
+      "defines validate",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 6.6,
+     "why": [
+      "defines state",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 4.6,
+     "why": [
+      "mentions validate",
+      "mentions bonsai",
+      "mentions json",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "scripts/release.sh",
+     "score": 3.4,
+     "why": [
+      "mentions PATH",
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 3.1,
+     "why": [
+      "mentions bonsai",
+      "mentions state",
+      "mentions json",
+      "mentions git"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 3.1,
+     "why": [
+      "mentions json",
+      "mentions state",
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 2.7,
+     "why": [
+      "mentions state",
+      "mentions git",
+      "mentions json",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 2.6,
+     "why": [
+      "mentions json",
+      "mentions bonsai",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.7,
+     "why": [
+      "mentions git",
+      "mentions json",
+      "mentions bonsai",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 3.2,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions json",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 1.8,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "New subcommand `git-bonsai validate [--state PATH]` (default `bonsai/state.json`): it reads the configuration as the other subcommands do, and the state file when it exists, writes nothing, prints `ok` and exits 0. A bad configuration exits 2, a corrupt state file 4.",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/cli.rs",
+     "src/main.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 4.7,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions themes",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/palette.rs",
+     "score": 3.4,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions themes"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 3.1,
+     "why": [
+      "mentions themes",
+      "mentions bonsai",
+      "mentions git"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 3.9,
+     "why": [
+      "mentions light",
+      "mentions dark",
+      "mentions themes",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 5.4,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions git",
+      "mentions themes"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 5.1,
+     "why": [
+      "mentions themes",
+      "mentions git",
+      "mentions dark",
+      "mentions light"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "New subcommand `git-bonsai themes`: it prints the names of the themes, one per line (`dark`, `light`).",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t2"
+   ],
+   "because": {
+    "t2": [
+     "src/main.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/render/mod.rs",
+     "score": 7.2,
+     "symbols": [
+      "stats"
+     ],
+     "why": [
+      "defines stats",
+      "mentions repos",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 6.6,
+     "why": [
+      "defines state",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 6.3,
+     "why": [
+      "mentions debug",
+      "mentions bonsai",
+      "mentions json",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 4.9,
+     "why": [
+      "mentions json",
+      "mentions state",
+      "mentions git",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/github/mod.rs",
+     "score": 4.7,
+     "why": [
+      "mentions json",
+      "mentions repos",
+      "mentions stars",
+      "mentions git"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 3.9,
+     "why": [
+      "mentions all",
+      "mentions repos",
+      "mentions state",
+      "mentions stars"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 5.0,
+     "why": [
+      "mentions debug",
+      "mentions json",
+      "mentions bonsai",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 3.8,
+     "why": [
+      "mentions state",
+      "mentions git",
+      "mentions branches",
+      "mentions json"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 7.4,
+     "why": [
+      "mentions debug",
+      "mentions git",
+      "mentions json",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 4.3,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions json",
+      "mentions state"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Makefile",
+     "score": 2.9,
+     "why": [
+      "mentions PATH",
+      "mentions all",
+      "mentions repos"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "New subcommand `git-bonsai stats [--state PATH]` (default `bonsai/state.json`): it prints four lines from the state, `commits: N`, `stars: N`, `repos: N` and `branches: N` (all branches in the state). A missing state file is exit code 2, as for `debug`.",
+   "wave": 3
+  }
+ ],
+ "waves": [
+  [
+   "t1"
+  ],
+  [
+   "t2"
+  ],
+  [
+   "t3"
+  ]
+ ]
+}

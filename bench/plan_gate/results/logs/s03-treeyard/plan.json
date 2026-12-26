@@ -1,0 +1,342 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  }
+ },
+ "created": 1798263597,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 9.1,
+     "symbols": [
+      "day"
+     ],
+     "why": [
+      "defines day",
+      "mentions exit",
+      "mentions max_branches",
+      "mentions per"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 6.9,
+     "why": [
+      "mentions max_growth_per_day",
+      "mentions growth",
+      "mentions max_branches",
+      "mentions max"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 5.4,
+     "why": [
+      "mentions max_growth_per_day",
+      "mentions max_branches",
+      "mentions exit",
+      "mentions per"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 5.0,
+     "why": [
+      "mentions max_growth_per_day",
+      "mentions exit",
+      "mentions growth",
+      "mentions day"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 4.8,
+     "why": [
+      "defines Common",
+      "mentions growth",
+      "mentions max_branches",
+      "mentions day"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 4.0,
+     "why": [
+      "mentions max_branches",
+      "mentions per",
+      "mentions max",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 4.6,
+     "why": [
+      "mentions --max-branches",
+      "mentions exit",
+      "mentions max_branches",
+      "mentions max"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 5.5,
+     "why": [
+      "mentions max_growth_per_day",
+      "mentions growth",
+      "mentions max_branches",
+      "mentions day"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 4.7,
+     "why": [
+      "mentions --max-branches",
+      "mentions exit",
+      "mentions max",
+      "mentions branches"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "New common flag `--max-growth-per-day N`: it overrides `max_growth_per_day` of bonsai.toml the way `--max-branches` overrides `max_branches`. A value the configuration does not allow is a configuration error (exit code 2).",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/config.rs",
+     "src/grow.rs",
+     "src/rules.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 10.8,
+     "symbols": [
+      "streak"
+     ],
+     "why": [
+      "defines streak",
+      "mentions bloom_streak_days",
+      "mentions max_branches",
+      "mentions max"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 5.1,
+     "why": [
+      "mentions streak",
+      "mentions max_branches",
+      "mentions max",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 5.0,
+     "why": [
+      "mentions bloom_streak_days",
+      "mentions max_branches",
+      "mentions exit",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 5.2,
+     "why": [
+      "mentions --max-branches",
+      "mentions exit",
+      "mentions max_branches",
+      "mentions max"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 5.1,
+     "why": [
+      "mentions bloom_streak_days",
+      "mentions streak",
+      "mentions max_branches",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 4.2,
+     "why": [
+      "mentions --max-branches",
+      "mentions exit",
+      "mentions max",
+      "mentions branches"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "New common flag `--bloom-streak-days N`: it overrides `bloom_streak_days` of bonsai.toml the way `--max-branches` overrides `max_branches`. A value the configuration does not allow is a configuration error (exit code 2).",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t2"
+   ],
+   "because": {
+    "t2": [
+     "src/config.rs",
+     "src/grow.rs",
+     "src/rules.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 5.0,
+     "why": [
+      "mentions dormant_after_days",
+      "mentions max_branches",
+      "mentions exit",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 4.8,
+     "why": [
+      "mentions dormant_after_days",
+      "mentions max_branches",
+      "mentions max",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 4.6,
+     "why": [
+      "mentions max_branches",
+      "mentions max",
+      "mentions dormant",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 3.8,
+     "why": [
+      "defines Common",
+      "mentions max_branches",
+      "mentions days",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 3.1,
+     "why": [
+      "mentions exit",
+      "mentions max_branches",
+      "mentions branches",
+      "mentions days"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/svg.rs",
+     "score": 2.8,
+     "why": [
+      "mentions max",
+      "mentions dormant",
+      "mentions days",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 4.6,
+     "why": [
+      "mentions --max-branches",
+      "mentions exit",
+      "mentions max_branches",
+      "mentions max"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 4.0,
+     "why": [
+      "mentions dormant_after_days",
+      "mentions max_branches",
+      "mentions days",
+      "mentions max"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 4.2,
+     "why": [
+      "mentions --max-branches",
+      "mentions exit",
+      "mentions max",
+      "mentions branches"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "New common flag `--dormant-after-days N`: it overrides `dormant_after_days` of bonsai.toml the way `--max-branches` overrides `max_branches`. A value the configuration does not allow is a configuration error (exit code 2).",
+   "wave": 3
+  }
+ ],
+ "waves": [
+  [
+   "t1"
+  ],
+  [
+   "t2"
+  ],
+  [
+   "t3"
+  ]
+ ]
+}

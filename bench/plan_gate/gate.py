@@ -219,7 +219,9 @@ def arm_git(R, repo, tasks, r):
     return repo
 
 
-def arm_treeyard(R, repo, tasks, r, ty):
+def arm_treeyard(R, repo, tasks, r, ty, planned=True):
+    """`planned` False = arm `native` (not in the rules): the same server and tools, no plan; every agent starts
+    at once with an intent."""
     data, port = R / "data", free_port()
     url = f"http://127.0.0.1:{port}"
     sh([ty, "init", "--data", str(data), "--from", str(repo)])
@@ -233,11 +235,12 @@ def arm_treeyard(R, repo, tasks, r, ty):
                 break
             time.sleep(0.1)
         r["t0"] = time.time()  # the plan is part of the workflow; init and serve are one-time setup
-        (R / "tasks.md").write_text("".join(f"- {t['id']}: {t['text']}\n" for t in tasks))
-        plan = json.loads(sh([ty, "plan", str(R / "tasks.md"), "--save", "--json", "--url", url]).stdout)
-        (R / "plan.json").write_text(json.dumps(plan, indent=1))
-        r["plan"] = {"after": plan["after_json"]["after"], "waves": plan["waves"],
-                     "files": {t["id"]: [f["path"] for f in t["files"] if f["kind"] == "source"] for t in plan["tasks"]}}
+        if planned:
+            (R / "tasks.md").write_text("".join(f"- {t['id']}: {t['text']}\n" for t in tasks))
+            plan = json.loads(sh([ty, "plan", str(R / "tasks.md"), "--save", "--json", "--url", url]).stdout)
+            (R / "plan.json").write_text(json.dumps(plan, indent=1))
+            r["plan"] = {"after": plan["after_json"]["after"], "waves": plan["waves"],
+                         "files": {t["id"]: [f["path"] for f in t["files"] if f["kind"] == "source"] for t in plan["tasks"]}}
         agents = []
         for k, t in enumerate(tasks, 1):
             cwd = R / f"agent-{k}"
@@ -246,19 +249,26 @@ def arm_treeyard(R, repo, tasks, r, ty):
             mcp = {"treeyard": {"command": str(ty), "args": ["mcp", "--url", url, "--agent", f"agent-{k}", "--tools", "native"],
                                 "env": {"TMPDIR": str(R / f"tmp-{k}"), "CARGO_TARGET_DIR": str(R / f"target-{k}"),
                                         "TREEYARD_START_WAIT_S": "900", **GIT_ID}}}
-            prompt = "\n\n".join([BLOCK, TY_TASK.format(tid=t["id"]), PREAMBLE, t["text"]])
+            parts = [BLOCK, TY_TASK.format(tid=t["id"]), PREAMBLE, t["text"]] if planned else [BLOCK, PREAMBLE, t["text"]]
+            prompt = "\n\n".join(parts)
             agents.append(Agent(f"agent-{k}", prompt, cwd, R / f"target-{k}", R / f"agent-{k}.jsonl", mcp))
         deadline = time.time() + AGENT_TIMEOUT_S
         r["agents"] = [a.wait(deadline) for a in agents]
         r["agents_seconds"] = round(time.time() - r["t0"], 1)
         r["conflicts"] = sum(a["land_conflicts"] for a in r["agents"])
-        status = json.loads(sh([ty, "call", "plan_status", "{}", "--url", url]).stdout)
-        r["task_states"] = {t["id"]: t["state"] for t in status["tasks"]}
-        for t, st in zip(tasks, status["tasks"]):
-            if st["state"] != "landed":
+        if planned:
+            status = json.loads(sh([ty, "call", "plan_status", "{}", "--url", url]).stdout)
+            states = [st["state"] for st in status["tasks"]]
+        else:
+            landed = json.loads(sh([ty, "call", "changes", '{"state": "landed"}', "--url", url]).stdout)["changes"]
+            who = {c["agent"] for c in landed}
+            states = ["landed" if f"agent-{k}" in who else "not landed" for k in range(1, len(tasks) + 1)]
+        r["task_states"] = {t["id"]: s for t, s in zip(tasks, states)}
+        for t, s in zip(tasks, states):
+            if s != "landed":
                 r["interventions"] += 1
                 r["lost"].append(t["key"])
-                r["notes"].append(f"{t['id']} is {st['state']}, not landed")
+                r["notes"].append(f"{t['id']} is {s}, not landed")
         final = R / "final"
         sh(["git", "clone", "-q", f"{url}/git", str(final)])
         r["green"] = cargo_test(final, R / "target-main", R / "final-test.log")
@@ -283,7 +293,7 @@ def run(scratch, name, arm, ty, results):
     r = {"set": name, "arm": arm, "model": MODEL, "pin": sets.PIN, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
          "tasks": [t["key"] for t in tasks], "interventions": 0, "conflicts": 0, "conflict_files": [], "lost": [], "notes": [],
          "extra": [], "treeyard_sha256": hashlib.sha256(Path(ty).read_bytes()).hexdigest()[:16], "t0": time.time()}
-    tree = arm_git(R, repo, tasks, r) if arm == "git" else arm_treeyard(R, repo, tasks, r, ty)
+    tree = arm_git(R, repo, tasks, r) if arm == "git" else arm_treeyard(R, repo, tasks, r, ty, planned=arm == "treeyard")
     r["seconds"] = round(time.time() - r.pop("t0"), 1)
     r["delivered"] = run_checks(tree, R / "target-main", tasks, R)
     sessions = r["agents"] + r["extra"]
@@ -342,6 +352,25 @@ def report(results):
     print(f"interventions git {ig}, treeyard {it}; delivered git {dg}, treeyard {dt} of {3 * len(rows)}; USD git {cg:.2f}, treeyard {ct:.2f}")
     ok = len(rows) >= 10 and mt <= 0.75 * mg and it < ig
     print(f"gate (>= 10 sets, median time at most 75% of git, fewer interventions): {'PASSED' if ok else 'NOT PASSED'}")
+    # Not in the rules: what the verdict on time would be if a conflicted merge took a person H seconds
+    # instead of the resolve session's time.
+    def git_at(s, h):
+        g = got[(s, "git")]
+        return g["seconds"] - sum(x["seconds"] for x in g["extra"] if x["name"].startswith("resolve")) + h * g["conflicts"]
+    took = [x["seconds"] for s in rows for x in got[(s, "git")]["extra"] if x["name"].startswith("resolve")]
+    if took:
+        print(f"\nresolve sessions: {len(took)}, mean {statistics.mean(took):.0f} s. If a conflicted merge took a person H seconds:")
+        for h in (30, 60, 120, 300):
+            m = statistics.median(git_at(s, h) for s in rows)
+            print(f"  H = {h}: git median {m:.0f} s, ratio {mt / m:.2f}")
+    extra = [s for s in rows if (s, "native") in got]
+    if extra:
+        n = [got[(s, "native")] for s in extra]
+        print(f"\narm native (TreeYard without a plan, not in the rules), {len(extra)} sets: median {statistics.median(r['seconds'] for r in n):.0f} s, "
+              f"interventions {sum(r['interventions'] for r in n)}, delivered {sum(sum(r['delivered'].values()) for r in n)}, "
+              f"USD {sum(r['cost_usd'] for r in n):.2f}, land conflicts in transcripts {sum(r['conflicts'] for r in n)} "
+              f"(treeyard with the plan: {sum(got[(s, 'treeyard')]['conflicts'] for s in extra)})")
+        print("per set seconds: " + ", ".join(f"{s} {got[(s, 'native')]['seconds']:.0f}" for s in extra))
 
 
 def main():
@@ -349,7 +378,7 @@ def main():
     ap.add_argument("cmd", choices=["setup", "checks", "run", "series", "report"])
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--set", default="pilot")
-    ap.add_argument("--arm", choices=["git", "treeyard"])
+    ap.add_argument("--arm", choices=["git", "treeyard", "native"])
     ap.add_argument("--sets", help="series: only these sets, comma-separated")
     ap.add_argument("--treeyard", type=Path, default=ROOT / "target/release/treeyard")
     ap.add_argument("--results", type=Path, default=RESULTS)

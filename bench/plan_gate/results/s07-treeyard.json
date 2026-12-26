@@ -1,0 +1,114 @@
+{
+ "set": "s07",
+ "arm": "treeyard",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T05:56:04Z",
+ "tasks": [
+  "min-commits",
+  "exclude-langs",
+  "glob-classes"
+ ],
+ "interventions": 0,
+ "conflicts": 0,
+ "conflict_files": [],
+ "lost": [],
+ "notes": [],
+ "extra": [],
+ "treeyard_sha256": "c1c0a7e51cf878ff",
+ "plan": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  },
+  "waves": [
+   [
+    "t1"
+   ],
+   [
+    "t2"
+   ],
+   [
+    "t3"
+   ]
+  ],
+  "files": {
+   "t1": [
+    "src/rules.rs",
+    "src/grow.rs",
+    "src/cli.rs",
+    "src/github/org.rs",
+    "src/github/queries.rs",
+    "src/layout/tests.rs"
+   ],
+   "t2": [
+    "src/grid.rs",
+    "src/rules.rs",
+    "src/cli.rs"
+   ],
+   "t3": [
+    "src/rules.rs",
+    "src/lib.rs"
+   ]
+  }
+ },
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 62.9,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.22605219999999998,
+   "tokens": 425964,
+   "turns": 10,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-2",
+   "seconds": 108.7,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.2346056,
+   "tokens": 366792,
+   "turns": 10,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-3",
+   "seconds": 168.4,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.2101665,
+   "tokens": 328128,
+   "turns": 10,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "agents_seconds": 169.4,
+ "task_states": {
+  "t1": "landed",
+  "t2": "landed",
+  "t3": "landed"
+ },
+ "green": true,
+ "seconds": 184.8,
+ "delivered": {
+  "min-commits": true,
+  "exclude-langs": true,
+  "glob-classes": true
+ },
+ "cost_usd": 0.6708,
+ "tokens": 1120884,
+ "timeouts": 0,
+ "complete": true
+}

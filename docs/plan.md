@@ -7,7 +7,10 @@ guessed from the words of its text with the server's symbol and search indexes.
 
 What exists is the planner, the start of an agent by task (below), a check of the guessed files against
 two task sets ([How good the guesses are](#how-good-the-guesses-are)) and the gate with three agents in
-`bench/plan_gate` (its README has the rules and the result).
+[bench/plan_gate](../bench/plan_gate/README.md). Its result (2026-12-26, 10 sets of 3 tasks on
+git-bonsai): with the plan main was green in a median of 116 s against 124 s on git worktrees, with 0
+merges left to a person against 16; the gate asked for 75% of git's time, so it did not pass. TreeYard
+without a plan also had 0; the plan cut conflicts at `land` and cost, not time.
 Earlier series with hand-made plans that started agents in waves (branch `plan-waves`,
 `bench/t2/dev/plan-runs/`) did not show a win over git without a plan.
 

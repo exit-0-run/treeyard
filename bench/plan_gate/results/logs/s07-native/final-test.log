@@ -1,0 +1,132 @@
+
+running 64 tests
+test config::tests::rejects_bad_values ... ok
+test config::tests::partial_json_fills_defaults ... ok
+test config::tests::defaults_are_valid ... ok
+test github::tests::client_errors_fail_fast ... ok
+test github::tests::gives_up_after_three_retries ... ok
+test github::tests::retries_5xx_with_backoff_then_succeeds ... ok
+test github::tests::token_never_appears_in_errors_or_logs ... ok
+test github::tests::user_login_is_not_an_org ... ok
+test github::tests::windows_respect_the_offset_and_one_year_limit ... ok
+test github::tests::fetch_builds_a_snapshot_and_uses_the_year_cache ... ok
+test grid::tests::dormant_turns_leaves_and_blossoms_into_ghosts ... ok
+test grid::tests::set_outside_is_ignored ... ok
+test github::tests::org_forced_cached_and_young ... ok
+test grow::tests::daily_cap_and_anti_farming ... ok
+test grow::tests::dormant_tree_does_not_grow ... ok
+test github::tests::org_is_detected_and_its_calendar_synthesised ... ok
+test grow::tests::anchors_are_spaced_alternating_and_capped ... ok
+test grow::tests::errors ... ok
+test grow::tests::every_active_repo_gets_a_branch_and_the_trunk_grows_to_fit ... ok
+test grow::tests::excluding_a_language_drops_its_group_without_a_scar ... ok
+test grow::tests::archived_repo_is_pruned_forever_and_reopening_grows_a_new_branch ... ok
+test grow::tests::history_rolls_up_into_months ... ok
+test grow::tests::dropped_repo_yields_only_to_a_much_busier_one ... ok
+test grow::tests::gap_is_replayed_day_by_day_up_to_30 ... ok
+test grow::tests::many_repos_grow_one_branch_per_language ... ok
+test grow::tests::same_or_older_snapshot_changes_nothing ... ok
+test layout::tests::deterministic ... ok
+test layout::tests::pot_and_trunk_are_present ... ok
+test grow::tests::four_hundred_days_in_sequence ... ok
+test palette::tests::dark_languages_are_lifted_on_the_dark_theme ... ok
+test palette::tests::grey_languages_turn_sage ... ok
+test palette::tests::hex_round_trip ... ok
+test palette::tests::linguist_shades_get_darker_with_level ... ok
+test palette::tests::oklch_round_trip_is_lossless_enough ... ok
+test render::ascii::tests::board_shadow_s_after_trunk_only ... ok
+test render::ascii::tests::errors ... ok
+test render::ascii::tests::every_role_round_trips ... ok
+test render::font::tests::glyphs_are_well_formed ... ok
+test render::font::tests::lower_case_and_unknown ... ok
+test render::svg::tests::escapes_markup ... ok
+test render::svg::tests::numbers_are_short ... ok
+test render::tests::long_legend_labels_fit ... ok
+test rules::tests::bends_are_stable_and_gentle ... ok
+test rules::tests::branch_len_table ... ok
+test rules::tests::excluded_languages_get_no_branch_unless_pinned ... ok
+test rules::tests::girth_table ... ok
+test rules::tests::glob_classes ... ok
+test rules::tests::globs ... ok
+test rules::tests::min_commits_drops_small_repos_but_not_pins ... ok
+test rules::tests::pad_table ... ok
+test rules::tests::phase_table ... ok
+test rules::tests::pot_and_moss_tables ... ok
+test rules::tests::seed_is_sha256_prefix ... ok
+test rules::tests::selection_top_n_pins_excludes ... ok
+test rules::tests::slots_table ... ok
+test rules::tests::streak_and_idle ... ok
+test rules::tests::ten_times_commits_is_about_three_cells ... ok
+test rules::tests::trunk_height_table ... ok
+test state::tests::kind_defaults_to_user_and_round_trips ... ok
+test state::tests::load_rejects_corrupt_and_newer ... ok
+test state::tests::rfc_example_parses ... ok
+test grow::tests::org_with_a_70_day_calendar_plants_a_grown_tree ... ok
+test grow::tests::plant_grows_an_old_account_and_is_deterministic ... ok
+test layout::tests::random_states_lay_out_cleanly ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.66s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test board_map_parses_and_prints_canonically ... ok
+test board_svg_dark_dormant ... ok
+test board_svg_dark_bloom ... ok
+test board_svg_light_growing ... ok
+test svg_is_small_and_stable ... ok
+test svg_is_well_formed_xml_in_every_variant ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 5 tests
+test corrupt_or_newer_state_exits_4_untouched ... ok
+test token_never_printed ... ok
+test config_errors_exit_2 ... ok
+test plant_grow_render_debug_offline ... ok
+test min_commits_from_file_and_flag ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+
+running 1 test
+test gif_is_small_deterministic_and_complete ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+
+running 4 tests
+test new_account_is_a_sapling ... ok
+test torvalds_next_days ... ok
+test torvalds_planted_tree_is_stable ... ok
+test anthropics_org_is_planted_from_its_synthetic_calendar ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+
+running 2 tests
+test reference_state_ascii ... ok
+test reference_state_svg_dark ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling git-bonsai v0.3.0 (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/final)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.17s
+     Running unittests src/lib.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/2940f8d50c58f063/out/git_bonsai-2940f8d50c58f063)
+     Running unittests src/main.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/18c47120648e2b51/out/git_bonsai-18c47120648e2b51)
+     Running tests/board07.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/75a539f5a07c4295/out/board07-75a539f5a07c4295)
+     Running tests/cli.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/754a0a448b17a955/out/cli-754a0a448b17a955)
+     Running tests/gif.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/3f2bdb6d57c34bf2/out/gif-3f2bdb6d57c34bf2)
+     Running tests/grow_fixtures.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/a6870988e5aa94d9/out/grow_fixtures-a6870988e5aa94d9)
+     Running tests/layout_golden.rs (/tmp/claude-0/s/340886568378/scratchpad/gate/runs/s07-native/target-main/debug/build/git-bonsai/788915bdbf4e5485/out/layout_golden-788915bdbf4e5485)
+   Doc-tests git_bonsai

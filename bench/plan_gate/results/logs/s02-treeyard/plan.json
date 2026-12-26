@@ -1,0 +1,365 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  }
+ },
+ "created": 1798263182,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 10.2,
+     "symbols": [
+      "grow",
+      "plant"
+     ],
+     "why": [
+      "defines plant",
+      "defines grow"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 8.6,
+     "why": [
+      "defines grow",
+      "defines render",
+      "mentions plant",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 6.5,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions themes",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/gif.rs",
+     "score": 6.0,
+     "symbols": [
+      "render"
+     ],
+     "why": [
+      "defines render",
+      "defines text",
+      "mentions theme"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/mod.rs",
+     "score": 6.0,
+     "why": [
+      "defines svg"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 5.7,
+     "why": [
+      "mentions themes",
+      "mentions theme",
+      "mentions bonsai",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 10.3,
+     "why": [
+      "mentions --theme",
+      "mentions --themes",
+      "mentions plant",
+      "mentions light"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 9.2,
+     "why": [
+      "mentions --theme",
+      "mentions dark",
+      "mentions light",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 6.9,
+     "why": [
+      "mentions --themes",
+      "mentions themes",
+      "mentions dark",
+      "mentions light"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "Add a third theme `dim` (GitHub's dark dimmed): `--theme dim` for `render`, and `dim` in `--themes` for `grow` and `plant` (file `bonsai-dim.svg`). Its colours: background `#22272e`, text `#adbac7`, muted `#768390`, empty cell `#2d333b`; choose the remaining ones to fit. `dark,light` stays the default of `--themes`.",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/cli.rs",
+     "src/grow.rs",
+     "src/lib.rs",
+     "src/main.rs",
+     "src/render/gif.rs",
+     "src/render/mod.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 10.2,
+     "symbols": [
+      "grow",
+      "plant"
+     ],
+     "why": [
+      "defines plant",
+      "defines grow"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 8.6,
+     "why": [
+      "defines grow",
+      "defines render",
+      "mentions plant",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 6.5,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions themes",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/gif.rs",
+     "score": 6.0,
+     "symbols": [
+      "render"
+     ],
+     "why": [
+      "defines render",
+      "defines text",
+      "mentions theme"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/mod.rs",
+     "score": 6.0,
+     "why": [
+      "defines svg"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 5.7,
+     "why": [
+      "mentions themes",
+      "mentions theme",
+      "mentions bonsai",
+      "mentions plant"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 10.3,
+     "why": [
+      "mentions --theme",
+      "mentions --themes",
+      "mentions plant",
+      "mentions light"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 9.2,
+     "why": [
+      "mentions --theme",
+      "mentions dark",
+      "mentions light",
+      "mentions grow"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 6.9,
+     "why": [
+      "mentions --themes",
+      "mentions themes",
+      "mentions dark",
+      "mentions light"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "Add a theme `contrast` (high contrast dark): `--theme contrast` for `render`, and `contrast` in `--themes` for `grow` and `plant` (file `bonsai-contrast.svg`). Its colours: background `#010409`, text `#ffffff`, muted `#d9dee3`, empty cell `#272b33`; choose the remaining ones to fit. `dark,light` stays the default of `--themes`.",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t2"
+   ],
+   "because": {
+    "t2": [
+     "src/lib.rs",
+     "src/main.rs",
+     "src/render/gif.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 3.6,
+     "why": [
+      "defines render",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/gif.rs",
+     "score": 3.0,
+     "symbols": [
+      "render"
+     ],
+     "why": [
+      "defines render"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/svg.rs",
+     "score": 3.0,
+     "symbols": [
+      "render"
+     ],
+     "why": [
+      "defines render"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 2.4,
+     "why": [
+      "mentions bonsai",
+      "mentions git",
+      "mentions render"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/board07.rs",
+     "score": 3.0,
+     "symbols": [
+      "render"
+     ],
+     "why": [
+      "defines render"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 1.5,
+     "why": [
+      "mentions bonsai",
+      "mentions render"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 2.7,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions render"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 2.5,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions render"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 1.8,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "`git-bonsai render --out -` writes the SVG to stdout instead of to a file named `-`.",
+   "wave": 3
+  }
+ ],
+ "waves": [
+  [
+   "t1"
+  ],
+  [
+   "t2"
+  ],
+  [
+   "t3"
+  ]
+ ]
+}

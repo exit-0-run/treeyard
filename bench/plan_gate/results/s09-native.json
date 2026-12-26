@@ -1,0 +1,74 @@
+{
+ "set": "s09",
+ "arm": "native",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T06:33:03Z",
+ "tasks": [
+  "glob-classes",
+  "debug-no-map",
+  "cfg-dup-pin"
+ ],
+ "interventions": 0,
+ "conflicts": 0,
+ "conflict_files": [],
+ "lost": [],
+ "notes": [],
+ "extra": [],
+ "treeyard_sha256": "c1c0a7e51cf878ff",
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 68.0,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.17314249999999998,
+   "tokens": 306527,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-2",
+   "seconds": 76.6,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1689971,
+   "tokens": 311825,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  },
+  {
+   "name": "agent-3",
+   "seconds": 51.5,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1238665,
+   "tokens": 266746,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0
+  }
+ ],
+ "agents_seconds": 77.4,
+ "task_states": {
+  "t1": "landed",
+  "t2": "landed",
+  "t3": "landed"
+ },
+ "green": true,
+ "seconds": 92.4,
+ "delivered": {
+  "glob-classes": true,
+  "debug-no-map": true,
+  "cfg-dup-pin": true
+ },
+ "cost_usd": 0.466,
+ "tokens": 885098,
+ "timeouts": 0,
+ "complete": true
+}

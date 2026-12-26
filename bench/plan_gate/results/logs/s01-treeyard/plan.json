@@ -1,0 +1,382 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ],
+   "t3": [
+    "t2"
+   ]
+  }
+ },
+ "created": 1798262912,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/layout/mod.rs",
+     "score": 7.9,
+     "symbols": [
+      "height"
+     ],
+     "why": [
+      "defines height",
+      "mentions girth",
+      "mentions trunk",
+      "mentions lang"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/ascii.rs",
+     "score": 6.0,
+     "why": [
+      "name matches ascii",
+      "mentions debug",
+      "mentions lang",
+      "mentions trunk"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grid.rs",
+     "score": 5.8,
+     "symbols": [
+      "height"
+     ],
+     "why": [
+      "defines height",
+      "mentions lang",
+      "mentions girth",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 5.8,
+     "why": [
+      "mentions debug",
+      "mentions bonsai",
+      "mentions json",
+      "mentions git"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 5.1,
+     "why": [
+      "mentions json",
+      "mentions trunk",
+      "mentions git",
+      "mentions girth"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/github/mod.rs",
+     "score": 3.5,
+     "why": [
+      "mentions string",
+      "mentions json",
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 3.5,
+     "why": [
+      "mentions debug",
+      "mentions json",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 3.1,
+     "why": [
+      "mentions git",
+      "mentions branches",
+      "mentions json",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 5.6,
+     "why": [
+      "mentions debug",
+      "mentions git",
+      "mentions json",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.lock",
+     "score": 4.7,
+     "why": [
+      "mentions array",
+      "mentions lang",
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 3.2,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions json",
+      "mentions branches"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "`git-bonsai debug` gets a flag `--json`: instead of the ASCII map and the text lines it prints one JSON object on stdout with the keys `login` (string), `trunk` (object with `height` and `girth`) and `branches` (array of objects with at least `name`, `commits` and `lang`). Without the flag the output stays as it is.",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/main.rs",
+     "src/state.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 5.4,
+     "why": [
+      "defines summary",
+      "mentions debug",
+      "mentions bonsai",
+      "mentions git"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 4.2,
+     "why": [
+      "defines Branch",
+      "mentions anchor",
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/layout/tests.rs",
+     "score": 2.7,
+     "why": [
+      "defines branch",
+      "mentions anchor"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "examples/gallery.rs",
+     "score": 2.3,
+     "why": [
+      "mentions sort"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 2.2,
+     "why": [
+      "mentions debug",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 1.3,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.1,
+     "why": [
+      "mentions debug",
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 2.0,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 1.8,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "`git-bonsai debug` gets an option `--sort anchor|commits` (default `anchor`, the order of today). With `commits` the branch lines of the summary are printed by total commits, largest first.",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t2"
+   ],
+   "because": {
+    "t2": [
+     "src/layout/tests.rs",
+     "src/main.rs",
+     "src/state.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 4.0,
+     "why": [
+      "defines Branch",
+      "mentions git",
+      "mentions branches",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 3.3,
+     "why": [
+      "mentions debug",
+      "mentions bonsai",
+      "mentions git",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/layout/tests.rs",
+     "score": 2.7,
+     "why": [
+      "defines branch",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 2.0,
+     "why": [
+      "mentions bonsai",
+      "mentions git",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/gif.rs",
+     "score": 2.0,
+     "why": [
+      "defines text"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 2.6,
+     "why": [
+      "mentions debug",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 1.9,
+     "why": [
+      "mentions git",
+      "mentions branches",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.6,
+     "why": [
+      "mentions debug",
+      "mentions git",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 2.5,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 1.8,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "The text output of `git-bonsai debug` ends with one more line after the branch lines: `N branches (M pruned)`, for example `8 branches (1 pruned)`.",
+   "wave": 3
+  }
+ ],
+ "waves": [
+  [
+   "t1"
+  ],
+  [
+   "t2"
+  ],
+  [
+   "t3"
+  ]
+ ]
+}

@@ -1,0 +1,230 @@
+{
+ "after_json": {
+  "after": {
+   "t1": [
+    "t3"
+   ],
+   "t2": [
+    "t3"
+   ]
+  }
+ },
+ "created": 1798264911,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [
+    "t3"
+   ],
+   "because": {
+    "t3": [
+     "src/config.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 4.2,
+     "why": [
+      "defines Common",
+      "mentions separated",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/rules.rs",
+     "score": 3.7,
+     "why": [
+      "defines repo",
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 2.5,
+     "why": [
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/github/queries.rs",
+     "score": 2.0,
+     "why": [
+      "defines Repo"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 5.2,
+     "why": [
+      "mentions comma",
+      "mentions separated",
+      "mentions pin",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 6.3,
+     "why": [
+      "mentions --exclude",
+      "mentions comma",
+      "mentions separated",
+      "mentions exclude"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "New common flag `--pin A,B` (comma-separated repo names): it replaces `pin` of bonsai.toml, the way `--exclude` replaces `exclude`.",
+   "wave": 2
+  },
+  {
+   "after": [
+    "t3"
+   ],
+   "because": {
+    "t3": [
+     "src/main.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 4.9,
+     "symbols": [
+      "config"
+     ],
+     "why": [
+      "defines config",
+      "mentions path"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/lib.rs",
+     "score": 4.2,
+     "why": [
+      "defines config"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 1.2,
+     "why": [
+      "mentions config",
+      "mentions path"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "With `-v`, every subcommand that reads the configuration logs one line to stderr: `config <path>` when a bonsai.toml was read, `config defaults` when there is none.",
+   "wave": 2
+  },
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 32.7,
+     "symbols": [
+      "config",
+      "main"
+     ],
+     "why": [
+      "named",
+      "defines config",
+      "defines main",
+      "mentions Config"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 21.1,
+     "why": [
+      "named",
+      "defines Config",
+      "mentions max_branches",
+      "mentions exclude"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 2.4,
+     "why": [
+      "mentions max_branches",
+      "mentions String",
+      "mentions config"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 2.2,
+     "why": [
+      "mentions Config",
+      "mentions self",
+      "mentions Vec"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 4.6,
+     "why": [
+      "mentions src",
+      "mentions exclude",
+      "mentions main",
+      "mentions max_branches"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 2.3,
+     "why": [
+      "mentions src",
+      "mentions main"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.9,
+     "why": [
+      "mentions exclude",
+      "mentions config"
+     ]
+    }
+   ],
+   "id": "t3",
+   "refactor": true,
+   "text": "Refactor: the overrides from command-line flags are applied inside `config()` in `src/main.rs`. Move that into the library: a method `Config::with_overrides(self, max_branches: Option<usize>, exclude: Option<Vec<String>>) -> Config` in `src/config.rs` that returns the configuration with the given values replaced (exclude patterns trimmed, empty ones dropped), with a unit test; `config()` in main.rs calls it. The behaviour must not change.",
+   "wave": 1
+  }
+ ],
+ "waves": [
+  [
+   "t3"
+  ],
+  [
+   "t1",
+   "t2"
+  ]
+ ]
+}
