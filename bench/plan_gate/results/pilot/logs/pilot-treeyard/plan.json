@@ -1,0 +1,273 @@
+{
+ "after_json": {
+  "after": {
+   "t2": [
+    "t1"
+   ]
+  }
+ },
+ "created": 1798262773,
+ "main": "d9c5f885cd46b2d47ee05ee4cf4c7be6eabf6695359bb499f7c739d6d0a7afd8",
+ "order": "files",
+ "saved": true,
+ "tasks": [
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/state.rs",
+     "score": 4.0,
+     "why": [
+      "defines Branch",
+      "mentions git",
+      "mentions branches",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 3.3,
+     "why": [
+      "mentions debug",
+      "mentions bonsai",
+      "mentions git",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/layout/tests.rs",
+     "score": 2.7,
+     "why": [
+      "defines branch",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 2.0,
+     "why": [
+      "mentions bonsai",
+      "mentions git",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/render/gif.rs",
+     "score": 2.0,
+     "why": [
+      "defines text"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 2.6,
+     "why": [
+      "mentions debug",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/grow_fixtures.rs",
+     "score": 1.9,
+     "why": [
+      "mentions git",
+      "mentions branches",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 3.6,
+     "why": [
+      "mentions debug",
+      "mentions git",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 2.5,
+     "why": [
+      "mentions git",
+      "mentions bonsai",
+      "mentions branches"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.toml",
+     "score": 1.8,
+     "why": [
+      "mentions git",
+      "mentions bonsai"
+     ]
+    }
+   ],
+   "id": "t1",
+   "text": "The text output of `git-bonsai debug` ends with one more line after the branch lines: `N branches (M pruned)`, for example `8 branches (1 pruned)`.",
+   "wave": 1
+  },
+  {
+   "after": [
+    "t1"
+   ],
+   "because": {
+    "t1": [
+     "src/cli.rs",
+     "src/main.rs"
+    ]
+   },
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/cli.rs",
+     "score": 4.7,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions themes",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/palette.rs",
+     "score": 3.4,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions themes"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/main.rs",
+     "score": 3.1,
+     "why": [
+      "mentions themes",
+      "mentions bonsai",
+      "mentions git"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 3.9,
+     "why": [
+      "mentions light",
+      "mentions dark",
+      "mentions themes",
+      "mentions bonsai"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 5.4,
+     "why": [
+      "mentions dark",
+      "mentions light",
+      "mentions git",
+      "mentions themes"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 5.1,
+     "why": [
+      "mentions themes",
+      "mentions git",
+      "mentions dark",
+      "mentions light"
+     ]
+    }
+   ],
+   "id": "t2",
+   "text": "New subcommand `git-bonsai themes`: it prints the names of the themes, one per line (`dark`, `light`).",
+   "wave": 2
+  },
+  {
+   "after": [],
+   "because": {},
+   "files": [
+    {
+     "kind": "source",
+     "path": "src/config.rs",
+     "score": 8.5,
+     "why": [
+      "defines ConfigError",
+      "mentions pin",
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "source",
+     "path": "src/grow.rs",
+     "score": 5.9,
+     "why": [
+      "mentions twice",
+      "mentions ConfigError",
+      "defines repo"
+     ]
+    },
+    {
+     "kind": "test",
+     "path": "tests/cli.rs",
+     "score": 1.0,
+     "why": [
+      "mentions exit"
+     ]
+    },
+    {
+     "kind": "doc",
+     "path": "README.md",
+     "score": 1.3,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "Cargo.lock",
+     "score": 1.8,
+     "why": [
+      "mentions pin"
+     ]
+    },
+    {
+     "kind": "other",
+     "path": "action.yml",
+     "score": 1.2,
+     "why": [
+      "mentions exit"
+     ]
+    }
+   ],
+   "id": "t3",
+   "text": "`pin` in bonsai.toml must not name a repo twice (compared without case): a new `ConfigError::DuplicatePin` with the message `pin lists <name> twice` (exit code 2).",
+   "wave": 1
+  }
+ ],
+ "waves": [
+  [
+   "t1",
+   "t3"
+  ],
+  [
+   "t2"
+  ]
+ ]
+}

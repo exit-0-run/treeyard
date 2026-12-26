@@ -149,7 +149,9 @@ class Agent:
                     pass
         u = res.get("usage") or {}
         tokens = sum(u.get(k) or 0 for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-        return {"name": self.name, "seconds": self.seconds, "timed_out": self.timed_out, "exit": self.p.returncode,
+        # `seconds`: the session's own duration (the runner waits for the agents one after another).
+        own = round(res["duration_ms"] / 1000, 1) if res.get("duration_ms") else self.seconds
+        return {"name": self.name, "seconds": own, "timed_out": self.timed_out, "exit": self.p.returncode,
                 "cost_usd": res.get("total_cost_usd") or 0.0, "tokens": tokens, "turns": res.get("num_turns"),
                 "is_error": bool(res.get("is_error", not res)),
                 "land_conflicts": text.count('\\"status\\":\\"conflict\\"'), "start_waits": text.count('\\"status\\":\\"wait\\"')}
@@ -295,9 +297,10 @@ def run(scratch, name, arm, ty, results):
     logs = results / "logs" / f"{name}-{arm}"
     shutil.rmtree(logs, ignore_errors=True)
     logs.mkdir(parents=True)
-    for f in list(R.glob("*.jsonl")) + list(R.glob("*.log")) + list(R.glob("plan.json")):
-        if f.stat().st_size < 3_000_000:
-            shutil.copy(f, logs / f.name)
+    # The agents' transcripts (R/*.jsonl) stay in the scratch directory: their first lines list the
+    # account's plugins and ids.
+    for f in list(R.glob("final-test*.log")) + list(R.glob("plan.json")):
+        shutil.copy(f, logs / f.name)
     for d in R.glob("target-*"):
         shutil.rmtree(d, ignore_errors=True)
     print(f"{name} {arm}: {r['seconds']} s, interventions {r['interventions']}, conflicts {r['conflicts']}, "
@@ -379,7 +382,15 @@ def main():
                 continue
             if (a.results / f"{s}-{arm}.json").is_file():
                 continue
-            spent = sum(r["cost_usd"] for r in load(a.results).values())
+            got = load(a.results)
+            pairs = [x for x in sets.COUNTED if (x, "git") in got and (x, "treeyard") in got]
+            if len(pairs) == 5 and not only:
+                mg = statistics.median(got[(x, "git")]["seconds"] for x in pairs)
+                mt = statistics.median(got[(x, "treeyard")]["seconds"] for x in pairs)
+                if mt > mg:
+                    print(f"early stop: after 5 sets the median is {mt:.0f} s on treeyard and {mg:.0f} s on git", flush=True)
+                    break
+            spent = sum(r["cost_usd"] for r in got.values())
             if spent >= a.budget:
                 print(f"budget: {spent:.2f} USD spent, stopping before {s} {arm}", flush=True)
                 break

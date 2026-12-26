@@ -77,4 +77,6 @@ python3 bench/plan_gate/gate.py series --scratch S --budget 40
 python3 bench/plan_gate/gate.py report
 ```
 
-Run files: `results/<set>-<arm>.json`; transcripts and test logs: `results/logs/<set>-<arm>/`.
+Run files: `results/<set>-<arm>.json`; the plan and the final test log: `results/logs/<set>-<arm>/`. The
+agents' transcripts stay in the scratch directory (`runs/<set>-<arm>/*.jsonl`): they list the account's
+plugins and ids, so they are not in the repository.
