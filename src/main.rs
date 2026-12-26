@@ -247,9 +247,9 @@ enum Cmd {
         /// Keep the plan on the server: an agent that starts with `task` follows it.
         #[arg(long)]
         save: bool,
-        /// What puts two tasks in order: `symbols` (a function both name; refactors first),
-        /// `files` (any shared source file) or `refactors` (only refactors first).
-        #[arg(long, default_value = "symbols")]
+        /// What puts two tasks in order: `files` (any shared source file), `symbols` (a function
+        /// both name; refactors first) or `refactors` (only refactors first).
+        #[arg(long, default_value = "files")]
         order: String,
         /// Print the whole reply as JSON.
         #[arg(long, conflicts_with = "after_json")]

@@ -82,7 +82,7 @@ fn strs(v: &Value) -> Vec<&str> {
 fn plan_guesses_files_and_orders_only_tasks_that_share_them() {
     let tmp = tempfile::tempdir().unwrap();
     let repo = open(tmp.path());
-    let plan = call(&repo, "plan", json!({"text": TASKS, "agents": 3})).unwrap();
+    let plan = call(&repo, "plan", json!({"text": TASKS, "agents": 3, "order": "symbols"})).unwrap();
     assert_eq!(plan["saved"], false);
 
     // Files: from identifiers the symbol index defines, a module name, and a given path.
@@ -115,9 +115,11 @@ fn plan_guesses_files_and_orders_only_tasks_that_share_them() {
         plan["agents"],
         json!({"agent-1": ["t3", "t1", "t5"], "agent-2": ["t2", "t7"], "agent-3": ["t4", "t6"]})
     );
-    // By files, t7 joins the chain.
+    // By files (the default), t7 joins the chain.
     let by_files = call(&repo, "plan", json!({"text": TASKS, "order": "files"})).unwrap();
     assert_eq!(by_files["waves"].as_array().unwrap().len(), 4);
+    assert_eq!(strs(&task(&by_files, "t7")["after"]), ["t5"]);
+    assert_eq!(call(&repo, "plan", json!({"text": TASKS})).unwrap()["waves"], by_files["waves"]);
 
     // Nothing was saved, so a task cannot start.
     let err = call(&repo, "open_change", json!({"agent": "a", "task": "t1"})).unwrap_err();
@@ -126,8 +128,12 @@ fn plan_guesses_files_and_orders_only_tasks_that_share_them() {
 
     // The same plan without the search index (a scan).
     std::fs::write(tmp.path().join("data/treeyard.toml"), "[index]\nsearch = \"off\"\n").unwrap();
-    let scan =
-        call(&Repo::open(&tmp.path().join("data")).unwrap(), "plan", json!({"text": TASKS, "agents": 3})).unwrap();
+    let scan = call(
+        &Repo::open(&tmp.path().join("data")).unwrap(),
+        "plan",
+        json!({"text": TASKS, "agents": 3, "order": "symbols"}),
+    )
+    .unwrap();
     assert_eq!(scan["tasks"], plan["tasks"]);
 }
 
@@ -210,7 +216,7 @@ fn a_saved_plan_gives_each_task_its_base() {
     assert!(t5["built_on"].is_null() && t5["stacked_on"].is_null());
     let st = call(&repo, "plan_status", json!({})).unwrap();
     let states: Vec<&str> = st["tasks"].as_array().unwrap().iter().map(|t| t["state"].as_str().unwrap()).collect();
-    assert_eq!(states, ["landed", "ready", "landed", "ready", "open", "ready", "ready"]);
+    assert_eq!(states, ["landed", "ready", "landed", "ready", "open", "waiting", "ready"]);
     assert_eq!(task(&st, "t5")["changes"][0]["agent"], "eve");
 
     // A new plan replaces the old one: its tasks start fresh.
@@ -302,13 +308,14 @@ fn the_plan_command_prints_waves_and_the_kit_file() {
         String::from_utf8(out.stdout).unwrap()
     };
     assert!(run(&[]).contains("no plan saved"));
-    let text = run(&[tasks.to_str().unwrap(), "--agents", "2", "--save"]);
+    let text = run(&[tasks.to_str().unwrap(), "--agents", "2", "--save", "--order", "symbols"]);
     assert!(text.starts_with("wave 1 (4 tasks, start at once)\n"), "{text}");
     assert!(text.contains("      at once with, same file: t1 (pkg/termui.py); t5 (pkg/termui.py)\n"), "{text}");
     assert!(text.contains("  t1 [agent-") && text.contains("      after t3: pkg/termui.py\n"), "{text}");
     assert!(text.contains("files: pkg/termui.py (defines prompt)"), "{text}");
     assert!(text.contains("\nagent-1: ") && text.contains("saved: "), "{text}");
-    let after: Value = serde_json::from_str(&run(&[tasks.to_str().unwrap(), "--after-json"])).unwrap();
+    let after: Value =
+        serde_json::from_str(&run(&[tasks.to_str().unwrap(), "--after-json", "--order", "symbols"])).unwrap();
     assert_eq!(after, json!({"after": {"t1": ["t3"], "t5": ["t1"], "t7": ["t3"]}}));
     let status = run(&[]);
     assert!(status.contains("  t3 [agent-") && status.contains("(ready)") && status.contains("(waiting)"), "{status}");

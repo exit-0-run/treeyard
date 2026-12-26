@@ -14,9 +14,11 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 - Workspaces (node side, `TREEYARD_HOME`, default `~/.treeyard`; docs/workspaces.md): `treeyard workspace create NAME
   [--setup CMD] [--layer DIR=LOCK] [--copy-from DIR] [--paths a/,b/] [--from-dir PATH]`, `list`, `sync`, `land`, `exec NAME [-- CMD]`, `env`, `path`,
   `remove [--abandon]`, `restore NAME --to N`, `gc`, `mirror NAME --into DIR`; repo config `.treeyard/workspace.toml`; `treeyard daemon [--gc-every H]`; `workspace-hook create|remove` (docs/orchestrators.md).
-- Plan (docs/plan.md): `treeyard plan TASKS.md [--agents N] [--save] [--order symbols|files|refactors] [--json|--after-json]`
+- Plan (docs/plan.md): `treeyard plan TASKS.md [--agents N] [--save] [--order files|symbols|refactors] [--json|--after-json]`
   (no file: the saved plan and task states); agents start with `start {task}` / `open_change {task}`.
   `python3 bench/plan_guess.py --tasks bench/t2/dev/tasks/click/heavy` (server on a click clone at the pin).
+  Gate with agents (bench/plan_gate/README.md): `python3 bench/plan_gate/gate.py setup|checks|run|series|report --scratch S`
+  (needs `claude` on PATH and a release build; each run spends real agent tokens).
 - Coordination (docs/coordination.md): `<data>/treeyard.toml` (template written by `init`).
   `treeyard replay ... [--config TOML] [--intents] [--wave-base]`. `MERGIRAF=/path cargo test --test
   coordination` also runs the mergiraf branch of the drivers test.
@@ -62,6 +64,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 | `tests/read.rs`, `tests/mcp_agent.rs`, `tests/derived.rs`, `tests/iam.rs`, `tests/xdiff_git.rs`, `tests/xmerge_git.rs`, `tests/attachments.rs` | `read` line ranges, `max_bytes`, grep `context`; agent tool set over stdio; blame = git blame, log index, grep index = scan, symbols, bisect; tokens and audit; hunks = git diff; merges = git merge-file; notes |
 | `tests/hardening.rs`, `tests/fuzz_history.rs`, `tests/old_git.rs` | git < 2.44 merges; kill at 6 failpoints + restart, races, retries, 503, lock, bind, hostile input; random histories = git |
 | `bench/bench.py`, `bench/test_bench.py`, `bench/derived.py`, `bench/landbench.sh`, `bench/scion/`, `bench/t2/` | landing load test vs git (`src/bin/landbench.rs`) and vs CarterT27/scion (`run.sh`, `landrace.rs`); phase-0 baseline (worktrees, late conflicts, queue, API) and its unittest; phase-4 blame/log/grep/symbols/bisect vs git; T2 kit (`t2.py`: 30 tasks, worktrees vs connect, 5 agents per T2 set, a set's `set.json` can give more (dev sets `mixed`, `heavy`: 10); arm BN = B with `connect --native`, `block-bn.md`; PREREGISTRATION.md; `bench/t2/dev/`: click sets for tuning the arm B block, `--repo click`, `run --block`) |
+| `bench/plan_guess.py`, `bench/plan_gate/` | planner: guessed files vs reference patches of a t2 set; the gate with three Claude Code agents on Appnice/git-bonsai (`sets.py`: 10 sets of 3 tasks with checks, `gate.py`, rules and result in its README) |
 | `tests/docs.rs`, `tests/swarm_demo.rs`, `tests/claude_hooks.rs`, `tests/connect.rs` | api.md, spec, links, demo SVG, README demo table; demo end to end; Claude Code worktree and checkpoint hooks; connect: config snapshots, byte-identical undo |
 | `examples/`, `scripts/`, `site/` | swarm demo, Claude Code hooks; dist, install, quickstart check, demo SVG; static landing page (no deploy) |
 
@@ -89,7 +92,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
   (`ignore` crate). Layer dirs and `.treeyard/` are never synced. Clones keep mtimes (stat cache; `cargo build`
   is a no-op). Never share a `.venv` layer: it holds absolute paths.
 - Plan: `plan` prepares the indexes outside the lock (`plan::prepare`), like `grep`. A task's state comes from changes
-  with `task` created since the plan was saved. Test and doc files never order tasks. No model, no network in `plan.rs`.
+  with `task` created since the plan was saved. Only `source` files order tasks (`kind_of`). No model, no network in `plan.rs`.
 - `Repo::with` publishes `Inner::emit` events after the closure succeeds. `events`, `queue_run`, `test_main` run outside the lock.
 - `land` = mode dispatch (`queue` enqueues); `land_direct` moves main. `revert` and `land_push` always
   use `land_direct`. An empty change can land only if it once had edits (`predecessors`).

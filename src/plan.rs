@@ -53,7 +53,7 @@ pub struct TaskIn {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Guess {
     pub path: String,
-    /// `source`, `test` or `doc`. Only source files (and files given with `paths:`) order tasks.
+    /// `source`, `test`, `doc` or `other`. Only source files (and files given with `paths:`) order tasks.
     pub kind: String,
     pub score: f64,
     /// The evidence, strongest first: `given`, `named`, `defines X`, `mentions X`, `name matches X`.
@@ -69,9 +69,9 @@ pub struct Guess {
 #[serde(rename_all = "snake_case")]
 pub enum Order {
     /// A shared function or method; a refactor comes before every task that shares a file with it.
-    #[default]
     Symbols,
-    /// Any shared source file.
+    /// Any shared source file (the default: made for two or three agents).
+    #[default]
     Files,
     /// Only refactors are ordered against the tasks that share a file with them.
     Refactors,
@@ -508,7 +508,7 @@ fn is_refactor(text: &str) -> bool {
     text.split(|c: char| !c.is_alphanumeric()).any(|w| REFACTOR_WORDS.contains(&w.to_lowercase().as_str()))
 }
 
-/// `source`, `test` or `doc`, from the path alone.
+/// `source`, `test`, `doc` or `other` (settings, lock files, data, files without an extension), from the path alone.
 pub fn kind_of(path: &str) -> &'static str {
     let low = path.to_ascii_lowercase();
     let name = low.rsplit('/').next().unwrap_or(&low);
@@ -527,6 +527,12 @@ pub fn kind_of(path: &str) -> &'static str {
     let ext = name.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
     if matches!(ext, "md" | "rst" | "txt" | "adoc") || low.starts_with("docs/") || low.starts_with("doc/") {
         return "doc";
+    }
+    // Settings, lock files and data name no code: a task's words match them by chance.
+    if matches!(ext, "yml" | "yaml" | "json" | "toml" | "lock" | "ini" | "cfg" | "xml" | "csv" | "svg" | "snap" | "sum")
+        || !name.contains('.')
+    {
+        return "other";
     }
     "source"
 }
@@ -744,7 +750,7 @@ fn guess(r: &mut Inner, c: &Corpus, t: &TaskIn, allow: &dyn Fn(&str) -> bool) ->
             .collect();
     all.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.path.cmp(&b.path)));
     let mut out = Vec::new();
-    for kind in ["source", "test", "doc"] {
+    for kind in ["source", "test", "doc", "other"] {
         let of: Vec<&Guess> = all.iter().filter(|g| g.kind == kind).collect();
         let Some(top) = of.first().map(|g| g.score) else { continue };
         // Tests and documentation only mention what the source defines: a lower floor.
@@ -909,7 +915,7 @@ pub struct MakeP {
     pub agents: Option<usize>,
     /// Keep the plan on the server: `open_change` with `task` follows it.
     pub save: Option<bool>,
-    /// What puts two tasks in order: `symbols` (default), `files` or `refactors`.
+    /// What puts two tasks in order: `files` (default), `symbols` or `refactors`.
     pub order: Option<String>,
 }
 
@@ -1224,6 +1230,9 @@ mod tests {
         assert_eq!(kind_of("web/a.spec.ts"), "test");
         assert_eq!(kind_of("README.md"), "doc");
         assert_eq!(kind_of("src/a.rs"), "source");
+        assert_eq!(kind_of("action.yml"), "other");
+        assert_eq!(kind_of("Cargo.lock"), "other");
+        assert_eq!(kind_of("Makefile"), "other");
     }
 
     #[test]

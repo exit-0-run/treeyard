@@ -567,12 +567,12 @@ treeyard call config '{}'
 
 ### plan
 
-Plan a list of tasks before agents start: which can run at once and which must come one after another. Per task the files it will probably touch are guessed from its words (file names, identifiers the symbol and search indexes know, words that name a file; no model, no network); two tasks are put in order when they name the same function or method, and a refactor goes before every task that shares a source file with it (order changes the rule); the rest run at once. Reply: tasks (files with why, after, because, beside = tasks at once on the same file, wave), waves, agents (with agents = N), after_json (the plan file of bench/t2 run --plan). save = true keeps it: open_change with task then follows it.
+Plan a list of tasks before agents start: which can run at once and which must come one after another. Per task the files it will probably touch are guessed from its words (file names, identifiers the symbol and search indexes know, words that name a file; no model, no network); two tasks that share a guessed source file are put in order, a refactor first, else in list order (order changes the rule); the rest run at once. Reply: tasks (files with why, after, because, beside = tasks at once on the same file, wave), waves, agents (with agents = N), after_json (the plan file of bench/t2 run --plan). save = true keeps it: open_change with task then follows it.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `agents` | integer | no | number of agents: each task gets an agent (agent-1 ...) |
-| `order` | one of `symbols`, `files`, `refactors` | no | what puts two tasks in order: symbols (default: a function or method both name; a refactor before every task that shares a file with it), files (any shared source file), refactors (only the refactor rule) |
+| `order` | one of `symbols`, `files`, `refactors` | no | what puts two tasks in order: files (default: any shared source file), symbols (a function or method both name; a refactor before every task that shares a file with it), refactors (only the refactor rule) |
 | `save` | boolean | no | keep the plan on the server (replaces the last one) |
 | `tasks` | array of object (`after`, `id`, `paths`, `text`) | no | the tasks as objects, in place of text |
 | `text` | string | no | the task list in plain text: one task per list item or paragraph; an item may start with its id (t1: ...) and carry lines paths: a, b (its files, nothing is guessed then) and after: t1 (tasks it must follow) |

@@ -19,7 +19,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", type=Path, required=True, help="a set directory: <k>-<id>/prompt.md and reference.patch")
     ap.add_argument("--url", default="http://127.0.0.1:7420")
-    ap.add_argument("--order", default="symbols")
+    ap.add_argument("--order", default="files")
     ap.add_argument("--treeyard", default="treeyard")
     a = ap.parse_args()
     dirs = sorted((d for d in a.tasks.iterdir() if (d / "prompt.md").is_file()), key=lambda d: int(d.name.split("-")[0]))
@@ -58,6 +58,8 @@ def kind_of(path):
         return "test"
     if name.rsplit(".", 1)[-1] in ("md", "rst", "txt", "adoc") or low.startswith(("docs/", "doc/")):
         return "doc"
+    if name.rsplit(".", 1)[-1] in ("yml", "yaml", "json", "toml", "lock", "ini", "cfg", "xml", "csv", "svg", "snap", "sum") or "." not in name:
+        return "other"
     return "source"
 
 

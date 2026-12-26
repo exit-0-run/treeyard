@@ -5,15 +5,16 @@ any agent starts which tasks can run at once and which must wait for another. It
 three agents on one repository. It uses no model and opens no connection: the files of a task are
 guessed from the words of its text with the server's symbol and search indexes.
 
-The plan was not measured with agents yet. What exists is the planner, the start of an agent by task
-(below) and a check of the guessed files against two task sets ([How good the guesses are](#how-good-the-guesses-are)).
+What exists is the planner, the start of an agent by task (below), a check of the guessed files against
+two task sets ([How good the guesses are](#how-good-the-guesses-are)) and the gate with three agents in
+`bench/plan_gate` (its README has the rules and the result).
 Earlier series with hand-made plans that started agents in waves (branch `plan-waves`,
 `bench/t2/dev/plan-runs/`) did not show a win over git without a plan.
 
 ## From a task list to a plan
 
 ```sh
-treeyard plan tasks.md --agents 2 --save
+treeyard plan tasks.md --agents 2 --save --order symbols
 ```
 
 `tasks.md` (one task per list item, or per paragraph when there is no list; headings are skipped):
@@ -58,7 +59,7 @@ saved: an agent starts its task with start (or open_change) task = <id>
 | `TASKS` | the file; `-` reads stdin. Without it the command prints the saved plan with the state of each task |
 | `--agents N` | gives each task an agent (`agent-1` ...): a schedule in which the agent that did a task continues with the task after it |
 | `--save` | keeps the plan on the server (it replaces the last one). Only a saved plan steers `start` |
-| `--order symbols\|files\|refactors` | the rule that puts two tasks in order (below); default `symbols` |
+| `--order files\|symbols\|refactors` | the rule that puts two tasks in order (below); default `files` |
 | `--json`, `--after-json` | the whole reply, or only `{"after": {TASK: [TASK, ...]}}`, the plan file of `bench/t2/t2.py run --plan` |
 
 The operations are `plan` (`text` or `tasks`, `agents`, `save`, `order`) and `plan_status` (`task`); see
@@ -85,29 +86,33 @@ From the task text, on main as it is when the plan is made:
 | `name matches X` | a plain word of four letters or more that is a file's name without its extension, or a directory |
 
 Each piece of evidence adds a score that falls with the number of files it points at. A task keeps up to
-6 source files that score at least 2.0 and at least 40% of its best file, and up to 2 test files and 2
-documentation files. Each file is `source`, `test` or `doc` by its path (`tests/`, `test_*`, `*_test`,
-`*.test.*`, `*.spec.*`; `.md`, `.rst`, `.txt`, `docs/`).
+6 source files that score at least 2.0 and at least 40% of its best file, and up to 2 files of each other
+kind. A file is `test`, `doc`, `other` or `source` by its path: `tests/`, `test_*`, `*_test`, `*.test.*`,
+`*.spec.*`; `.md`, `.rst`, `.txt`, `docs/`; settings, lock files and data (`.yml`, `.json`, `.toml`,
+`.lock`, ..., and names without an extension); everything else is source.
 
 ### What puts two tasks in order
 
 | `--order` | Two tasks are put in order when |
 |---|---|
-| `symbols` (default) | both name the same function or method of a file (`because`: `path#name`), or one of them is a refactor and they share a source file |
-| `files` | they share a guessed source file |
+| `files` (default) | they share a guessed source file |
+| `symbols` | both name the same function or method of a file (`because`: `path#name`), or one of them is a refactor and they share a source file |
 | `refactors` | one of them is a refactor and they share a source file |
 
-Under every rule a file given with `paths:` orders the tasks that have it, and test and documentation
-files order nothing. A task is a refactor when its text holds one of: refactor, restructure, reorganize,
-extract, rename, move, split (and the Polish przenieś, wydziel, rozbij, refaktor). The refactor goes
-first; otherwise the order is the order of the list. A dependency that another one implies is dropped.
-Tasks that share a source file and still run at once are listed in `beside`: a merge of the two can
-still conflict there.
+Under every rule a file given with `paths:` orders the tasks that have it, and test, documentation and
+other files order nothing. A task is a refactor when its text holds one of: refactor, restructure,
+reorganize, extract, rename, move, split (and the Polish przenieś, wydziel, rozbij, refaktor). The
+refactor goes first; otherwise the order is the order of the list. A dependency that another one implies
+is dropped. Tasks that share a source file and still run at once are listed in `beside`: a merge of the
+two can still conflict there.
 
-Why not `files` by default: on the 10 feature-sized tasks of the click set `heavy` the `files` rule gives
-a chain of 7 waves, because `core.py` is in most tasks; `symbols` gives 5 waves in two chains and
-`refactors` 3. With three agents 10 tasks need 4 rounds at least, so the depth of `symbols` costs
-little; with ten agents it would.
+Which rule: `files` is made for two or three agents, where the tasks that meet in a file are few and
+putting them in a row costs little. With more agents it turns into one long row: on the 10 feature-sized
+tasks of the click set `heavy`, `files` gives 7 waves because `core.py` is in most tasks, `symbols` 5
+waves in two chains, `refactors` 3. `symbols` needs task texts that name functions. On git-bonsai, with
+tasks written from the command line's side, it missed real meetings (three flags added to one struct
+name no shared function) and saw false ones (the subcommands `grow`, `plant` and `render` are also
+function names); that is why it is not the default.
 
 ## Starting a task
 
@@ -146,16 +151,17 @@ python3 bench/plan_guess.py --tasks bench/t2/dev/tasks/click/heavy
 python3 bench/plan_guess.py --tasks bench/t2/dev/tasks/click/mixed
 ```
 
-| Set | Tasks | Guessed and edited | Guessed, not edited | Edited, not guessed | Waves (`symbols`) |
-|---|---|---|---|---|---|
-| `heavy` (prompts of 1 to 3 KB that name files and functions) | 10 | 21 | 2 | 9 | 5 |
-| `mixed` | 10 | 15 | 6 | 0 | 4 |
+| Set | Tasks | Guessed and edited | Guessed, not edited | Edited, not guessed | Waves `files` | Waves `symbols` |
+|---|---|---|---|---|---|---|
+| `heavy` (prompts of 1 to 3 KB that name files and functions) | 10 | 21 | 2 | 8 | 7 | 5 |
+| `mixed` | 10 | 15 | 6 | 0 | 8 | 4 |
 
-Of the 9 missed files of `heavy`, 6 are `src/click/__init__.py` (a new name exported there). The task
+Of the 8 missed files of `heavy`, 6 are `src/click/__init__.py` (a new name exported there). The task
 prompts of these sets are long and name functions and often files; a one-line task in everyday words
 gives the planner less, and a task with no file found is printed with `files: none found`. The
-`heavy` result was looked at while the ordering rule was chosen (not the scores); `mixed` was run once
-at the end. Neither says anything about time or conflicts saved: that needs runs with agents.
+`heavy` result and the plans of the git-bonsai sets of `bench/plan_gate` were looked at while the
+ordering rule and the file kinds were chosen (not the scores). Neither says anything about time or
+conflicts saved: that is what `bench/plan_gate` measures with agents.
 
 Tests: `tests/plan.rs` (guesses, order, start by task, native `start`, the command) and the unit tests
 in `src/plan.rs`.

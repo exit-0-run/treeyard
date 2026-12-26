@@ -9,12 +9,12 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 - The task planner. `treeyard plan TASKS [--agents N] [--save] [--order symbols|files|refactors]`
   (operations `plan`, `plan_status`) reads a task list in plain text and says which tasks run at once
   and which come one after another. The files of a task are guessed from its words with the symbol and
-  search indexes (no model, no network); two tasks are put in order when they name the same function,
-  and a refactor goes before the tasks that share a file with it. With a saved plan, `open_change` and
+  search indexes (no model, no network); two tasks that share a guessed source file are put in order
+  (`--order symbols`: only when they name the same function), a refactor first. With a saved plan, `open_change` and
   the native `start` take `task`: the change opens on main, or on top of the open change of the task
-  before it (`built_on`), or the reply is `status: wait`. A change keeps its `task`. Not measured with
-  agents yet; `bench/plan_guess.py` checks the guessed files against the reference patches of a
-  bench/t2 set. docs/plan.md, `tests/plan.rs`.
+  before it (`built_on`), or the reply is `status: wait`. A change keeps its `task`. `bench/plan_guess.py` checks the guessed files against the reference patches of a bench/t2 set;
+  `bench/plan_gate/` is the gate with three Claude Code agents on Appnice/git-bonsai (worktrees with a
+  merge at the end against TreeYard with the plan). docs/plan.md, `tests/plan.rs`.
 
 ## [0.2.0] - 2026-11-22
 
