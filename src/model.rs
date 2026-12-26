@@ -163,6 +163,11 @@ pub struct Tested {
     pub ms: u64,
     /// Unix seconds when the server accepted the proof.
     pub time: i64,
+    /// Set when the change landed on a later main than `main` without a new test, because main
+    /// had moved only in files the change does not touch (`land_retest_disjoint = false`): the
+    /// main it landed on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub landed_on: Option<String>,
 }
 
 /// A land that removed lines other agents had landed, with the owner's explicit yes.

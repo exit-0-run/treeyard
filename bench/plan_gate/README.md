@@ -152,3 +152,28 @@ may too), a person at the merge, more than one repository.
 Cost of everything: 18.79 USD at list prices (pilot 0.81, series 12.08, arm `native` 5.91), on a
 subscription. All 90 task checks of the 30 runs passed, and no check or task text was changed after
 the rules.
+
+## Stage 1a: land tests on the disjoint set (2026-12-26)
+
+Check of the plan document: the set whose tasks do not meet (`s09`) must not be slower on TreeYard than
+on git (65 s in the series), with a green main. Tried: `land_retest_disjoint = false` (a passed land test
+stands when main moved only in other files), arm `native-keep`, one run, `results/1a/`.
+
+| Run | Seconds | Land test rounds per agent | Delivered, main |
+|---|---|---|---|
+| git (series) | 65 | none (one test of main at the end) | 3/3, green |
+| TreeYard with the plan (series) | 93 | 1, 2, 2 | 3/3, green |
+| TreeYard without a plan (series) | 92 | 1, 3, 1 | 3/3, green |
+| TreeYard without a plan, proof kept | 95 | 1, 1, 1 | 3/3, green |
+
+**Not met.** In this run the three lands ended about 20 s apart, no land met a moved main, so the setting
+never had to act, and the run still took 95 s. The repeated rounds of the series (10 to 23 s more for one
+agent) are therefore not what makes the set slower. From the tool calls of the transcripts: an agent's
+`land` takes 7 to 17 s (sync, rebase, one run of the test suite), which git's agents do not pay, and the
+agents' own first build and test took 19 to 37 s against 20 to 22 s on git in this run. One run per
+cell: the 30 s between the arms is larger than the spread between the three TreeYard runs (92 to 95 s),
+but git has a single run.
+
+What would remove the `land` cost is one test per batch of lands instead of one per land. Landing mode
+`optimistic` does that today (lands move main, main is tested afterwards, a failing change is found by
+bisect and reverted); it was not run here.

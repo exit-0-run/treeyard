@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import shutil
 import socket
 import statistics
@@ -154,7 +155,9 @@ class Agent:
         return {"name": self.name, "seconds": own, "timed_out": self.timed_out, "exit": self.p.returncode,
                 "cost_usd": res.get("total_cost_usd") or 0.0, "tokens": tokens, "turns": res.get("num_turns"),
                 "is_error": bool(res.get("is_error", not res)),
-                "land_conflicts": text.count('\\"status\\":\\"conflict\\"'), "start_waits": text.count('\\"status\\":\\"wait\\"')}
+                "land_conflicts": text.count('\\"status\\":\\"conflict\\"'), "start_waits": text.count('\\"status\\":\\"wait\\"'),
+                "land_rounds": max([int(x) for x in re.findall(r'land_test\\":\{[^}]*?\\"rounds\\":(\d+)', text)] or [0]),
+                "retest_skipped": '\\"retest_skipped\\"' in text}
 
 
 def solo(name, prompt, cwd, target, log):
@@ -219,7 +222,7 @@ def arm_git(R, repo, tasks, r):
     return repo
 
 
-def arm_treeyard(R, repo, tasks, r, ty, planned=True):
+def arm_treeyard(R, repo, tasks, r, ty, planned=True, keep=False):
     """`planned` False = arm `native` (not in the rules): the same server and tools, no plan; every agent starts
     at once with an intent."""
     data, port = R / "data", free_port()
@@ -227,6 +230,8 @@ def arm_treeyard(R, repo, tasks, r, ty, planned=True):
     sh([ty, "init", "--data", str(data), "--from", str(repo)])
     with open(data / "treeyard.toml", "a") as f:
         f.write(f'\n[coordination]\nland_test = "{sets.TEST}"\nland_test_timeout_s = 900\n')
+        if keep:  # stage 1a: a passed land test stands when main moved only in other files
+            f.write("land_retest_disjoint = false\n")
     server = subprocess.Popen([ty, "serve", "--data", str(data), "--addr", f"127.0.0.1:{port}"],
                               stdout=open(R / "serve.log", "w"), stderr=subprocess.STDOUT)
     try:
@@ -293,7 +298,11 @@ def run(scratch, name, arm, ty, results):
     r = {"set": name, "arm": arm, "model": MODEL, "pin": sets.PIN, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
          "tasks": [t["key"] for t in tasks], "interventions": 0, "conflicts": 0, "conflict_files": [], "lost": [], "notes": [],
          "extra": [], "treeyard_sha256": hashlib.sha256(Path(ty).read_bytes()).hexdigest()[:16], "t0": time.time()}
-    tree = arm_git(R, repo, tasks, r) if arm == "git" else arm_treeyard(R, repo, tasks, r, ty, planned=arm == "treeyard")
+    if arm == "git":
+        tree = arm_git(R, repo, tasks, r)
+    else:
+        tree = arm_treeyard(R, repo, tasks, r, ty, planned=arm.startswith("treeyard"), keep=arm.endswith("-keep"))
+    r["land_test_rounds"] = [a.get("land_rounds") for a in r["agents"]]
     r["seconds"] = round(time.time() - r.pop("t0"), 1)
     r["delivered"] = run_checks(tree, R / "target-main", tasks, R)
     sessions = r["agents"] + r["extra"]
@@ -378,7 +387,7 @@ def main():
     ap.add_argument("cmd", choices=["setup", "checks", "run", "series", "report"])
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--set", default="pilot")
-    ap.add_argument("--arm", choices=["git", "treeyard", "native"])
+    ap.add_argument("--arm", choices=["git", "treeyard", "native", "treeyard-keep", "native-keep"])
     ap.add_argument("--sets", help="series: only these sets, comma-separated")
     ap.add_argument("--treeyard", type=Path, default=ROOT / "target/release/treeyard")
     ap.add_argument("--results", type=Path, default=RESULTS)

@@ -1225,7 +1225,13 @@ impl Inner {
             return Ok(json!({"status": "untested", "change": id, "land_test": command,
                 "advice": format!("the proof is for command {:?}, the land test is {command:?}", t.command)}));
         }
-        if t.main != main || ch.base != main || t.head != ch.head {
+        // Main moved since the test, but only in files this change does not touch: the proof stands.
+        let apart = !self.cfg.coordination.land_retest_disjoint
+            && t.main != main
+            && ch.base == t.main
+            && t.head == ch.head
+            && self.moved_apart(&ch, &t.main, &main)?;
+        if !apart && (t.main != main || ch.base != main || t.head != ch.head) {
             let advice = if t.head != ch.head {
                 "the change moved after it was tested: test it again"
             } else {
@@ -1238,13 +1244,29 @@ impl Inner {
         let mut ch = self.open_change_mut(id)?;
         ch.tested = Some(Tested {
             command,
-            main,
+            main: t.main,
             head: t.head,
             ms: (t.seconds.unwrap_or(0.0).max(0.0) * 1000.0) as u64,
             time: now(),
+            landed_on: apart.then(|| main.clone()),
         });
         self.store.put_change(&ch)?;
-        self.land_undo(id, undo)
+        let mut v = self.land_undo(id, undo)?;
+        if apart {
+            v["retest_skipped"] = json!({"tested_main": ch.tested.as_ref().map(|t| t.main.clone()), "main": main,
+                "note": "main moved since the land test only in files this change does not touch; not tested again"});
+        }
+        Ok(v)
+    }
+
+    /// Whether `to` descends from `from` and differs from it only in paths `ch` does not edit.
+    fn moved_apart(&mut self, ch: &Change, from: &str, to: &str) -> Result<bool> {
+        if !self.is_ancestor(from, to)? {
+            return Ok(false);
+        }
+        let mine = self.own_changes(ch)?;
+        let (a, b) = (self.manifest(from)?, self.manifest(to)?);
+        Ok(crate::search::diff_manifests(&a, &b).iter().all(|(p, _)| !mine.contains_key(p)))
     }
 
     /// Rebases onto main when needed and moves main to the change's head. Conflicts come back

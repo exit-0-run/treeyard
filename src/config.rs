@@ -19,6 +19,7 @@ pub const TEMPLATE: &str = r#"# TreeYard repo settings (docs/coordination.md). C
 # hold_undoes = false            # land even when it removes lines another agent landed (default: hold, status undoes)
 # land_test = "make test"        # land only what passed this command on the rebased change (the bridge runs it)
 # land_test_timeout_s = 600
+# land_retest_disjoint = false   # keep a passed land test when main moved only in files the change does not touch
 
 # Merge drivers run only where the line merge conflicts; first matching rule wins.
 # [merge]
@@ -132,6 +133,10 @@ pub struct Coordination {
     pub land_test: Option<String>,
     /// Seconds the bridge lets `land_test` run (default 600).
     pub land_test_timeout_s: Option<u64>,
+    /// Whether a land needs a new test when main moved since the test, but only in files the
+    /// change does not touch (default true). False: the proof stands, the land rebases and
+    /// goes on, and main as a whole was not tested with this change.
+    pub land_retest_disjoint: bool,
 }
 
 /// Default seconds for `land_test`.
@@ -145,6 +150,7 @@ impl Default for Coordination {
             hold_undoes: true,
             land_test: None,
             land_test_timeout_s: None,
+            land_retest_disjoint: true,
         }
     }
 }

@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 ## [Unreleased]
 
 ### Added
+- `[coordination] land_retest_disjoint = false`: a passed land test stands when main moved since the test
+  only in files the change does not touch (reply `retest_skipped`, `tested.landed_on`). Default: every
+  move of main asks for a new test, as before.
 - The task planner. `treeyard plan TASKS [--agents N] [--save] [--order symbols|files|refactors]`
   (operations `plan`, `plan_status`) reads a task list in plain text and says which tasks run at once
   and which come one after another. The files of a task are guessed from its words with the symbol and

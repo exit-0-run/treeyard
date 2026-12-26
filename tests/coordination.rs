@@ -690,3 +690,44 @@ fn g_apply_warns_when_it_undoes_another_agents_landed_lines() {
     assert_eq!(v["undoes"][0]["lines"], json!([5, 6]), "{v}");
     assert_eq!(v["undoes"].as_array().unwrap().len(), 1, "{v}");
 }
+
+/// `land_retest_disjoint = false`: a land test that passed stays valid when main moved only in
+/// files the change does not touch; a move in one of its files still asks for a new test.
+#[test]
+fn h_land_test_proof_stands_when_main_moved_in_other_files() {
+    use treeyard::rpc::call as op;
+    let tmp = tempfile::tempdir().unwrap();
+    let src = common::fixture_repo(tmp.path(), 3, 5, &[]);
+    let data = tmp.path().join("data");
+    Repo::init(&data, &src, "main", None).unwrap();
+    let toml = |disjoint: &str| {
+        let body = format!("[coordination]\nland_test = \"true\"\n{disjoint}");
+        std::fs::write(data.join("treeyard.toml"), body).unwrap();
+        Repo::open(&data).unwrap()
+    };
+    let edit = |repo: &Repo, agent: &str, path: &str| -> (String, Value) {
+        let edits = json!([{"path": path, "content": format!("by {agent}\n")}]);
+        let ch = op(repo, "apply", json!({"agent": agent, "intent": format!("edit {path}"), "edits": edits})).unwrap();
+        (ch["id"].as_str().unwrap().to_string(), json!({"command": "true", "main": ch["base"], "head": ch["head"]}))
+    };
+    // Default: any move of main asks for a new test.
+    let repo = toml("");
+    let (a, a_proof) = edit(&repo, "a", "f00.txt");
+    let (b, b_proof) = edit(&repo, "b", "f01.txt");
+    assert_eq!(op(&repo, "land", json!({"change": a, "tested": a_proof})).unwrap()["status"], "landed");
+    assert_eq!(op(&repo, "land", json!({"change": b, "tested": b_proof.clone()})).unwrap()["status"], "main_moved");
+    drop(repo);
+    // With the setting off, b's proof stands: main moved in f00.txt, b edits f01.txt.
+    let repo = toml("land_retest_disjoint = false\n");
+    let (c, c_proof) = edit(&repo, "c", "f01.txt");
+    let landed = op(&repo, "land", json!({"change": b, "tested": b_proof})).unwrap();
+    assert_eq!(landed["status"], "landed", "{landed}");
+    assert!(landed["retest_skipped"]["note"].as_str().unwrap().contains("not tested again"));
+    let view = op(&repo, "change", json!({"change": b})).unwrap();
+    assert_eq!(view["tested"]["landed_on"], landed["retest_skipped"]["main"]);
+    assert_eq!(op(&repo, "read", json!({"path": "f00.txt"})).unwrap()["content"], "by a\n");
+    assert_eq!(op(&repo, "read", json!({"path": "f01.txt"})).unwrap()["content"], "by b\n");
+    // c edits f01.txt, which b just changed on main: a new test is needed.
+    let again = op(&repo, "land", json!({"change": c, "tested": c_proof})).unwrap();
+    assert_eq!(again["status"], "main_moved", "{again}");
+}

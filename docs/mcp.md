@@ -374,6 +374,11 @@ With a land test the server lands a change only when the test passed on exactly 
   600) in the server's `treeyard.toml`; `treeyard connect --land-test CMD` writes it. The server is the
   one place every client goes through, so the gate holds for every bridge and every agent. The `change`
   reply carries `land_test: {command, timeout_s}` so the bridge knows.
+- **Main moved in other files.** By default any move of main after the test asks for a new test
+  (`main_moved`). With `land_retest_disjoint = false` in `[coordination]` the proof stands when main moved
+  only in files the change does not touch: the land rebases and goes on, the reply has `retest_skipped`
+  and the change's `tested` has `landed_on`. Main as a whole was then not tested with this change, so two
+  changes in different files that only fail together can both land.
 - **What the bridge does on `land`.** Native set: it syncs, rebases the change onto main, rewrites `dir`
   to exactly that tree, runs `sh -c CMD` in `dir` (own process group, killed at the timeout, output to
   `<dir>.land-test.log` beside it), and lands with `tested: {command, main, head}`. API set (`--tools
