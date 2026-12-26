@@ -148,6 +148,9 @@ pub struct Change {
     /// the main it was rebased on and the head it tested.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tested: Option<Tested>,
+    /// The task of the saved plan this change does (`open_change` `task`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task: Option<String>,
 }
 
 /// A land test that passed: `command` ran on `head`, the change rebased onto `main`.

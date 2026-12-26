@@ -155,7 +155,11 @@ struct Log {
 #[serde(deny_unknown_fields)]
 struct Open {
     agent: Option<String>,
+    /// Required unless `task` is given (the intent is then the task's text).
+    #[serde(default)]
     intent: String,
+    /// A task of the saved plan: the plan gives the base and the declared paths.
+    task: Option<String>,
     model: Option<String>,
     session: Option<String>,
     base: Option<String>,
@@ -306,6 +310,12 @@ struct Blobs {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct PlanStatusP {
+    task: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Revert {
     changeset: String,
     agent: Option<String>,
@@ -333,6 +343,7 @@ const AUDITED: &[&str] = &[
     "rebase",
     "land",
     "abandon",
+    "plan",
     "checkpoint",
     "restore_change",
     "attach",
@@ -377,6 +388,10 @@ pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         "token_create" | "token_list" | "token_revoke" => return token_op(repo, c, op, p),
         "grep" | "symbols" => prepare(repo, op, &p)?,
+        "plan" => {
+            c.require_read_all("plan")?;
+            crate::plan::prepare(repo)?;
+        }
         _ => {}
     }
     repo.with(|r| {
@@ -784,18 +799,61 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
                 return Err(deny(format!("token {} is read-only", c.name)));
             }
             let agent = agent_for(c, a.agent)?;
-            let declared = Intent { paths: a.paths, symbols: a.symbols };
+            let mut declared = Intent { paths: a.paths, symbols: a.symbols };
             if let Some(g) = &a.group {
                 crate::repo::check_group(g)?;
             }
-            let mut ch = r.open_change_with(&agent, &a.intent, a.model, a.session, a.base.as_deref(), declared)?;
+            let (mut intent, mut base, mut built_on) = (a.intent, a.base, None);
+            if let Some(id) = &a.task {
+                if base.is_some() {
+                    bail!("open_change takes task or base, not both: the plan gives the base of a task");
+                }
+                let (task, start) = r.plan_start(id)?;
+                match start {
+                    Err(waiting_for) => {
+                        return Ok(json!({
+                            "status": "wait", "task": id, "waiting_for": waiting_for,
+                            "advice": format!(
+                                "Not started: by the plan, task {id} comes after {}. Nothing was opened. Call again \
+                                 when it has landed (plan_status says ready), or once it has sent edits (you then build on its change).",
+                                waiting_for.join(", ")
+                            ),
+                        }));
+                    }
+                    Ok(b) => {
+                        built_on = b.clone();
+                        base = b;
+                    }
+                }
+                if intent.trim().is_empty() {
+                    intent = task.text.chars().take(200).collect();
+                }
+                if declared.is_empty() {
+                    declared.paths = task.files.iter().filter(|g| g.kind == "source").map(|g| g.path.clone()).collect();
+                }
+            }
+            let mut ch = r.open_change_with(&agent, &intent, a.model, a.session, base.as_deref(), declared)?;
             if let Some(g) = &a.group {
                 ch = r.set_group(&ch.id, g)?;
             }
-            let overlaps = r.intent_overlaps(&ch)?;
+            if let Some(id) = a.task {
+                ch.task = Some(id);
+                r.store.put_change(&ch)?;
+            }
+            let mut overlaps = r.intent_overlaps(&ch)?;
+            // The change it builds on is no surprise.
+            overlaps.retain(|o| built_on.as_deref().is_none_or(|b| o["change"] != b));
             let mut v = r.change_view(&ch)?;
             v["advice"] = advice(&overlaps);
             v["overlaps"] = Value::Array(overlaps);
+            if let Some(b) = built_on {
+                let other = r.change(&b)?;
+                v["built_on"] = json!({
+                    "change": b, "agent": other.agent, "task": other.task,
+                    "note": "Your change starts from this open change, not from main: you see its edits so far. \
+                             land answers waiting until it has landed, then rebases yours onto main.",
+                });
+            }
             Ok(v)
         }
         "declare" => {
@@ -1016,6 +1074,25 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
             Ok(json!({"id": a.id, "state": state}))
         }
         "queue" => r.queue_view(),
+        "plan" => {
+            let a: crate::plan::MakeP = params(p)?;
+            let save = a.save.unwrap_or(false);
+            if save && !c.writes_any() {
+                return Err(deny(format!("token {} is read-only: it cannot save a plan", c.name)));
+            }
+            let plan = r.plan_make(a, &|p| c.can_read(p))?;
+            if save {
+                r.plan_save(&plan)?;
+            }
+            let mut v = serde_json::to_value(&plan)?;
+            v["saved"] = json!(save);
+            v["after_json"] = plan.after_json();
+            Ok(v)
+        }
+        "plan_status" => {
+            let a: PlanStatusP = params(p)?;
+            r.plan_status(a.task.as_deref(), &|p| c.can_read(p))
+        }
         "config" => {
             c.require_admin("config")?;
             Ok(json!({"config": r.cfg}))
@@ -1386,8 +1463,8 @@ pub fn tools() -> Vec<Value> {
         tool(
             "open_change",
             "Start a change on top of main (no branch). Declare the paths and symbols you plan to touch: the reply lists open changes that overlap them, with advice. Edit with apply, then land.",
-            json!({"agent": {"type": "string", "description": "leave it out when the MCP bridge names you (treeyard mcp --agent); a value here replaces that name"}, "intent": {"type": "string", "description": "what you are about to do, in one line"}, "model": {"type": "string"}, "session": {"type": "string"}, "base": {"type": "string", "description": "main (default) or another revision; a change id ch_... stacks on that change, which then lands first"}, "paths": strings.clone(), "symbols": {"type": "array", "items": {"type": "string"}, "description": "function, type or class names you will change; name or path#name"}, "group": {"type": "string", "description": "best-of-N: changes that try the same task share a group name; land_one_of lands one and abandons the rest"}}),
-            &["intent"],
+            json!({"agent": {"type": "string", "description": "leave it out when the MCP bridge names you (treeyard mcp --agent); a value here replaces that name"}, "intent": {"type": "string", "description": "what you are about to do, in one line"}, "model": {"type": "string"}, "session": {"type": "string"}, "base": {"type": "string", "description": "main (default) or another revision; a change id ch_... stacks on that change, which then lands first"}, "paths": strings.clone(), "symbols": {"type": "array", "items": {"type": "string"}, "description": "function, type or class names you will change; name or path#name"}, "group": {"type": "string", "description": "best-of-N: changes that try the same task share a group name; land_one_of lands one and abandons the rest"}, "task": {"type": "string", "description": "a task id of the saved plan (plan with save): intent and paths default to the task's, the base is main when the tasks before it have landed or the open change of the one that has not (reply built_on); otherwise the reply is status wait with waiting_for and nothing is opened"}}),
+            &[],
         ),
         tool(
             "declare",
@@ -1427,6 +1504,18 @@ pub fn tools() -> Vec<Value> {
             &[],
         ),
         tool("config", "The repo settings in effect (treeyard.toml).", json!({}), &[]),
+        tool(
+            "plan",
+            "Plan a list of tasks before agents start: which can run at once and which must come one after another. Per task the files it will probably touch are guessed from its words (file names, identifiers the symbol and search indexes know, words that name a file; no model, no network); two tasks are put in order when they name the same function or method, and a refactor goes before every task that shares a source file with it (order changes the rule); the rest run at once. Reply: tasks (files with why, after, because, beside = tasks at once on the same file, wave), waves, agents (with agents = N), after_json (the plan file of bench/t2 run --plan). save = true keeps it: open_change with task then follows it.",
+            json!({"text": {"type": "string", "description": "the task list in plain text: one task per list item or paragraph; an item may start with its id (t1: ...) and carry lines paths: a, b (its files, nothing is guessed then) and after: t1 (tasks it must follow)"}, "tasks": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "paths": {"type": "array", "items": {"type": "string"}}, "after": {"type": "array", "items": {"type": "string"}}}, "required": ["text"]}, "description": "the tasks as objects, in place of text"}, "agents": {"type": "integer", "minimum": 0, "description": "number of agents: each task gets an agent (agent-1 ...)"}, "save": {"type": "boolean", "description": "keep the plan on the server (replaces the last one)"}, "order": {"type": "string", "enum": ["symbols", "files", "refactors"], "description": "what puts two tasks in order: symbols (default: a function or method both name; a refactor before every task that shares a file with it), files (any shared source file), refactors (only the refactor rule)"}}),
+            &[],
+        ),
+        tool(
+            "plan_status",
+            "The saved plan with the state of each task: landed, open (its changes), ready (can start now; stack_on = the open change it would build on) or waiting (waiting_for). ready lists the tasks to start next.",
+            json!({"task": {"type": "string", "description": "only this task"}}),
+            &[],
+        ),
         tool(
             "apply",
             "Edit files in a change (without change, intent opens one first, with agent, paths, symbols, base, model and session as in open_change; the reply then adds advice and intent overlaps): per edit give content, content_b64, delete:true, replace:{old,new,all?}, and optionally executable. Returns the change, other open changes touching the same paths, live collisions (trial merge: conflict or overlap, with hunk ranges), and undoes: lines your edit removes whose text another agent wrote for its own task and your change no longer has (path, lines, agent, intent, changeset, text, and contributed: the words that agent added to a line it rewrote; new ones only, change lists all); keep them unless your task says to remove them.",

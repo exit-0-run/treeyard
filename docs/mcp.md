@@ -300,7 +300,7 @@ tests a real directory with its own tools, and TreeYard only receives the result
 
 | Tool | Does |
 |---|---|
-| `start {intent, paths?}` | opens the agent's change and writes a full checkout of it to a directory of its own (reply: `id`, `dir`, `files`, intent `overlaps`). The directory is the one `checkout` would use, under `$TMPDIR`. |
+| `start {intent, paths?}` or `start {task}` | with `task` (an id of the saved plan, [plan.md](plan.md)): waits for the tasks before it, may answer `status: wait` (call again), and may open the change on top of an open change (`built_on`). Otherwise: opens the agent's change and writes a full checkout of it to a directory of its own (reply: `id`, `dir`, `files`, intent `overlaps`). The directory is the one `checkout` would use, under `$TMPDIR`. |
 | `sync {change, rebase?}` | sends what changed in `dir` since the last write or sync into the change, through `apply`. The reply is `apply`'s in the agent view: `collisions`, `overlaps`, `undoes` (with `contributed`), plus `sent`, `deleted`, and `main_moved_in` when work landed in files the change edits. `rebase: true` then rebases onto main and rewrites `dir`. |
 | `land {change, undo?, reason?}` | syncs, lands with the usual semantics (held on `undoes`, `undo` + `reason` overrides), and rewrites `dir`. |
 | `change`, `diff` | as in the agent set. |

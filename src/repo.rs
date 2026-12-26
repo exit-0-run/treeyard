@@ -520,6 +520,7 @@ impl Inner {
             undid: None,
             tested: None,
             reverts: None,
+            task: None,
         };
         self.store.put_change(&ch)?;
         self.emit(
@@ -1726,6 +1727,7 @@ impl Inner {
                 undid: None,
                 tested: None,
                 reverts: None,
+                task: None,
             };
             self.store.put_change(&ch)?;
             let out = self.land_direct(&id)?;
@@ -1897,6 +1899,9 @@ impl Inner {
         }
         if let Some(t) = &ch.tested {
             out["tested"] = json!(t);
+        }
+        if let Some(t) = &ch.task {
+            out["task"] = json!(t);
         }
         if !ch.conflicts.is_empty() {
             out["resolve"] = json!(cv::help(&ch.id));

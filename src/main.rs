@@ -235,6 +235,31 @@ enum Cmd {
         #[arg(long, env = "TREEYARD_URL", default_value = DEFAULT_URL)]
         url: String,
     },
+    /// Plan a task list before agents start: which tasks run at once, which one after another,
+    /// and the files each will probably touch (docs/plan.md). Without TASKS: the saved plan and
+    /// the state of its tasks.
+    Plan {
+        /// A file with one task per list item or paragraph; `-` reads stdin.
+        tasks: Option<PathBuf>,
+        /// Number of agents: each task gets one (agent-1 ...).
+        #[arg(long, default_value_t = 0)]
+        agents: usize,
+        /// Keep the plan on the server: an agent that starts with `task` follows it.
+        #[arg(long)]
+        save: bool,
+        /// What puts two tasks in order: `symbols` (a function both name; refactors first),
+        /// `files` (any shared source file) or `refactors` (only refactors first).
+        #[arg(long, default_value = "symbols")]
+        order: String,
+        /// Print the whole reply as JSON.
+        #[arg(long, conflicts_with = "after_json")]
+        json: bool,
+        /// Print only {"after": {TASK: [TASK, ...]}} (the plan file of bench/t2 `run --plan`).
+        #[arg(long)]
+        after_json: bool,
+        #[arg(long, env = "TREEYARD_URL", default_value = DEFAULT_URL)]
+        url: String,
+    },
     /// Call one operation, e.g. `treeyard call read '{"path":"README.md"}'`.
     Call {
         op: String,
@@ -823,6 +848,31 @@ fn main() -> Result<()> {
                 None => treeyard::workspace::checkout_dir(&change)?,
             };
             print(&treeyard::workspace::checkout(&url, &change, &dir)?)?;
+        }
+        Cmd::Plan { tasks, agents, save, order, json, after_json, url } => {
+            let v = match tasks {
+                Some(path) => {
+                    let text = if path.as_os_str() == "-" {
+                        std::io::read_to_string(std::io::stdin())?
+                    } else {
+                        std::fs::read_to_string(&path).with_context(|| format!("cannot read {}", path.display()))?
+                    };
+                    client::call(&url, "plan", json!({"text": text, "agents": agents, "save": save, "order": order}))?
+                }
+                None => client::call(&url, "plan_status", json!({}))?,
+            };
+            if after_json {
+                print(&v["after_json"])?;
+            } else if json {
+                print(&v)?;
+            } else if v["tasks"].is_array() {
+                print!("{}", treeyard::plan::render(&v));
+                if v["saved"] == true {
+                    println!("saved: an agent starts its task with start (or open_change) task = <id>");
+                }
+            } else {
+                println!("{}", v["note"].as_str().unwrap_or("no plan saved"));
+            }
         }
         Cmd::Call { op, params, url } => {
             let params: Value = match params {

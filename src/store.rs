@@ -40,6 +40,7 @@ impl Store {
             crate::audit::SCHEMA,
             crate::hunks::SCHEMA,
             crate::attach::SCHEMA,
+            crate::plan::SCHEMA,
         ] {
             conn.execute_batch(schema)?;
         }

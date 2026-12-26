@@ -218,7 +218,7 @@ kill "$SERVER"
 | [docs/mcp.md](docs/mcp.md) | Claude Code, Codex, OpenCode |
 | [docs/comparison.md](docs/comparison.md) | vs worktrees, GitButler, jj, merge queues |
 | [docs/install.md](docs/install.md) | release archives, checksums, cross builds |
-| [docs/workspaces.md](docs/workspaces.md), [docs/coordination.md](docs/coordination.md), [docs/git-http.md](docs/git-http.md), [docs/derived.md](docs/derived.md), [docs/access.md](docs/access.md) | the parts in detail |
+| [docs/workspaces.md](docs/workspaces.md), [docs/coordination.md](docs/coordination.md), [docs/plan.md](docs/plan.md), [docs/git-http.md](docs/git-http.md), [docs/derived.md](docs/derived.md), [docs/access.md](docs/access.md) | the parts in detail |
 | [docs/reference.md](docs/reference.md), [docs/benchmarks.md](docs/benchmarks.md), [SECURITY.md](SECURITY.md) | configuration, numbers, threat model |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md) | history, how to help |
 

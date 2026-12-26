@@ -14,6 +14,9 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 - Workspaces (node side, `TREEYARD_HOME`, default `~/.treeyard`; docs/workspaces.md): `treeyard workspace create NAME
   [--setup CMD] [--layer DIR=LOCK] [--copy-from DIR] [--paths a/,b/] [--from-dir PATH]`, `list`, `sync`, `land`, `exec NAME [-- CMD]`, `env`, `path`,
   `remove [--abandon]`, `restore NAME --to N`, `gc`, `mirror NAME --into DIR`; repo config `.treeyard/workspace.toml`; `treeyard daemon [--gc-every H]`; `workspace-hook create|remove` (docs/orchestrators.md).
+- Plan (docs/plan.md): `treeyard plan TASKS.md [--agents N] [--save] [--order symbols|files|refactors] [--json|--after-json]`
+  (no file: the saved plan and task states); agents start with `start {task}` / `open_change {task}`.
+  `python3 bench/plan_guess.py --tasks bench/t2/dev/tasks/click/heavy` (server on a click clone at the pin).
 - Coordination (docs/coordination.md): `<data>/treeyard.toml` (template written by `init`).
   `treeyard replay ... [--config TOML] [--intents] [--wave-base]`. `MERGIRAF=/path cargo test --test
   coordination` also runs the mergiraf branch of the drivers test.
@@ -40,6 +43,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 | `src/rpc.rs` | the one operation table (HTTP, MCP and CLI share it) + MCP tool schemas |
 | `src/config.rs` | `treeyard.toml`: drivers, landing mode, continuous rebase; gitignore-style globs |
 | `src/coord.rs`, `src/undoes.rs` | event bus (poll + SSE), intents, live collisions (trial merge), semantic guard, reviews; `undoes` (removed text of other agents, cached per change; `tests/undoes.rs`) |
+| `src/plan.rs` | task planner: task list parser, file guesses (symbols, grep, names), order (`Order`), waves, agent schedule; saved plan, `plan_start` for `open_change` `task` (`tests/plan.rs`) |
 | `src/drivers.rs` | merge drivers: union, Cargo.lock per package, mergiraf; regenerate is in `repo.rs` |
 | `src/landing.rs` | queue mode (batch test, bisect), optimistic mode (test main, bisect, revert), worker |
 | `src/server.rs`, `src/client.rs`, `src/mcp.rs`, `src/main.rs`, `src/githttp.rs` | axum API, ureq client, stdio MCP (+ `checkout` tool, `workspace::checkout`; `tests/checkout.rs`; agent view of replies `src/lean.rs`; native set start/sync/land `src/native.rs`, manifest beside the dir, `tests/native.rs`), CLI; git smart HTTP under `/git` (upload-pack; own receive-pack → `land_push`), `mirror`; `src/connect.rs`: connect/disconnect (project MCP configs, AGENTS.md block, undo records, agent-name pool) |
@@ -84,6 +88,8 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 - Workspaces: `sync` sends changed whole files (base64), one `apply` per 8 MiB; new files obey `.gitignore`
   (`ignore` crate). Layer dirs and `.treeyard/` are never synced. Clones keep mtimes (stat cache; `cargo build`
   is a no-op). Never share a `.venv` layer: it holds absolute paths.
+- Plan: `plan` prepares the indexes outside the lock (`plan::prepare`), like `grep`. A task's state comes from changes
+  with `task` created since the plan was saved. Test and doc files never order tasks. No model, no network in `plan.rs`.
 - `Repo::with` publishes `Inner::emit` events after the closure succeeds. `events`, `queue_run`, `test_main` run outside the lock.
 - `land` = mode dispatch (`queue` enqueues); `land_direct` moves main. `revert` and `land_push` always
   use `land_direct`. An empty change can land only if it once had edits (`predecessors`).

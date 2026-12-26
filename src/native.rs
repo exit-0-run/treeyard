@@ -75,9 +75,10 @@ pub fn tools() -> Vec<Value> {
             "description": "Call first. Opens your change and writes a full copy of the repository to `dir` (reply: \
             `id` = your change, `dir`). Work only in dir with your own tools and run the tests there.",
             "inputSchema": {"type": "object", "properties": {
-                "intent": {"type": "string", "description": "one line: what this change does"},
+                "intent": {"type": "string", "description": "one line: what this change does (not needed with task)"},
                 "paths": {"type": "array", "items": {"type": "string"}, "description": "files or dir/ you plan to edit (optional)"},
-            }, "required": ["intent"], "additionalProperties": false},
+                "task": {"type": "string", "description": "only when your instructions name a task id of the plan (t1, ...): start waits for the tasks yours comes after; reply status wait = call start again with the same task"},
+            }, "required": [], "additionalProperties": false},
         }),
         json!({
             "name": "sync",
@@ -185,14 +186,36 @@ fn resolve_arg(args: &Value) -> Result<BTreeMap<String, String>> {
 }
 
 fn start(url: &str, agent: Option<&str>, args: Value) -> Result<Value> {
-    let intent =
-        args["intent"].as_str().map(str::trim).filter(|s| !s.is_empty()).context("start needs intent: one line")?;
-    let mut open = json!({"intent": intent});
+    let intent = args["intent"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let task = args["task"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let mut open = match (intent, task) {
+        (Some(i), None) => json!({"intent": i}),
+        (Some(i), Some(t)) => json!({"intent": i, "task": t}),
+        (None, Some(t)) => json!({"task": t}),
+        (None, None) => bail!("start needs intent: one line (or task: your task id of the plan)"),
+    };
     if let Some(p) = args.get("paths").filter(|p| !p.is_null()) {
         open["paths"] = p.clone();
     }
     name_agent(&mut open, agent);
-    let ch = client::call(url, "open_change", open)?;
+    let mut ch = client::call(url, "open_change", open.clone())?;
+    // A task that comes after others: wait here for them (a tool call must answer within a
+    // minute for most harnesses), then tell the agent to call again.
+    let until = std::time::Instant::now() + start_wait();
+    while ch["status"] == "wait" && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let st = client::call(url, "plan_status", json!({"task": task}))?;
+        if st["tasks"][0]["state"] != "waiting" {
+            ch = client::call(url, "open_change", open.clone())?;
+        }
+    }
+    if ch["status"] == "wait" {
+        return Ok(json!({
+            "status": "wait", "task": ch["task"], "waiting_for": ch["waiting_for"],
+            "advice": "Not started yet: by the plan your task comes after the tasks in waiting_for, and they have \
+                       not landed. Nothing was opened and there is no dir yet. Call start again with the same task; do no other work meanwhile.",
+        }));
+    }
     let id = ch["id"].as_str().context("open_change reply has no id")?.to_string();
     let p = place(&id)?;
     let written = (|| {
@@ -207,10 +230,16 @@ fn start(url: &str, agent: Option<&str>, args: Value) -> Result<Value> {
             return Err(e.context(format!("could not write the checkout; change {id} was abandoned, call start again")));
         }
     };
-    let mut out =
-        json!({"id": id, "dir": co["dir"], "files": co["files"], "overlaps": ch["overlaps"], "advice": ch["advice"]});
+    let mut out = json!({"id": id, "dir": co["dir"], "files": co["files"], "overlaps": ch["overlaps"], "advice": ch["advice"],
+        "task": ch["task"], "built_on": ch["built_on"]});
     prune(&mut out);
     Ok(out)
+}
+
+/// How long one `start` with `task` waits for the tasks before it (`TREEYARD_START_WAIT_S`, default 45).
+fn start_wait() -> std::time::Duration {
+    let s = std::env::var("TREEYARD_START_WAIT_S").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(45);
+    std::time::Duration::from_secs(s.min(3600))
 }
 
 fn name_agent(open: &mut Value, agent: Option<&str>) {
