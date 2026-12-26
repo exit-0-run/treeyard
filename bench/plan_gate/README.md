@@ -185,3 +185,19 @@ landed change. 80 s against 65 s on git: closer, still not met in this run. No c
 server tested main twice for three lands. The three agents ran 48, 50 and 76 s; the slow one ran the
 test suite three times by its own choice (23, 9 and 14 s), which is the agent, not the server. With one
 run per cell this does not say whether the two arms differ: that needs repeats of both.
+
+**Repeats** (three more runs of each arm on `s09`, `results/1a/rep1` to `rep3`; with the earlier run of
+each, four per arm):
+
+| Arm | Seconds, four runs | Median | Mean | Delivered, main | USD |
+|---|---|---|---|---|---|
+| git | 62, 65, 68, 84 | 66 | 70 | 12/12, green 4 of 4 | 1.38 |
+| TreeYard without a plan, `optimistic` | 67, 80, 86, 89 | 83 | 80 | 12/12, green 4 of 4 | 1.41 |
+
+**Still not met**: TreeYard is about 17 s slower at the median (11 s at the mean); the ranges overlap and
+one run of each arm is on the other's side. The server passed every landed change and reverted
+nothing. In three of the four TreeYard runs the agent of the first task took 76 to 88 s while the
+other two took 37 to 50 s; in git the slowest agent took 45 to 68 s. In the two TreeYard transcripts
+that were kept, that agent ran the test suite once more after `land` had answered `landed` (its reply
+says `dir now holds main with your change`), 12 to 14 s that git's agents do not spend because they
+commit and stop. Whether that is the whole difference was not tested.
