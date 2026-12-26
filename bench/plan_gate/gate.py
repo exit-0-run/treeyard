@@ -222,18 +222,22 @@ def arm_git(R, repo, tasks, r):
     return repo
 
 
-def arm_treeyard(R, repo, tasks, r, ty, planned=True, keep=False):
+def arm_treeyard(R, repo, tasks, r, ty, planned=True, keep=False, optimistic=False):
     """`planned` False = arm `native` (not in the rules): the same server and tools, no plan; every agent starts
     at once with an intent."""
     data, port = R / "data", free_port()
     url = f"http://127.0.0.1:{port}"
     sh([ty, "init", "--data", str(data), "--from", str(repo)])
     with open(data / "treeyard.toml", "a") as f:
-        f.write(f'\n[coordination]\nland_test = "{sets.TEST}"\nland_test_timeout_s = 900\n')
+        if optimistic:  # stage 1a: no test per land; the server tests main after the lands and reverts what breaks it
+            f.write(f'\n[landing]\nmode = "optimistic"\ntest = "{sets.TEST}"\nwarm = true\ntimeout_s = 900\n')
+        else:
+            f.write(f'\n[coordination]\nland_test = "{sets.TEST}"\nland_test_timeout_s = 900\n')
         if keep:  # stage 1a: a passed land test stands when main moved only in other files
             f.write("land_retest_disjoint = false\n")
+    sh(["cp", "-a", str(R / "target-main"), str(R / "target-srv")])
     server = subprocess.Popen([ty, "serve", "--data", str(data), "--addr", f"127.0.0.1:{port}"],
-                              stdout=open(R / "serve.log", "w"), stderr=subprocess.STDOUT)
+                              stdout=open(R / "serve.log", "w"), stderr=subprocess.STDOUT, env=env_with(CARGO_TARGET_DIR=R / "target-srv"))
     try:
         for _ in range(100):
             if sh([ty, "call", "status", "--url", url], check=False).returncode == 0:
@@ -274,6 +278,22 @@ def arm_treeyard(R, repo, tasks, r, ty, planned=True, keep=False):
                 r["interventions"] += 1
                 r["lost"].append(t["key"])
                 r["notes"].append(f"{t['id']} is {s}, not landed")
+        if optimistic:
+            # Main is known green when the server's own test has passed every landed change: the clock stops
+            # there (`t_end`); the runner's test of the clone below only checks it.
+            verdicts, until = {}, time.time() + 900
+            while time.time() < until:
+                landed = json.loads(sh([ty, "call", "changes", '{"state": "landed"}', "--url", url]).stdout)["changes"]
+                verdicts = {c["id"]: json.loads(sh([ty, "call", "land_status", json.dumps({"change": c["id"]}), "--url", url]).stdout).get("verdict")
+                            for c in landed}
+                if all(v not in ("pending", "not_tested", None) for v in verdicts.values()):
+                    break
+                time.sleep(0.5)
+            r["t_end"] = time.time()
+            r["server_verdicts"] = sorted(verdicts.values())
+            if any(v != "passed" for v in verdicts.values()):
+                r["interventions"] += 1
+                r["notes"].append(f"server verdicts: {sorted(verdicts.values())}")
         final = R / "final"
         sh(["git", "clone", "-q", f"{url}/git", str(final)])
         r["green"] = cargo_test(final, R / "target-main", R / "final-test.log")
@@ -301,9 +321,10 @@ def run(scratch, name, arm, ty, results):
     if arm == "git":
         tree = arm_git(R, repo, tasks, r)
     else:
-        tree = arm_treeyard(R, repo, tasks, r, ty, planned=arm.startswith("treeyard"), keep=arm.endswith("-keep"))
+        tree = arm_treeyard(R, repo, tasks, r, ty, planned=arm.startswith("treeyard"), keep=arm.endswith("-keep"),
+                            optimistic=arm.endswith("-opt"))
     r["land_test_rounds"] = [a.get("land_rounds") for a in r["agents"]]
-    r["seconds"] = round(time.time() - r.pop("t0"), 1)
+    r["seconds"] = round(r.pop("t_end", time.time()) - r.pop("t0"), 1)
     r["delivered"] = run_checks(tree, R / "target-main", tasks, R)
     sessions = r["agents"] + r["extra"]
     r["cost_usd"] = round(sum(a["cost_usd"] for a in sessions), 4)
@@ -387,7 +408,7 @@ def main():
     ap.add_argument("cmd", choices=["setup", "checks", "run", "series", "report"])
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--set", default="pilot")
-    ap.add_argument("--arm", choices=["git", "treeyard", "native", "treeyard-keep", "native-keep"])
+    ap.add_argument("--arm", choices=["git", "treeyard", "native", "treeyard-keep", "native-keep", "native-opt"])
     ap.add_argument("--sets", help="series: only these sets, comma-separated")
     ap.add_argument("--treeyard", type=Path, default=ROOT / "target/release/treeyard")
     ap.add_argument("--results", type=Path, default=RESULTS)

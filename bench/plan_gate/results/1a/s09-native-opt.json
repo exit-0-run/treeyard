@@ -1,0 +1,90 @@
+{
+ "set": "s09",
+ "arm": "native-opt",
+ "model": "sonnet",
+ "pin": "f575b108352f00b76c221a6a03bf2be83377f1ad",
+ "started": "2026-12-26T08:14:19Z",
+ "tasks": [
+  "glob-classes",
+  "debug-no-map",
+  "cfg-dup-pin"
+ ],
+ "interventions": 0,
+ "conflicts": 0,
+ "conflict_files": [],
+ "lost": [],
+ "notes": [],
+ "extra": [],
+ "treeyard_sha256": "12bd93d1fa96e868",
+ "agents": [
+  {
+   "name": "agent-1",
+   "seconds": 75.7,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.17643419999999999,
+   "tokens": 304110,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0,
+   "land_rounds": 0,
+   "retest_skipped": false
+  },
+  {
+   "name": "agent-2",
+   "seconds": 47.5,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.1553054,
+   "tokens": 301844,
+   "turns": 8,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0,
+   "land_rounds": 0,
+   "retest_skipped": false
+  },
+  {
+   "name": "agent-3",
+   "seconds": 49.6,
+   "timed_out": false,
+   "exit": 0,
+   "cost_usd": 0.12517550000000002,
+   "tokens": 260186,
+   "turns": 9,
+   "is_error": false,
+   "land_conflicts": 0,
+   "start_waits": 0,
+   "land_rounds": 0,
+   "retest_skipped": false
+  }
+ ],
+ "agents_seconds": 76.8,
+ "task_states": {
+  "t1": "landed",
+  "t2": "landed",
+  "t3": "landed"
+ },
+ "server_verdicts": [
+  "passed",
+  "passed",
+  "passed"
+ ],
+ "green": true,
+ "land_test_rounds": [
+  0,
+  0,
+  0
+ ],
+ "seconds": 79.9,
+ "delivered": {
+  "glob-classes": true,
+  "debug-no-map": true,
+  "cfg-dup-pin": true
+ },
+ "cost_usd": 0.4569,
+ "tokens": 866140,
+ "timeouts": 0,
+ "complete": true
+}

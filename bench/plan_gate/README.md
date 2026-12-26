@@ -165,6 +165,7 @@ stands when main moved only in other files), arm `native-keep`, one run, `result
 | TreeYard with the plan (series) | 93 | 1, 2, 2 | 3/3, green |
 | TreeYard without a plan (series) | 92 | 1, 3, 1 | 3/3, green |
 | TreeYard without a plan, proof kept | 95 | 1, 1, 1 | 3/3, green |
+| TreeYard without a plan, landing mode `optimistic` | 80 | none (the server tests main after the lands) | 3/3, green |
 
 **Not met.** In this run the three lands ended about 20 s apart, no land met a moved main, so the setting
 never had to act, and the run still took 95 s. The repeated rounds of the series (10 to 23 s more for one
@@ -176,4 +177,11 @@ but git has a single run.
 
 What would remove the `land` cost is one test per batch of lands instead of one per land. Landing mode
 `optimistic` does that today (lands move main, main is tested afterwards, a failing change is found by
-bisect and reverted); it was not run here.
+bisect and reverted); it was not run in the series.
+
+**Landing mode `optimistic`** (arm `native-opt`, one run, no code change: `[landing] mode = "optimistic"`
+with the same test command, no land test). The clock stops when the server's own test has passed every
+landed change. 80 s against 65 s on git: closer, still not met in this run. No change was reverted; the
+server tested main twice for three lands. The three agents ran 48, 50 and 76 s; the slow one ran the
+test suite three times by its own choice (23, 9 and 14 s), which is the agent, not the server. With one
+run per cell this does not say whether the two arms differ: that needs repeats of both.
