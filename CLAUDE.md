@@ -47,6 +47,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 | `src/coord.rs`, `src/undoes.rs` | event bus (poll + SSE), intents, live collisions (trial merge), semantic guard, reviews; `undoes` (removed text of other agents, cached per change; `tests/undoes.rs`) |
 | `src/plan.rs` | task planner: task list parser, file guesses (symbols, grep, names), order (`Order`), waves, agent schedule; saved plan, `plan_start` for `open_change` `task` (`tests/plan.rs`) |
 | `src/drivers.rs` | merge drivers: union, Cargo.lock per package, mergiraf; regenerate is in `repo.rs` |
+| `src/resolver.rs` | conflict resolver (`[merge.resolver]`, `land` `resolve_conflicts`): gitai protocol v1 to an outside command, never-send filter, answer validation, verify on the merged tree, proposals; runs outside the repo lock (`tests/resolver.rs`, `examples/resolvers/`) |
 | `src/landing.rs` | queue mode (batch test, bisect), optimistic mode (test main, bisect, revert), worker |
 | `src/server.rs`, `src/client.rs`, `src/mcp.rs`, `src/main.rs`, `src/githttp.rs` | axum API, ureq client, stdio MCP (+ `checkout` tool, `workspace::checkout`; `tests/checkout.rs`; agent view of replies `src/lean.rs`; native set start/sync/land `src/native.rs`, manifest beside the dir, `tests/native.rs`), CLI; git smart HTTP under `/git` (upload-pack; own receive-pack → `land_push`), `mirror`; `src/connect.rs`: connect/disconnect (project MCP configs, AGENTS.md block, undo records, agent-name pool) |
 | `src/cow.rs` | directory clones: APFS `clonefile`, reflink (`FICLONE`), overlayfs mount, hardlink, copy |
@@ -91,6 +92,9 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 - Workspaces: `sync` sends changed whole files (base64), one `apply` per 8 MiB; new files obey `.gitignore`
   (`ignore` crate). Layer dirs and `.treeyard/` are never synced. Clones keep mtimes (stat cache; `cargo build`
   is a no-op). Never share a `.venv` layer: it holds absolute paths.
+- Resolver: a file lands by itself only with `origin: "rule"` or after `verify` passed on the exact tree (`Snap` must
+  still hold and main be unchanged under the lock); everything else is a `Proposal` on the `Conflict`. Never add an exception.
+  `Meta.resolved` is skipped when unset, so old changeset ids do not change. Failpoint `resolve:verify` is not in `POINTS`.
 - Plan: `plan` prepares the indexes outside the lock (`plan::prepare`), like `grep`. A task's state comes from changes
   with `task` created since the plan was saved. Only `source` files order tasks (`kind_of`). No model, no network in `plan.rs`.
 - `Repo::with` publishes `Inner::emit` events after the closure succeeds. `events`, `queue_run`, `test_main` run outside the lock.

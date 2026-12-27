@@ -269,13 +269,13 @@ treeyard call apply '{"edits": [{"path": "README.md", "replace": {"old": "teh", 
 
 ### resolve
 
-Settle a conflicted path by taking one side (or write the path with apply). Returns the change, with undoes when the side you took drops another agent's lines.
+Settle a conflicted path by taking one side (or write the path with apply). take = proposal writes the file a conflict resolver proposed (the conflict's proposal; [merge.resolver]). Returns the change, with undoes when the side you took drops another agent's lines.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `change` | string | yes | change id, ch_... |
 | `path` | string | yes |  |
-| `take` | one of `ours`, `theirs`, `base`, `delete` | yes |  |
+| `take` | one of `ours`, `theirs`, `base`, `delete`, `proposal` | yes |  |
 
 ```sh
 treeyard call resolve '{"change": "ch_...", "path": "README.md", "take": "ours"}'
@@ -296,12 +296,13 @@ treeyard call rebase '{"change": "ch_..."}'
 
 ### land
 
-Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks.
+Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks. resolve_conflicts = true: on a conflict the drivers left, the server asks the conflict resolver of [merge.resolver] (an outside program). What a rule made lands at once; a model's answer lands only after the verify command passed on the exact tree that goes to main. The reply then has resolved_paths, resolver and resolution (status landed, verified). Otherwise the status stays conflict, resolution says why (status skipped, failed, proposed, verify_failed or main_moved, with reason, unsent paths and the verify output) and each resolved conflict carries a proposal (proposals lists the paths): take it with resolve take = proposal, or write the path with apply, then land.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `change` | string | yes | change id, ch_... |
 | `reason` | string | no | why the task removes those lines; required with undo = true |
+| `resolve_conflicts` | boolean | no | on a conflict, ask the repository's conflict resolver ([merge.resolver]); what it cannot land comes back as proposals |
 | `tested` | object | no | with [coordination] land_test: {command, main, head, seconds?}, the proof that the land test passed on this head rebased onto this main (the stdio bridge sends it); else status untested or main_moved |
 | `undo` | boolean | no | land although the change removes lines other agents landed (status undoes); needs reason |
 

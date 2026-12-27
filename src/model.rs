@@ -32,6 +32,54 @@ pub struct Meta {
     pub message: Option<String>,
     /// Unix seconds; the git commit takes its dates from here, so export is deterministic.
     pub time: i64,
+    /// Conflicted paths whose content the conflict resolver wrote (`[merge.resolver]`), and its
+    /// name. Absent from the JSON when unset, so older changeset ids stay as they are.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolved: Option<Resolved>,
+}
+
+/// What the conflict resolver wrote in a change: its name and the paths.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Resolved {
+    pub by: String,
+    pub paths: Vec<String>,
+}
+
+impl Resolved {
+    /// Adds `paths` written by resolver `by`; the names of several resolvers are joined by commas.
+    pub fn add(&mut self, by: &str, paths: &[String]) {
+        if !self.by.split(',').any(|n| n == by) {
+            if !self.by.is_empty() {
+                self.by.push(',');
+            }
+            self.by.push_str(by);
+        }
+        for p in paths {
+            if !self.paths.contains(p) {
+                self.paths.push(p.clone());
+            }
+        }
+        self.paths.sort();
+    }
+}
+
+/// The resolver's answer for one conflicted path that did not land by itself: the agent takes it
+/// with `resolve` `take: "proposal"`, or writes the path itself.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Proposal {
+    /// The proposed file; `None` proposes to delete the path.
+    pub entry: Option<Entry>,
+    pub resolver: String,
+    /// `rule` or `model`.
+    pub origin: String,
+    /// Why it did not land (no verification configured, verification failed, ...).
+    pub reason: String,
+    /// The resolver's explanation, cut to 512 bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<String>,
+    /// The end of the verification output, when the verification failed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_output: Option<String>,
 }
 
 /// Immutable, content-addressed set of changes (Bonsai style). The root changeset of an
@@ -102,6 +150,8 @@ pub struct Conflict {
     pub ours: Option<Entry>,
     pub theirs: Option<Entry>,
     pub theirs_by: Vec<Touch>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal: Option<Proposal>,
 }
 
 /// A mutable pointer with a stable id, owned by one agent. Replaces branches: it points at
@@ -151,6 +201,9 @@ pub struct Change {
     /// The task of the saved plan this change does (`open_change` `task`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task: Option<String>,
+    /// Paths whose content the conflict resolver wrote and that the owner has not written since.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolved: Option<Resolved>,
 }
 
 /// A land test that passed: `command` ran on `head`, the change rebased onto `main`.

@@ -332,6 +332,12 @@ How it works:
   `decide` (path, kind, what each side did), and `land` answers `refused` until the agent passes
   `resolve: {"path": "mine" | "main"}` on `land` or `sync` (`mine` = the file as it is in `dir`,
   absent = deleted; `main` = main's side).
+- `land` takes `resolve_conflicts: true`: on a conflict the server asks the repository's conflict
+  resolver (`[merge.resolver]`, docs/coordination.md). When it lands, the reply has `resolved_paths` and
+  `resolver`. When it does not, `proposed` lists the files it proposes with the reason (and the end of
+  a failed verification); `resolve: {"path": "proposal"}` on the next `land` or `sync` takes one, and
+  `dir` then holds it. The agent and full sets have the same parameter on `land`, and `resolve` with
+  `take: "proposal"`.
 - When `dir` is older than the change's head (a rewrite after a conflict failed, or the change was
   rebased elsewhere), its copy of a conflicted file is never sent as the resolution: the copy goes to
   `<dir>.native-stale/`, `dir` gets the conflict with markers, and the reply lists

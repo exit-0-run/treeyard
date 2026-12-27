@@ -255,6 +255,10 @@ struct LandP {
     reason: Option<String>,
     /// With `[coordination] land_test`: the proof that the test passed on this head and main.
     tested: Option<crate::repo::TestedProof>,
+    /// On a conflict the drivers left, ask the repository's resolver (`[merge.resolver]`).
+    /// `call_as` reads it from the raw parameters: such a land runs outside the repo lock.
+    #[allow(dead_code)]
+    resolve_conflicts: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -386,6 +390,14 @@ pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
             }
             return out;
         }
+        "land" if p["resolve_conflicts"] == true => {
+            let out = land_resolving(repo, c, p.clone());
+            let _ = repo.with(|r| {
+                let rec = record(r, c, op, &p, &out);
+                r.audit_add(rec)
+            });
+            return out;
+        }
         "token_create" | "token_list" | "token_revoke" => return token_op(repo, c, op, p),
         "grep" | "symbols" => prepare(repo, op, &p)?,
         "plan" => {
@@ -404,6 +416,35 @@ pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         out
     })
+}
+
+/// The owner's `undo` and `reason` of a land: the reason when `undo` is set.
+fn undo_reason(a: &LandP) -> Result<Option<String>> {
+    let reason = a.reason.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    match (a.undo.unwrap_or(false), reason) {
+        (true, Some(r)) => Ok(Some(r.to_string())),
+        (true, None) => {
+            bail!("land with undo = true needs a non-empty reason: why your task removes the other agents' lines")
+        }
+        (false, Some(_)) => bail!("reason goes with undo = true"),
+        (false, None) => Ok(None),
+    }
+}
+
+/// `land` with `resolve_conflicts`: the resolver and its verification run outside the repo lock.
+fn land_resolving(repo: &Repo, c: &Caller, p: Value) -> Result<Value> {
+    let a: LandP = params(p)?;
+    let reason = undo_reason(&a)?;
+    let ch = repo.with(|r| {
+        let ch = owned(r, c, &a.change)?;
+        check_writes(r, c, &ch)?;
+        Ok(ch)
+    })?;
+    // Who asks: the token's name; on a server without tokens, the change's agent.
+    let actor = if c.token.is_some() { c.name.clone() } else { ch.agent };
+    let mut v = crate::resolver::land(repo, &a.change, &actor, reason, a.tested)?;
+    crate::undoes::filter(&mut v, &|p| c.can_read(p));
+    Ok(v)
 }
 
 fn outside(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
@@ -942,15 +983,8 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         "land" => {
             let a: LandP = params(p)?;
-            let reason = a.reason.as_deref().map(str::trim).filter(|s| !s.is_empty());
-            let undo = match (a.undo.unwrap_or(false), reason) {
-                (true, Some(r)) => Undo::Yes(r),
-                (true, None) => bail!(
-                    "land with undo = true needs a non-empty reason: why your task removes the other agents' lines"
-                ),
-                (false, Some(_)) => bail!("reason goes with undo = true"),
-                (false, None) => Undo::Hold,
-            };
+            let reason = undo_reason(&a)?;
+            let undo = reason.as_deref().map_or(Undo::Hold, Undo::Yes);
             let ch = owned(r, c, &a.change)?;
             check_writes(r, c, &ch)?;
             let mut v = r.land_gated(&a.change, undo, a.tested)?;
@@ -1200,6 +1234,27 @@ pub fn record(r: &mut Inner, c: &Caller, op: &str, p: &Value, out: &Result<Value
                 );
                 rec.detail = Some(msg.chars().take(500).collect());
             }
+            // A land the conflict resolver took part in: its name and what became of its answer.
+            if let Some(res) = v.get("resolution").filter(|x| x.is_object()) {
+                let paths: Vec<&str> = v["resolved_paths"]
+                    .as_array()
+                    .or(v["proposals"].as_array())
+                    .map(|a| a.iter().filter_map(Value::as_str).collect())
+                    .unwrap_or_default();
+                let msg = format!(
+                    "resolver {}: {}{}{}; paths: {}",
+                    v["resolver"].as_str().or(res["resolver"].as_str()).unwrap_or("(none)"),
+                    res["status"].as_str().unwrap_or("?"),
+                    if res["verified"] == true { ", verified" } else { "" },
+                    res["reason"].as_str().map(|r| format!(" ({r})")).unwrap_or_default(),
+                    paths.join(", ")
+                );
+                let msg = match rec.detail.take() {
+                    Some(d) => format!("{d}; {msg}"),
+                    None => msg,
+                };
+                rec.detail = Some(msg.chars().take(500).collect());
+            }
         }
         Err(e) => {
             rec.status = if e.downcast_ref::<Denied>().is_some() { "denied" } else { "error" }.to_string();
@@ -1359,14 +1414,14 @@ pub fn agent_tools() -> Vec<Value> {
         ),
         tool(
             "resolve",
-            "Settle one conflicted path: take = ours (your side), theirs (main), base or delete.",
-            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete"]}}),
+            "Settle one conflicted path: take = ours (your side), theirs (main), base, delete, or proposal (the resolver's file in the conflict's proposal).",
+            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete", "proposal"]}}),
             &["change", "path", "take"],
         ),
         tool(
             "land",
-            "Land your change on main (rebases on the server). Flow: apply with intent, tests in checkout.dir, land. status: landed, conflict (resolve change.conflicts, land again), waiting (stacked parent not landed), queued, already_on_main, undoes (not landed: you remove another agent's landed work, in undoes; put its part back, keep your edit, land again). undo = true with reason only when your task names those lines for removal.",
-            json!({"change": change, "undo": {"type": "boolean", "description": "land although it removes other agents' landed lines"}, "reason": {"type": "string", "description": "required with undo: why your task removes them"}}),
+            "Land your change on main (rebases on the server). Flow: apply with intent, tests in checkout.dir, land. status: landed, conflict (resolve change.conflicts, land again), waiting (stacked parent not landed), queued, already_on_main, undoes (not landed: you remove another agent's landed work, in undoes; put its part back, keep your edit, land again). undo = true with reason only when your task names those lines for removal. resolve_conflicts = true asks the repository's conflict resolver on a conflict: resolved_paths when it landed, else a proposal per conflict.",
+            json!({"change": change, "undo": {"type": "boolean", "description": "land although it removes other agents' landed lines"}, "reason": {"type": "string", "description": "required with undo: why your task removes them"}, "resolve_conflicts": {"type": "boolean", "description": "on a conflict, ask the repository's conflict resolver ([merge.resolver]); what it cannot land comes back as proposals"}}),
             &["change"],
         ),
     ]
@@ -1524,8 +1579,8 @@ pub fn tools() -> Vec<Value> {
         ),
         tool(
             "resolve",
-            "Settle a conflicted path by taking one side (or write the path with apply). Returns the change, with undoes when the side you took drops another agent's lines.",
-            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete"]}}),
+            "Settle a conflicted path by taking one side (or write the path with apply). take = proposal writes the file a conflict resolver proposed (the conflict's proposal; [merge.resolver]). Returns the change, with undoes when the side you took drops another agent's lines.",
+            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete", "proposal"]}}),
             &["change", "path", "take"],
         ),
         tool(
@@ -1536,8 +1591,8 @@ pub fn tools() -> Vec<Value> {
         ),
         tool(
             "land",
-            "Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks.",
-            json!({"change": change, "undo": {"type": "boolean", "description": "land although the change removes lines other agents landed (status undoes); needs reason"}, "reason": {"type": "string", "description": "why the task removes those lines; required with undo = true"}, "tested": {"type": "object", "description": "with [coordination] land_test: {command, main, head, seconds?}, the proof that the land test passed on this head rebased onto this main (the stdio bridge sends it); else status untested or main_moved"}}),
+            "Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks. resolve_conflicts = true: on a conflict the drivers left, the server asks the conflict resolver of [merge.resolver] (an outside program). What a rule made lands at once; a model's answer lands only after the verify command passed on the exact tree that goes to main. The reply then has resolved_paths, resolver and resolution (status landed, verified). Otherwise the status stays conflict, resolution says why (status skipped, failed, proposed, verify_failed or main_moved, with reason, unsent paths and the verify output) and each resolved conflict carries a proposal (proposals lists the paths): take it with resolve take = proposal, or write the path with apply, then land.",
+            json!({"change": change, "resolve_conflicts": {"type": "boolean", "description": "on a conflict, ask the repository's conflict resolver ([merge.resolver]); what it cannot land comes back as proposals"}, "undo": {"type": "boolean", "description": "land although the change removes lines other agents landed (status undoes); needs reason"}, "reason": {"type": "string", "description": "why the task removes those lines; required with undo = true"}, "tested": {"type": "object", "description": "with [coordination] land_test: {command, main, head, seconds?}, the proof that the land test passed on this head rebased onto this main (the stdio bridge sends it); else status untested or main_moved"}}),
             &["change"],
         ),
         tool("abandon", "Drop a change.", json!({"change": change}), &["change"]),

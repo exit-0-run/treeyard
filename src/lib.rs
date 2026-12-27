@@ -31,6 +31,7 @@ pub mod native;
 pub mod plan;
 pub mod replay;
 pub mod repo;
+pub mod resolver;
 pub mod rpc;
 pub mod safety;
 pub mod search;

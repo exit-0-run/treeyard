@@ -6,6 +6,19 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 ## [Unreleased]
 
 ### Added
+- The conflict resolver. `[merge.resolver]` names an outside program that merges the files a `land`
+  leaves in conflict after the drivers; a land asks for it with `resolve_conflicts: true` (HTTP, CLI, and
+  `land` of the agent, full and native MCP sets). The request and answer are protocol v1 of gitai's
+  resolver (JSON on stdin and stdout), so a resolver written for it runs unchanged. A file marked
+  `origin: "rule"` lands at once; anything else lands only after `verify` passed on the exact tree
+  that goes to main, and is otherwise a `proposal` on the conflict (`resolve` `take: "proposal"`,
+  native `resolve: {"path": "proposal"}`). Files outside `paths_allow`, inside `paths_deny`, binary or
+  over `max_file_bytes` are never sent. A landed resolution shows in the commit trailers
+  `TreeYard-Resolved-By` and `TreeYard-Resolved-Path`, in the audit row and in the event `resolved`.
+  Off by default. Examples: `examples/resolvers/union.py`, `claude.py`. docs/coordination.md (d2),
+  `tests/resolver.rs`.
+- `bench/landbench.sh --arms plain,union`: the arm `union` sets the merge driver `union` on the shared
+  file, so the planned conflicts land too.
 - `[coordination] land_retest_disjoint = false`: a passed land test stands when main moved since the test
   only in files the change does not touch (reply `retest_skipped`, `tested.landed_on`). Default: every
   move of main asks for a new test, as before.
