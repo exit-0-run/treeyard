@@ -106,6 +106,7 @@ whole-file contents are based on; the server merges if the change moved since.
 | `events` | events after `since`; long poll with `wait_ms` |
 | `reviews`, `review_close` | review tasks: edits a rebase made vanish, changes already on main, failed tests, reverts |
 | `queue`, `queue_run`, `test_main`, `config` | landing modes and the settings in effect |
+| `plan`, `plan_status` | a plan for a task list (files guessed per task, `after`, `waves`); with `save`, `open_change` with `task` takes its base from it (main, the open change it comes after, or the reply `status` `wait`); the saved plan with each task's state |
 | `land_status` | what happened to a change after `land`: `passed`, `pending`, `queued`, `rejected`, `reverted` (with the failing output), `not_tested` |
 
 Collision rule: on every `apply`, the server compares the change with every other open change that
@@ -114,7 +115,7 @@ path, with the changed line ranges of both sides. The server never blocks an `ap
 `open_change` because of an overlap.
 
 Event kinds: `opened`, `intent_overlap`, `collision`, `conflict`, `rebased`, `landed`, `abandoned`,
-`review`, `queued`, `rejected`, `test_failed`, `reverted`, `test_passed`. A reply of `events` has
+`review`, `queued`, `rejected`, `test_failed`, `reverted`, `test_passed`, `plan` (a plan was saved). A reply of `events` has
 `next`; the client passes it as `since` in the next call.
 
 ### 3.3 Optional profiles
@@ -124,7 +125,7 @@ Event kinds: `opened`, `intent_overlap`, `collision`, `conflict`, `rebased`, `la
 | Node | `tree`, `blobs` (a node builds a workspace directory from them) |
 | History | `blame`, `symbols`, `outline`, `bisect` |
 | Git | `export_change` (a change head as a git commit under `refs/treeyard/changes/<id>`) |
-| Access | `whoami`, `token_create`, `token_list`, `token_revoke`, `audit` |
+| Access | `whoami`, `token_create`, `token_list`, `token_revoke`, `token_rotate`, `audit` |
 | Share | `assign`, `claim`, `apply_assigned` (hunk ownership when agents share one directory) |
 
 ### 3.4 Land statuses

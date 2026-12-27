@@ -25,8 +25,9 @@ A revision (`at`, `from`, `to`, `base`, `good`, `bad`, `changeset`) is `main`, a
 - Checkpoints and attachments: [`checkpoint`](#checkpoint), [`checkpoints`](#checkpoints), [`restore_change`](#restore_change), [`attach`](#attach), [`attachments`](#attachments)
 - Inspect changes: [`change`](#change), [`changes`](#changes), [`land_status`](#land_status), [`export_change`](#export_change)
 - Coordination: [`events`](#events), [`reviews`](#reviews), [`review_close`](#review_close), [`queue`](#queue), [`queue_run`](#queue_run), [`test_main`](#test_main), [`config`](#config)
+- Plan: [`plan`](#plan), [`plan_status`](#plan_status)
 - Shared directories: [`assign`](#assign), [`claim`](#claim), [`apply_assigned`](#apply_assigned)
-- Access and audit: [`whoami`](#whoami), [`token_create`](#token_create), [`token_list`](#token_list), [`token_revoke`](#token_revoke), [`audit`](#audit)
+- Access and audit: [`whoami`](#whoami), [`token_create`](#token_create), [`token_list`](#token_list), [`token_revoke`](#token_revoke), [`token_rotate`](#token_rotate), [`audit`](#audit)
 
 ## Read without a checkout
 
@@ -219,14 +220,15 @@ Start a change on top of main (no branch). Declare the paths and symbols you pla
 | `agent` | string | no | leave it out when the MCP bridge names you (treeyard mcp --agent); a value here replaces that name |
 | `base` | string | no | main (default) or another revision; a change id ch_... stacks on that change, which then lands first |
 | `group` | string | no | best-of-N: changes that try the same task share a group name; land_one_of lands one and abandons the rest |
-| `intent` | string | yes | what you are about to do, in one line |
+| `intent` | string | no | what you are about to do, in one line |
 | `model` | string | no |  |
 | `paths` | array of string | no | path globs you will edit, e.g. src/parser/** or Cargo.toml |
 | `session` | string | no |  |
 | `symbols` | array of string | no | function, type or class names you will change; name or path#name |
+| `task` | string | no | a task id of the saved plan (plan with save): intent and paths default to the task's, the base is main when the tasks before it have landed or the open change of the one that has not (reply built_on); otherwise the reply is status wait with waiting_for and nothing is opened |
 
 ```sh
-treeyard call open_change '{"intent": "fix a typo"}'
+treeyard call open_change '{}'
 ```
 
 ### declare
@@ -267,13 +269,13 @@ treeyard call apply '{"edits": [{"path": "README.md", "replace": {"old": "teh", 
 
 ### resolve
 
-Settle a conflicted path by taking one side (or write the path with apply). Returns the change, with undoes when the side you took drops another agent's lines.
+Settle a conflicted path by taking one side (or write the path with apply). take = proposal writes the file a conflict resolver proposed (the conflict's proposal; [merge.resolver]). Returns the change, with undoes when the side you took drops another agent's lines.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `change` | string | yes | change id, ch_... |
 | `path` | string | yes |  |
-| `take` | one of `ours`, `theirs`, `base`, `delete` | yes |  |
+| `take` | one of `ours`, `theirs`, `base`, `delete`, `proposal` | yes |  |
 
 ```sh
 treeyard call resolve '{"change": "ch_...", "path": "README.md", "take": "ours"}'
@@ -294,12 +296,13 @@ treeyard call rebase '{"change": "ch_..."}'
 
 ### land
 
-Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks.
+Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks. resolve_conflicts = true: on a conflict the drivers left, the server asks the conflict resolver of [merge.resolver] (an outside program). What a rule made lands at once; a model's answer lands only after the verify command passed on the exact tree that goes to main. The reply then has resolved_paths, resolver and resolution (status landed, verified). Otherwise the status stays conflict, resolution says why (status skipped, failed, proposed, verify_failed or main_moved, with reason, unsent paths and the verify output) and each resolved conflict carries a proposal (proposals lists the paths): take it with resolve take = proposal, or write the path with apply, then land.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `change` | string | yes | change id, ch_... |
 | `reason` | string | no | why the task removes those lines; required with undo = true |
+| `resolve_conflicts` | boolean | no | on a conflict, ask the repository's conflict resolver ([merge.resolver]); what it cannot land comes back as proposals |
 | `tested` | object | no | with [coordination] land_test: {command, main, head, seconds?}, the proof that the land test passed on this head rebased onto this main (the stdio bridge sends it); else status untested or main_moved |
 | `undo` | boolean | no | land although the change removes lines other agents landed (status undoes); needs reason |
 
@@ -561,6 +564,36 @@ No parameters.
 treeyard call config '{}'
 ```
 
+## Plan
+
+### plan
+
+Plan a list of tasks before agents start: which can run at once and which must come one after another. Per task the files it will probably touch are guessed from its words (file names, identifiers the symbol and search indexes know, words that name a file; no model, no network); two tasks that share a guessed source file are put in order, a refactor first, else in list order (order changes the rule); the rest run at once. Reply: tasks (files with why, after, because, beside = tasks at once on the same file, wave), waves, agents (with agents = N), after_json (the plan file of bench/t2 run --plan). save = true keeps it: open_change with task then follows it.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `agents` | integer | no | number of agents: each task gets an agent (agent-1 ...) |
+| `order` | one of `symbols`, `files`, `refactors` | no | what puts two tasks in order: files (default: any shared source file), symbols (a function or method both name; a refactor before every task that shares a file with it), refactors (only the refactor rule) |
+| `save` | boolean | no | keep the plan on the server (replaces the last one) |
+| `tasks` | array of object (`after`, `id`, `paths`, `text`) | no | the tasks as objects, in place of text |
+| `text` | string | no | the task list in plain text: one task per list item or paragraph; an item may start with its id (t1: ...) and carry lines paths: a, b (its files, nothing is guessed then) and after: t1 (tasks it must follow) |
+
+```sh
+treeyard call plan '{}'
+```
+
+### plan_status
+
+The saved plan with the state of each task: landed, open (its changes), ready (can start now; stack_on = the open change it would build on) or waiting (waiting_for). ready lists the tasks to start next.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `task` | string | no | only this task |
+
+```sh
+treeyard call plan_status '{}'
+```
+
 ## Shared directories
 
 ### assign
@@ -609,7 +642,7 @@ treeyard call apply_assigned '{"change": "ch_..."}'
 
 ### whoami
 
-The caller's token name, admin flag and read/write globs.
+The caller's token name, admin flag, read/write globs, operation scope (ops) and expiry.
 
 No parameters.
 
@@ -619,12 +652,15 @@ treeyard call whoami '{}'
 
 ### token_create
 
-Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`.
+Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`. expires_s or expires_at gives it an end: afterwards it answers 401 token expired. ops limits it to the named operations and groups (read, history, change, best-of-n, checkpoint, inspect, coordination, plan, share, access); any other operation is 403. Without them the token has no expiry and no operation scope.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `admin` | boolean | no |  |
+| `expires_at` | integer | no | Unix seconds |
+| `expires_s` | integer | no | seconds from now |
 | `name` | string | yes |  |
+| `ops` | array of string | no | operation names and groups |
 | `read` | array of string | no |  |
 | `write` | array of string | no |  |
 
@@ -634,7 +670,7 @@ treeyard call token_create '{"name": "agent-1"}'
 
 ### token_list
 
-Admin: list tokens (no secrets).
+Admin: list tokens (no secrets): expires, ops and state (active, expired, revoked).
 
 No parameters.
 
@@ -652,6 +688,20 @@ Admin: revoke a token by id.
 
 ```sh
 treeyard call token_revoke '{"id": "..."}'
+```
+
+### token_rotate
+
+Admin: replace a token. The new one has the same name, globs and ops; the old one is revoked in the same step. Its expiry is expires_s or expires_at when given, else the old token's lifetime again from now. The new secret is shown once.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `expires_at` | integer | no |  |
+| `expires_s` | integer | no |  |
+| `id` | string | yes |  |
+
+```sh
+treeyard call token_rotate '{"id": "..."}'
 ```
 
 ### audit

@@ -725,3 +725,95 @@ fn the_api_mode_runs_the_land_test_in_its_checkout() {
     assert_eq!(ch["tested"]["command"], "./run_tests.sh");
     b.close();
 }
+
+/// A resolver script for the fixture: line 2 becomes `two by a and b`, marked as `origin`.
+fn resolver_toml(dir: &Path, origin: &str, more: &str) -> String {
+    let script = dir.join("resolver.py");
+    let body = r#"
+import base64, json, sys
+req = json.load(sys.stdin)
+files = []
+for f in req["files"]:
+    lines = base64.b64decode(f["ours"]["content"]).decode().split("\n")
+    lines[1] = "two by a and b"
+    files.append({"path": f["path"], "action": "write", "mode": "100644", "origin": sys.argv[1],
+                  "content": base64.b64encode("\n".join(lines).encode()).decode()})
+print(json.dumps({"version": 1, "resolver": "native-test", "files": files, "explanation": "both kept"}))
+"#;
+    std::fs::write(&script, body).unwrap();
+    format!(
+        "[merge.resolver]\nenabled = true\ncommand = [\"python3\", {}, \"{origin}\"]\n{more}\n",
+        toml_str(script.to_str().unwrap())
+    )
+}
+
+#[test]
+fn a_land_that_asks_the_resolver_lands_a_rules_answer_and_proposes_a_models() {
+    let scripts = tempfile::tempdir().unwrap();
+    // A rule: the conflict never reaches the agent.
+    let w = world_with(&resolver_toml(scripts.path(), "rule", ""));
+    let mut a = w.bridge("agent-a");
+    let mut b = w.bridge("agent-b");
+    let (ca, da) = start(&mut a, "two by a");
+    let (cb, db) = start(&mut b, "two by b");
+    edit(&da, "lib.txt", "two\n", "two by a\n");
+    assert_eq!(a.tool("land", json!({"change": ca}))["status"], "landed");
+    edit(&db, "lib.txt", "two\n", "two by b\n");
+    let l = b.tool("land", json!({"change": cb, "resolve_conflicts": true}));
+    assert_eq!(l["status"], "landed", "{l}");
+    assert_eq!(strs(&l["resolved_paths"]), ["lib.txt"]);
+    assert_eq!(w.main_file("lib.txt").unwrap(), "one\ntwo by a and b\nthree\nfour\nfive\n");
+    assert_eq!(std::fs::read_to_string(db.join("lib.txt")).unwrap(), w.main_file("lib.txt").unwrap());
+    a.close();
+    b.close();
+
+    // A model without verification: a proposal; the agent takes it into dir, then lands.
+    let w = world_with(&resolver_toml(scripts.path(), "model", ""));
+    let mut a = w.bridge("agent-a");
+    let mut b = w.bridge("agent-b");
+    let (ca, da) = start(&mut a, "two by a");
+    let (cb, db) = start(&mut b, "two by b");
+    edit(&da, "lib.txt", "two\n", "two by a\n");
+    assert_eq!(a.tool("land", json!({"change": ca}))["status"], "landed");
+    edit(&db, "lib.txt", "two\n", "two by b\n");
+    // First a plain land: markers in dir. Asking the resolver afterwards still works.
+    assert_eq!(b.tool("land", json!({"change": cb}))["status"], "conflict");
+    let l = b.tool("land", json!({"change": cb, "resolve_conflicts": true}));
+    assert_eq!(l["status"], "conflict", "{l}");
+    assert_eq!(l["proposed"][0]["path"], "lib.txt", "{l}");
+    assert_eq!(l["proposed"][0]["resolver"], "native-test");
+    assert!(l["advice"].as_str().unwrap().contains("proposal"), "{l}");
+    assert!(std::fs::read_to_string(db.join("lib.txt")).unwrap().contains("<<<<<<< main"));
+    assert_eq!(w.main_file("lib.txt").unwrap(), "one\ntwo by a\nthree\nfour\nfive\n", "nothing landed");
+    let s = b.tool("sync", json!({"change": cb, "resolve": {"lib.txt": "proposal"}}));
+    assert!(s["markers_left"].is_null(), "{s}");
+    assert_eq!(std::fs::read_to_string(db.join("lib.txt")).unwrap(), "one\ntwo by a and b\nthree\nfour\nfive\n");
+    let l = b.tool("land", json!({"change": cb}));
+    assert_eq!(l["status"], "landed", "{l}");
+    assert_eq!(w.main_file("lib.txt").unwrap(), "one\ntwo by a and b\nthree\nfour\nfive\n");
+    a.close();
+    b.close();
+}
+
+#[test]
+fn with_a_land_test_the_resolvers_verified_tree_lands_through_the_bridge() {
+    let scripts = tempfile::tempdir().unwrap();
+    let toml = format!(
+        "[coordination]\nland_test = \"true\"\n{}",
+        resolver_toml(scripts.path(), "model", "verify = \"grep -q 'a and b' lib.txt\"")
+    );
+    let w = world_with(&toml);
+    let mut a = w.bridge("agent-a");
+    let mut b = w.bridge("agent-b");
+    let (ca, da) = start(&mut a, "two by a");
+    let (cb, db) = start(&mut b, "two by b");
+    edit(&da, "lib.txt", "two\n", "two by a\n");
+    assert_eq!(a.tool("land", json!({"change": ca}))["status"], "landed");
+    edit(&db, "lib.txt", "two\n", "two by b\n");
+    let l = b.tool("land", json!({"change": cb, "resolve_conflicts": true}));
+    assert_eq!(l["status"], "landed", "{l}");
+    assert_eq!(l["resolution"]["verified"], true, "{l}");
+    assert_eq!(w.main_file("lib.txt").unwrap(), "one\ntwo by a and b\nthree\nfour\nfive\n");
+    a.close();
+    b.close();
+}

@@ -1,0 +1,22 @@
+{
+ "agents": 50,
+ "attempts_per_land": 1.27,
+ "changes": 250,
+ "changes_per_agent": 5,
+ "conflict_rate": 0.2,
+ "conflicts": 53,
+ "duration_seconds": 0.51,
+ "failed": 53,
+ "failure_kinds": [
+  "merge conflict"
+ ],
+ "landed": 197,
+ "lands_per_minute": 23327.0,
+ "max_attempts": 1,
+ "mode": "treeyard",
+ "p50_ms": 81.9,
+ "p95_ms": 108.7,
+ "p99_ms": 116.8,
+ "agent_errors_count": 0,
+ "arm": "TreeYard"
+}

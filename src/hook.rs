@@ -128,7 +128,11 @@ pub fn resolve_url(explicit: Option<&str>, dir: &Path) -> Result<String, HookErr
 /// One `status` call with a short timeout and no retries. A server that does not answer gives
 /// exit 3; a server that refuses the token gives exit 1.
 pub fn probe(url: &str) -> Result<(), HookError> {
-    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(3)).build();
+    // A CA file that cannot be read leaves the public roots: the probe of a private server then fails.
+    let agent = crate::tls::agent_builder()
+        .unwrap_or_else(|_| ureq::AgentBuilder::new())
+        .timeout(Duration::from_secs(3))
+        .build();
     let mut req = agent.post(&format!("{url}/api/status"));
     if let Ok(t) = std::env::var("TREEYARD_TOKEN")
         && !t.is_empty()

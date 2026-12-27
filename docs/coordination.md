@@ -12,6 +12,7 @@ the server runs: an agent's change must never change them.
 | (b) Live collisions | `apply` reply `collisions`; `undoes` in `apply`, `resolve`, `change`, `land` (a land that removes another agent's landed lines is held: status `undoes`, override `undo` + `reason`); events `collision`, `undoes`, `undo_override`; `events` (poll, long poll), `GET /api/events` (server-sent events) | `src/coord.rs`, `src/server.rs` | `b_live_collisions_trial_merge_and_events`, `g_apply_warns_when_it_undoes_another_agents_landed_lines`, `tests/undoes.rs` |
 | (c) Continuous rebase | `land` reply `rebased`; events `rebased`, `conflict`; `apply` `seen` | `src/repo.rs` | `c_continuous_rebase_…` |
 | (d) Merge drivers | `land` reply `drivers` | `src/drivers.rs`, `src/repo.rs` | `d_merge_drivers_…`, unit tests in `src/drivers.rs` |
+| (d2) Conflict resolver | `land` with `resolve_conflicts`; reply `resolved_paths`, `resolver`, `resolution`, `proposals`; `resolve` `take: "proposal"`; events `resolved`, `proposed`, `resolver_failed` | `src/resolver.rs` | `tests/resolver.rs`, unit tests in `src/resolver.rs` |
 | (e) Landing modes | `land` (queued), `queue`, `queue_run`, `test_main`; events `queued`, `rejected`, `test_failed`, `reverted`, `test_passed`, `test_run` (one per test run, with `seconds`) | `src/landing.rs` | `e_queue_mode_…`, `e_optimistic_mode_…` |
 | (f) Semantic guard | `reviews`, `review_close`; `land` reply `reviews`; event `review` | `src/coord.rs`, `src/repo.rs` | `f_guard_…`, `tests/replay.rs` |
 | (g) Shared directories | `assign`, `claim`, `apply_assigned`; `treeyard share` | `src/hunks.rs`, `src/share.rs` | `tests/share.rs` |
@@ -369,6 +370,153 @@ driver would apply the deletion silently. The first replay with drivers on that 
 conflicts fell from 111 to 49, but no wave matched history (21 of 32 before), because CHANGELOG.md and
 Cargo.lock lost lines (run `t-drivers`, 2026-10-17, ripgrep at 16 agents).
 
+## (d2) Conflict resolver
+
+A conflict the drivers leave can go to a resolver: a program of yours that gets the three sides of
+each conflicted file and answers with the merged file. The server never talks to a model and links no
+provider SDK; the program does what it wants (rules, a model, both). Off by default, and a land asks
+for it with `resolve_conflicts: true`.
+
+The rule without exception: an answer lands by itself only when every file in it was made by a rule
+(`origin: "rule"`), or when the `verify` command passed on exactly the tree that goes to main.
+Anything else stays a proposal on the conflict, and the status stays `conflict`.
+
+```toml
+[merge.resolver]
+enabled = true
+command = ["/usr/local/bin/my-resolver", "--config", "/etc/treeyard/resolve.toml"]  # no shell
+timeout_s = 30
+max_files = 20                    # more conflicted files: the resolver is not asked
+max_file_bytes = 1048576          # largest side sent, largest content accepted
+paths_allow = ["**"]
+paths_deny = ["deploy/**", "*.lock"]
+actors = ["claude-*"]             # token names that may ask; empty = everyone who may land
+verify = "cargo test --offline"   # none: a model's answer never lands by itself
+verify_timeout_s = 600
+verify_rules = false              # true: answers of rules are verified too
+rounds = 3                        # tries of one land when main moves meanwhile
+```
+
+A wrong section stops the server at start. A resolver that is configured but does not start, times
+out or answers badly is never treated as "no resolver": the land ends as `conflict` with the reason
+in `resolution`.
+
+What one `land` with `resolve_conflicts` does:
+
+1. The usual land: rebase, drivers. No conflict: it lands as always, the resolver is not asked.
+2. Files that may not leave the server are set aside, each with its reason in `resolution.unsent`: a
+   path outside `paths_allow` or inside `paths_deny`, a path with a control character, a binary side (a
+   NUL byte), a side over `max_file_bytes`, a submodule. Lockfiles belong to the merge drivers.
+3. The other files go to the resolver in one request. The program runs in its own process group, which
+   is killed as a whole after `timeout_s`.
+4. The answer is checked (below). One broken rule rejects all of it: there is no partial merge.
+5. All files from rules, `verify_rules` off and no `[coordination] land_test`: the files are written
+   into the change and it lands.
+6. Otherwise the merged tree is written to a test directory (the ones of `[landing]`, warm when
+   `warm` is on) and `verify` runs there, outside the repo lock, with `TREEYARD_RESOLVE_VERIFY=1` and
+   `TREEYARD_CHANGE` set.
+7. Passed: under the lock the server checks that main and the change are still the ones that were
+   verified, writes the files and lands. If main moved, the round starts again from step 1, at most
+   `rounds` times; then the reply is `conflict` with `resolution.status: "main_moved"`.
+8. Failed, timed out, or no `verify`: status `conflict`, and each resolved conflict carries a
+   `proposal`: the file (`content` up to 32 KiB, else `blob`), `mode`, `resolver`, `origin`, `reason`,
+   the resolver's `explanation` (512 bytes) and, after a failed verification, `test_output` (its last
+   4000 bytes). The same when some files could not be sent: what the resolver merged is proposed.
+9. The agent takes a proposal with `resolve` `take: "proposal"`, or writes the path with `apply`, and
+   lands the usual way.
+
+The reply of a land the resolver took part in:
+
+| Field | Meaning |
+|---|---|
+| `resolved_paths`, `resolver` | the paths the resolver wrote into the change, and its name |
+| `resolution.status` | `landed`; `written` (the files are in the change, the land was held: `undoes`, `waiting`); `proposed`; `verify_failed`; `failed` (the resolver or its answer); `skipped` (not asked: `actors`, landing mode `queue`, nothing sendable, `max_files`, a stacked change); `main_moved` |
+| `resolution.verified`, `resolution.verify` | whether `verify` passed on the landed tree; its command, seconds and, on a failure, output |
+| `resolution.reason`, `resolution.unsent` | why, and the files that were not sent |
+| `proposals` | paths whose conflict carries a `proposal` |
+
+A landed resolution is visible afterwards: the git commit has the trailers `TreeYard-Resolved-By:
+<resolver>` and one `TreeYard-Resolved-Path:` per path, the audit row of the land names the resolver
+and the paths, and the event `resolved` goes out (`proposed` and `resolver_failed` for the other
+ends). A path the owner writes after the resolver did leaves that list.
+
+The other safety nets stay in force. A resolution that removes lines another agent landed is held
+like any land (status `undoes`): a resolver that takes one side wholesale does not get through
+silently. An `undo` with `reason` sent with the same `land` does not cover the resolver's answer (it
+was written before the answer existed): the owner looks at the result and lands again with `undo`. With `[coordination] land_test`, the repository lands only tested trees, so answers of
+rules are verified too, and without `verify` they are proposals. Through the stdio bridge, a `land`
+with `resolve_conflicts` hands a conflicted change to the server's resolver; `verify` then stands in
+for the bridge's land test (the change's `tested` names it).
+
+Limits to know before turning it on:
+
+- `verify` runs the code of the change (its tests, build scripts) on the server, as the server's user
+  and with its environment, like `[landing] test` and `land_test` do. Any token that may land can ask
+  for it (`actors` narrows that). Run the server as a user that holds nothing else, or keep `verify`
+  to commands you would run on unreviewed code.
+- Lands that need the resolver take turns, one at a time per repository; lands without a conflict
+  never wait for them. A verified answer lands only if main did not move during the verification,
+  so on a busy main with a `verify` of minutes a land can use up its `rounds` and come back as
+  `main_moved`.
+- The resolver does not run in landing mode `queue` (the reply is `conflict` with the reason).
+- The resolver command and `verify` are killed with their process group at the timeout.
+
+One run with a model behind it (`examples/resolvers/claude.py`, ten changes on click) is in
+[bench/resolver_model/README.md](../bench/resolver_model/README.md): about 2 USD and 4 to 6 minutes per
+conflict with that whole-file resolver, and in 3 of 6 conflicts `verify` passed on a merge that the
+`undoes` hold then stopped.
+
+### Protocol
+
+The format is protocol v1 of gitai's resolver ([doc/graft/RESOLVE.md](https://github.com/feder-cr/git-ai/blob/main/doc/graft/RESOLVE.md),
+read 2026-12-27), so a resolver written for it runs here unchanged. The request on stdin:
+
+```json
+{"version": 1,
+ "repository": {"storage": "treeyard", "relative_path": "<name of the data directory>"},
+ "branch": "main", "tip": "", "commit": "<head changeset of the change>", "merge_base": "",
+ "messages": {"tip": "", "commit": "<message or intent of the change>"},
+ "actor": "claude-1",
+ "files": [{"path": "src/a.rs", "kind": "content",
+            "base":   {"oid": "<blob>", "mode": "100644", "content": "<base64>"},
+            "ours":   {"oid": "<blob>", "mode": "100644", "content": "<base64>"},
+            "theirs": {"oid": "<blob>", "mode": "100644", "content": "<base64>"}}],
+ "limits": {"max_file_bytes": 1048576},
+ "capabilities": ["origin", "proposal", "verify"]}
+```
+
+`ours` is main, `theirs` is the change that lands (the other way round than `ours` and `theirs` of a
+conflict in the API, where `ours` is the change). An absent side is `null`. `kind` is `content`,
+`modify-delete`, `add-add` or `mode`. `actor` is the token's name; on a server without tokens, the
+change's agent. The answer on stdout:
+
+```json
+{"version": 1, "resolver": "my-resolver/llm",
+ "files": [{"path": "src/a.rs", "action": "write", "mode": "100644",
+            "content": "<base64>", "origin": "model"}],
+ "explanation": "free text"}
+```
+
+A non-zero exit is a failure; its reason is `error` of a JSON object on stdout, else stderr. Invalid
+JSON is a failure. The answer is accepted only if all of this holds:
+
+- `version` is 1; `resolver` is 1 to 128 bytes of printable text on one line.
+- Every sent path has exactly one answer, and no other path appears.
+- `action` is `write` or `delete`. A written `mode` is `100644`, `100755` or `120000` and is the mode
+  of one of the file's sides. `.gitmodules`, `.gitattributes`, `.gitignore` and `.mailmap` are never
+  symbolic links.
+- The decoded content is at most `max_file_bytes`.
+- A text file has no conflict marker line: `<<<<<<< ` or `>>>>>>> ` at the start of a line, or
+  `=======` followed by nothing but whitespace (git's rule; `========` under a heading is fine).
+- `origin` is fail-safe: only `"origin": "rule"` without `"proposal": true` is a rule's file. No
+  `origin`, or any other value, is a model's.
+
+Not taken from gitai: the HTTP transport (`url`), the `check` operation, `rules_only`, `hold`, and the
+never-send classes for lockfiles, generated and minified files (use `paths_deny` and the drivers).
+
+Two examples in `examples/resolvers/`: `union.py` (a rule: `git merge-file --union`) and `claude.py`
+(a model: one `claude -p` call per file, `origin: "model"`).
+
 ## (e) Landing modes
 
 ```toml
@@ -489,6 +637,14 @@ may write the paths; `claim` and `apply_assigned` need the change's owner.
   Measured cost is in the land and apply numbers of the replay, not separately.
 - Symbol ranges come from tree-sitter for Rust, Python, Go, JavaScript and TypeScript (since phase 4,
   docs/derived.md); other languages, and names tree-sitter does not define, use the regex heuristic.
+- Lands that work with the resolver take turns, one per repository: a second one waits for the first
+  (its resolver call and its verification), because each landing would send the others back to their
+  start. Lands without a conflict do not wait, and they can still move main under a verification: on a
+  busy main a verified land can use up its `rounds`.
+- The resolver does not run in landing mode `queue` (a queued change meets its conflicts later, in a
+  queue step) or for a change stacked on another open change. Its request and answer are held in
+  memory (up to `max_files` × `max_file_bytes` each way). `verify` is killed at its timeout without
+  its process group, like the landing tests.
 - `regenerate` and queue/optimistic tests copy the whole tree to a temp dir. `regenerate` runs under
   the repo lock, so a slow command blocks every agent for its duration.
 - mergiraf can take seconds on large files: in an early wave-model replay one land took 5.2 s (run

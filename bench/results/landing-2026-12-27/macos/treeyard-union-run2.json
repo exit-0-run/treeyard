@@ -1,0 +1,20 @@
+{
+ "agents": 50,
+ "attempts_per_land": 1.0,
+ "changes": 250,
+ "changes_per_agent": 5,
+ "conflict_rate": 0.2,
+ "conflicts": 0,
+ "duration_seconds": 0.53,
+ "failed": 0,
+ "failure_kinds": [],
+ "landed": 250,
+ "lands_per_minute": 28090.0,
+ "max_attempts": 1,
+ "mode": "treeyard",
+ "p50_ms": 95.1,
+ "p95_ms": 134.1,
+ "p99_ms": 146.3,
+ "agent_errors_count": 0,
+ "arm": "TreeYard, merge driver union on shared.txt"
+}

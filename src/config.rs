@@ -19,6 +19,7 @@ pub const TEMPLATE: &str = r#"# TreeYard repo settings (docs/coordination.md). C
 # hold_undoes = false            # land even when it removes lines another agent landed (default: hold, status undoes)
 # land_test = "make test"        # land only what passed this command on the rebased change (the bridge runs it)
 # land_test_timeout_s = 600
+# land_retest_disjoint = false   # keep a passed land test when main moved only in files the change does not touch
 
 # Merge drivers run only where the line merge conflicts; first matching rule wins.
 # [merge]
@@ -33,6 +34,22 @@ pub const TEMPLATE: &str = r#"# TreeYard repo settings (docs/coordination.md). C
 # paths = ["package-lock.json", "pnpm-lock.yaml", "poetry.lock", "uv.lock"]
 # driver = "regenerate"
 # command = "pnpm install --lockfile-only --offline"   # runs in a temp copy of the merged tree
+
+# A program that merges what the drivers left in conflict (`land` with resolve_conflicts = true):
+# JSON request on stdin, JSON answer on stdout (docs/coordination.md, "Conflict resolver").
+# [merge.resolver]
+# enabled = true
+# command = ["/usr/local/bin/my-resolver", "--config", "/etc/treeyard/resolve.toml"]
+# timeout_s = 30
+# max_files = 20
+# max_file_bytes = 1048576
+# paths_allow = ["**"]
+# paths_deny = ["deploy/**", "*.lock"]
+# actors = ["claude-*"]          # token names that may ask; empty = everyone who may land
+# verify = "cargo test --offline" # a model's answer lands only when this passes on the merged tree
+# verify_timeout_s = 600
+# verify_rules = false           # true: answers of rules are verified too
+# rounds = 3                     # tries when main moves meanwhile
 
 # [landing]
 # mode = "direct"                # "queue" (batch tested before main moves) or "optimistic"
@@ -132,6 +149,10 @@ pub struct Coordination {
     pub land_test: Option<String>,
     /// Seconds the bridge lets `land_test` run (default 600).
     pub land_test_timeout_s: Option<u64>,
+    /// Whether a land needs a new test when main moved since the test, but only in files the
+    /// change does not touch (default true). False: the proof stands, the land rebases and
+    /// goes on, and main as a whole was not tested with this change.
+    pub land_retest_disjoint: bool,
 }
 
 /// Default seconds for `land_test`.
@@ -145,6 +166,7 @@ impl Default for Coordination {
             hold_undoes: true,
             land_test: None,
             land_test_timeout_s: None,
+            land_retest_disjoint: true,
         }
     }
 }
@@ -158,6 +180,76 @@ pub struct MergeConfig {
     pub mergiraf: Option<String>,
     #[serde(rename = "driver")]
     pub drivers: Vec<DriverRule>,
+    pub resolver: Resolver,
+}
+
+/// `[merge.resolver]`: an outside program that merges the files a `land` leaves in conflict after
+/// the drivers (`land` with `resolve_conflicts`). The server never talks to a model itself. Off by
+/// default. What a rule made (`origin: "rule"`) lands at once; anything else lands only after
+/// `verify` passed on the exact tree that goes to main, and is otherwise a proposal.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Resolver {
+    pub enabled: bool,
+    /// The program and its arguments (no shell).
+    pub command: Vec<String>,
+    pub timeout_s: u64,
+    /// Most conflicted files in one request; more: the resolver is not asked.
+    pub max_files: usize,
+    /// Largest side sent and largest content accepted.
+    pub max_file_bytes: usize,
+    pub paths_allow: Vec<String>,
+    pub paths_deny: Vec<String>,
+    /// Globs of token names that may ask (on a server without tokens: of the change's agent).
+    /// Empty: everyone who may land.
+    pub actors: Vec<String>,
+    /// Shell command run in a copy of the merged tree; exit 0 = the answer may land.
+    pub verify: Option<String>,
+    pub verify_timeout_s: u64,
+    /// Verify the answers of rules too.
+    pub verify_rules: bool,
+    /// Tries of one land when main moves while the resolver or the verification runs.
+    pub rounds: usize,
+}
+
+impl Default for Resolver {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            command: Vec::new(),
+            timeout_s: 30,
+            max_files: 20,
+            max_file_bytes: 1 << 20,
+            paths_allow: vec!["**".into()],
+            paths_deny: Vec::new(),
+            actors: Vec::new(),
+            verify: None,
+            verify_timeout_s: 600,
+            verify_rules: false,
+            rounds: 3,
+        }
+    }
+}
+
+impl Resolver {
+    fn check(&self) -> Result<()> {
+        globs(&self.paths_allow).context("merge.resolver.paths_allow")?;
+        globs(&self.paths_deny).context("merge.resolver.paths_deny")?;
+        globs(&self.actors).context("merge.resolver.actors")?;
+        if self.timeout_s == 0 || self.verify_timeout_s == 0 || self.max_files == 0 || self.max_file_bytes == 0 {
+            bail!("merge.resolver: timeout_s, verify_timeout_s, max_files and max_file_bytes must be above 0");
+        }
+        if self.rounds == 0 || self.rounds > 20 {
+            bail!("merge.resolver.rounds must be 1 to 20");
+        }
+        if self.verify.as_deref().is_some_and(|v| v.trim().is_empty()) {
+            bail!("merge.resolver.verify is empty: leave it out for no verification");
+        }
+        if self.enabled && self.command.first().is_none_or(|c| c.trim().is_empty()) {
+            bail!("merge.resolver is enabled but has no command");
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -251,6 +343,7 @@ impl Config {
     pub fn parse_text(text: &str, path: &Path) -> Result<Self> {
         let cfg: Config = toml::from_str(text).with_context(|| format!("reading {}", path.display()))?;
         cfg.drivers()?;
+        cfg.merge.resolver.check().with_context(|| format!("reading {}", path.display()))?;
         if let Some(s) = &cfg.merge.syntax
             && !["off", "auto", "mergiraf"].contains(&s.as_str())
         {
@@ -304,6 +397,25 @@ mod tests {
         assert!(g.is_match("Cargo.lock") && g.is_match("crates/x/Cargo.lock"));
         assert!(g.is_match("docs/a/b.md") && g.is_match("src/main.rs"));
         assert!(!g.is_match("src/a/b.rs") && !g.is_match("Cargo.toml"));
+    }
+
+    #[test]
+    fn resolver_section_is_checked_at_load() {
+        let p = Path::new("t.toml");
+        let ok = "[merge.resolver]\nenabled = true\ncommand = [\"r\"]\nverify = \"true\"\n";
+        let cfg = Config::parse_text(ok, p).unwrap();
+        assert!(cfg.merge.resolver.enabled && cfg.merge.resolver.rounds == 3 && cfg.merge.resolver.timeout_s == 30);
+        assert!(!Config::parse_text("", p).unwrap().merge.resolver.enabled);
+        for bad in [
+            "[merge.resolver]\nenabled = true\n",
+            "[merge.resolver]\nrounds = 0\n",
+            "[merge.resolver]\ntimeout_s = 0\n",
+            "[merge.resolver]\npaths_deny = [\"a[\"]\n",
+            "[merge.resolver]\nverify = \" \"\n",
+            "[merge.resolver]\nurl = \"http://x\"\n",
+        ] {
+            assert!(Config::parse_text(bad, p).is_err(), "{bad}");
+        }
     }
 
     #[test]

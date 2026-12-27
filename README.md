@@ -47,7 +47,7 @@ repository.
 - **No merge queue; git stays the truth.** Every land is a normal git commit. People keep `git clone`, `pull`, `push`.
 
 <p align="center">
-  <a href="docs/benchmarks.md"><img src="assets/hero/landing.svg" alt="270x faster: 50 agents land 250 changes on one branch, git 124 s, TreeYard 0.46 s" width="640"></a>
+  <a href="docs/benchmarks.md"><img src="assets/hero/landing.svg" alt="28x more lands per minute on Linux: 50 agents land 250 changes on one branch, git 1 060 a minute, TreeYard 29 700 a minute" width="640"></a>
   <a href="docs/benchmarks.md"><img src="assets/hero/workspaces.svg" alt="57x faster: 50 workspaces ready to build on ripgrep, git 69.7 s, TreeYard 1.2 s" width="640"></a>
   <a href="docs/benchmarks.md"><img src="assets/hero/disk.svg" alt="161x less disk: 50 workspaces on ripgrep, git 7.8 GB, TreeYard 48 MB" width="640"></a>
   <a href="docs/benchmarks.md"><img src="assets/hero/blame.svg" alt="43x faster blame on ripgrep, git 24.8 ms, TreeYard 0.6 ms" width="640"></a>
@@ -61,25 +61,35 @@ repository.
 
 ## 50 agents, one branch
 
-50 agents land 5 changes each on one branch; 20 % of the changes conflict on purpose. The same test on
-one machine against plain git, against [gitai](https://github.com/feder-cr/git-ai) with its own benchmark
-script, against [CarterT27/scion](https://github.com/CarterT27/scion) (an open-source take on Anthropic's
-Scion design), and against TreeYard (`sh bench/landbench.sh`).
+50 agents land 5 changes each on one branch; 20 % of the changes conflict on purpose. The same test against
+plain git, against [gitai](https://github.com/feder-cr/git-ai) 0.4.2 with its own benchmark script, and
+against TreeYard (`sh bench/landbench.sh`), on Linux and on macOS.
 
-| 50 agents, 250 changes | plain git | gitai (batching on) | Scion (CockroachDB) | TreeYard |
-|---|---|---|---|---|
-| Time for all 250 | 124 s | 22.2 s | 10.5 s | **0.46 s** |
-| Lands per minute | 20 | 540 | 1 142 | **25 642** |
-| p99 wait of a landed change | 38.8 s | 5.9 s | 7.2 s | **0.11 s** |
-| Changes landed (the rest are planned conflicts) | 41 | 200 | 200 | 197 |
+| 50 agents, 250 changes, Linux | plain git | gitai (batching on) | TreeYard |
+|---|---|---|---|
+| Time until every agent is done | 5.0 s | 1.5 s | **0.40 s** |
+| Lands per minute | 1 060 | 7 900 | **29 700** |
+| p99 wait of a landed change | 1.2 to 1.5 s | 0.34 to 0.38 s | **0.11 s** |
+| Changes landed (TreeYard and gitai: the rest are planned conflicts) | 89 | 200 | 197 |
 
-**270× faster than plain git. 48× faster than gitai. 22× faster than Scion.** Plain git livelocks: most
-pushes lose the race, fetch, rebase and lose again. TreeYard rebases on the server, so there is no race to
-lose.
+**28× the lands per minute of plain git, 3.7× gitai.** Plain git livelocks: most pushes lose the race,
+fetch, rebase and lose again, and 161 of its 250 changes give up after 20 attempts. TreeYard rebases on the
+server, so there is no race to lose.
 
-One macOS machine, 15-core CPU, 48 GB RAM. gitai ran its own `acceptance-phase4.sh`; Scion ran with its
-production storage (`sh bench/scion/run.sh external`). Every command, and Scion's in-memory test backend:
-[docs/benchmarks.md](docs/benchmarks.md#after-the-in-process-line-merge-2026-10-24).
+Read it with these three facts:
+
+- On macOS the gaps are far larger (plain git needs 135 s for its 89 lands, gitai 17 to 18 s, TreeYard
+  0.5 s), because git itself is slow there. Quote the Linux numbers.
+- With a resolver every one of the 250 changes lands: gitai with its own in 2.3 to 2.5 s, TreeYard in 0.4 s
+  with a merge driver in the server and in 1.4 s with a resolver as an outside command.
+- gitai syncs to disk at every batch; TreeYard by default does not (SQLite `synchronous = NORMAL`). With
+  `TREEYARD_SYNCHRONOUS=FULL` TreeYard lands all 250 in 1.5 s on Linux: gitai's time for 200.
+
+Linux is a Debian container in a VM (10 CPUs) on the macOS machine (15 cores, 48 GB). Every command and
+both tables: [docs/benchmarks.md](docs/benchmarks.md#macos-and-linux-with-the-resolvers-2026-12-27). An
+earlier run on macOS against [CarterT27/scion](https://github.com/CarterT27/scion) with its production
+storage (CockroachDB): 10.5 s for the 250 changes against 0.46 s
+([docs/benchmarks.md](docs/benchmarks.md#same-test-against-cartert27scion-2026-10-24)).
 
 <details>
 <summary><b>Why: what hurts with git worktrees</b></summary>
@@ -123,7 +133,7 @@ Sources: [docs/comparison.md](docs/comparison.md).
 |---|---|---|---|
 | 50 workspaces ready to build, ripgrep | 69.66 s, 7 789 MB | 1.22 s, 48.3 MB | **57× faster, 161× less disk** |
 | 50 workspaces with node_modules, astro (warm pool) | 352.53 s, 5 859 MB | 26.19 s, 1 506 MB | **13× faster, 3.9× less disk** |
-| 50 agents land 250 changes on one branch, 20 % conflicting | 124 s, 41 landed, p99 38.8 s (gitai: 22.2 s, p99 5.9 s) | 0.46 s, 197 landed, p99 0.11 s | **270× faster than git, 48× faster than gitai** |
+| 50 agents land 250 changes on one branch, 20 % conflicting (Linux) | 5.0 s, 89 landed, p99 1.2 to 1.5 s (gitai: 1.5 s, 200 landed, p99 0.34 to 0.38 s) | 0.40 s, 197 landed, p99 0.11 s | **28× the lands per minute of git, 3.7× gitai** |
 | Wait of the last change in a serial queue with the repository's CI (ripgrep / astro / requests) | 248 s / 1 414 s / 3 614 s | land p95 3.4 / 43 / 2.3 ms | **no queue wait** (CI runs after land, see limits) |
 | Changes that conflict at merge time (500 real commits, stale bases) | 26 % to 37 % | the same conflicts | **98 % to 100 % reported before land** |
 | Changes thrown away (replay, ripgrep, 16 agents) | 111 | 0 with declared intents | **111 to 0** (upper bound) |
@@ -218,15 +228,15 @@ kill "$SERVER"
 | [docs/mcp.md](docs/mcp.md) | Claude Code, Codex, OpenCode |
 | [docs/comparison.md](docs/comparison.md) | vs worktrees, GitButler, jj, merge queues |
 | [docs/install.md](docs/install.md) | release archives, checksums, cross builds |
-| [docs/workspaces.md](docs/workspaces.md), [docs/coordination.md](docs/coordination.md), [docs/git-http.md](docs/git-http.md), [docs/derived.md](docs/derived.md), [docs/access.md](docs/access.md) | the parts in detail |
+| [docs/workspaces.md](docs/workspaces.md), [docs/coordination.md](docs/coordination.md), [docs/plan.md](docs/plan.md), [docs/git-http.md](docs/git-http.md), [docs/derived.md](docs/derived.md), [docs/access.md](docs/access.md) | the parts in detail |
 | [docs/reference.md](docs/reference.md), [docs/benchmarks.md](docs/benchmarks.md), [SECURITY.md](SECURITY.md) | configuration, numbers, threat model |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md) | history, how to help |
 
 </details>
 
 > [!WARNING]
-> **v0.1** is one node, with no TLS and no token expiry. Keep the server on loopback or behind a TLS proxy
-> with tokens ([SECURITY.md](SECURITY.md)).
+> TreeYard is one node. Beyond loopback, serve it with tokens and TLS (`serve --tls-cert --tls-key`, or a
+> TLS proxy): [SECURITY.md](SECURITY.md), [docs/install.md](docs/install.md).
 
 <details>
 <summary>Not built yet</summary>

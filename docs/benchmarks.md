@@ -889,6 +889,70 @@ depends on timing. TreeYard's land path did not change in what it writes: the sa
 SQLite rows (`tests/xmerge_git.rs`, `tests/fuzz_history.rs`). In memory, fewer changes conflict: a change
 that lands within a few milliseconds of its read leaves less room for another change to the shared file.
 
+### macOS and Linux, with the resolvers (2026-12-27)
+
+The same test again on the tree of the conflict resolver, on two systems, with gitai at its release 0.4.2
+(commit `a17ad0f`) and with both projects' ways to land the planned conflicts too. This is the measurement
+to quote; the tables above are older trees on macOS only.
+
+- **macOS**: the machine of the tables above (Apple M5 Pro, 15 cores, 48 GB, macOS 26.6, git 2.54.0, APFS).
+  `sh bench/landbench.sh --agents 50 --changes 5 --conflict-rate 0.2 --seed 1 --runs 2 --arms
+  plain,union,resolver,full` and `bash bench/gitai/run.sh` twice.
+- **Linux**: a Debian 12 container in a VM on the same machine (10 CPUs, 23 GiB, git 2.39.5, ext4 volume):
+  `sh bench/linux/run.sh --runs 2`, run twice (four TreeYard and git runs, two gitai runs). A VM is not a
+  Linux server: take the ratios between the columns, not the absolute times.
+
+TreeYard arms: no driver (a planned conflict fails), the merge driver `union` on the shared file (in the
+server process), the conflict resolver as an outside command (`examples/resolvers/union.py`, `land` with
+`resolve_conflicts`: one process per conflict, resolving lands one at a time), and `union` with SQLite
+`synchronous = FULL`. gitai arms: its `acceptance-phase4.sh` (batching off and on; acceptance PASS in every
+run) and its own resolver (`graft-resolve` with its demo `resolve.toml`, `graft-bench --mode land-resolve`).
+Ranges are the lowest and highest run. Raw results: `bench/results/landing-2026-12-27/`.
+
+| Linux: 50 agents, 250 changes | Landed | Run time | Lands per minute | p99 of a landed change |
+|---|---|---|---|---|
+| plain git | 88 to 89 | 5.0 s | 1 053 to 1 069 | 1.2 to 1.5 s |
+| gitai, batching off | 152 to 157 | 5.9 to 6.1 s | 1 499 to 1 594 | 2.3 to 2.4 s |
+| gitai, batching on | 200 | 1.49 to 1.53 s | 7 843 to 8 047 | 0.34 to 0.38 s |
+| TreeYard | 197 to 198 | 0.40 s | 29 537 to 29 865 | 0.11 s |
+| gitai, batching on, its resolver | 250 | 2.30 to 2.45 s | 6 132 to 6 534 | 0.52 to 0.57 s |
+| TreeYard, driver `union` | 250 | 0.41 to 0.51 s | 29 175 to 36 717 | 0.12 to 0.16 s |
+| TreeYard, resolver command | 250 | 1.39 to 1.45 s | 10 344 to 10 763 | 1.11 to 1.20 s |
+| TreeYard, driver `union`, `synchronous = FULL` | 250 | 1.49 to 1.53 s | 9 778 to 10 046 | 0.40 to 0.45 s |
+
+| macOS: 50 agents, 250 changes | Landed | Run time | Lands per minute | p99 of a landed change |
+|---|---|---|---|---|
+| plain git (one valid run) | 89 | 134.6 s | 40 | 39.3 s |
+| gitai, batching off | 117 to 118 | 113 to 119 s | 60 to 62 | 34.5 to 38.5 s |
+| gitai, batching on | 200 | 17.1 to 18.0 s | 668 to 700 | 4.5 to 5.0 s |
+| TreeYard | 197 | 0.51 to 0.52 s | 22 587 to 23 327 | 0.12 to 0.14 s |
+| gitai, batching on, its resolver | 250 | 23.2 to 23.9 s | 629 to 646 | 5.7 to 6.4 s |
+| TreeYard, driver `union` | 250 | 0.53 to 0.55 s | 27 519 to 28 090 | 0.15 to 0.16 s |
+| TreeYard, resolver command | 250 | 2.59 to 2.66 s | 5 640 to 5 785 | 2.27 to 2.28 s |
+| TreeYard, driver `union`, `synchronous = FULL` | 250 | 0.65 to 0.70 s | 21 514 to 23 096 | 0.18 to 0.21 s |
+
+What it says:
+
+- **The large factors are macOS.** On Linux plain git ends in 5 s, not in 135 s: its agents use up their 20
+  attempts fast and give up (161 of 250 changes do not land), where on macOS each attempt is slow. gitai is
+  11 times faster on Linux than on macOS (1.5 s against 17 to 18 s); TreeYard about the same on both.
+- **Linux, lands per minute:** TreeYard is about 28 times plain git and 3.7 times gitai with batching
+  (0.40 s against 1.49 to 1.53 s, both leave the planned conflicts unlanded). On macOS the same two factors
+  are about 570 and 34.
+- **All 250 landed:** TreeYard with the driver in the server is 4.5 to 6 times faster than gitai with its
+  resolver on Linux (43 times on macOS); with the resolver as an outside command, as gitai runs its own, 1.6
+  to 1.8 times (9 times on macOS). The command arm's p99 is higher than gitai's on Linux (1.1 to 1.2 s against
+  0.5 to 0.6 s): resolving lands wait for their turn.
+- **Durability is not equal by default.** gitai syncs to disk at every batch. TreeYard's default is SQLite
+  `synchronous = NORMAL` (safe when the process dies, not on power loss). With `TREEYARD_SYNCHRONOUS=FULL`
+  on Linux TreeYard lands all 250 in 1.5 s: the time gitai needs for 200 without a resolver, and 1.5 to 1.6
+  times faster than gitai landing all 250. On macOS `FULL` costs little (0.65 to 0.70 s) because SQLite does
+  not use `F_FULLFSYNC` there, so that row does not show real durability.
+- The first plain git run on macOS is not in the table: 37 of its 50 agents stopped at a fetch error of git
+  itself (`upload-pack: not our ref`) after 65 changes (16 landed in 65.8 s); `git-run1.json`.
+- As before: each server runs with its own load generator, no model, no tests, no workspace setup. Two
+  to four runs per cell, no load control beyond an otherwise idle machine.
+
 ## T2 kit: 5 real agents, git worktrees vs `treeyard connect` (preregistered, not run)
 
 [bench/t2/PREREGISTRATION.md](../bench/t2/PREREGISTRATION.md) freezes the design before any real run:

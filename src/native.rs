@@ -57,6 +57,9 @@ Redo your edits on the marked files, then land again.";
 const MOVED_ADVICE: &str = "Work landed on main in files you edit (main_moved_in); land merges it. To test with it \
 first, call sync with rebase: true (dir then holds main plus your change).";
 const LANDED_NOTE: &str = "dir now holds main with your change.";
+const PROPOSED_ADVICE: &str = "Not landed: the conflict resolver proposes a file for each path in `proposed`, but it \
+did not pass the repository's verification (reason, test_output). Take one with land resolve = {\"path\": \
+\"proposal\"} (dir then holds it; run the tests), or edit the markers in dir yourself; then land again.";
 /// The one rule for a held land, in the block, the `land` schema and this reply alike.
 pub const HOLD_ADVICE: &str = "Not landed: your change removes what another agent landed in these lines for its own \
 task. Put its part back in dir (the words in `contributed`, else the whole line) while keeping your own edit of the \
@@ -67,17 +70,18 @@ in your last message what could not hold.";
 /// The tools of the native set: `start`, `sync`, `land`, then `change` and `diff` of the agent set.
 pub fn tools() -> Vec<Value> {
     let change = json!({"type": "string", "description": "your change id (ch_..., from start)"});
-    let resolve = json!({"type": "object", "additionalProperties": {"type": "string", "enum": ["mine", "main"]},
-        "description": "your decision for each path listed in `decide`: mine = the file as it is in dir (absent = deleted), main = main's side"});
+    let resolve = json!({"type": "object", "additionalProperties": {"type": "string", "enum": ["mine", "main", "proposal"]},
+        "description": "your decision for each path listed in `decide`: mine = the file as it is in dir (absent = deleted), main = main's side; for a path in `proposed`: proposal = the conflict resolver's file"});
     let mut out = vec![
         json!({
             "name": "start",
             "description": "Call first. Opens your change and writes a full copy of the repository to `dir` (reply: \
             `id` = your change, `dir`). Work only in dir with your own tools and run the tests there.",
             "inputSchema": {"type": "object", "properties": {
-                "intent": {"type": "string", "description": "one line: what this change does"},
+                "intent": {"type": "string", "description": "one line: what this change does (not needed with task)"},
                 "paths": {"type": "array", "items": {"type": "string"}, "description": "files or dir/ you plan to edit (optional)"},
-            }, "required": ["intent"], "additionalProperties": false},
+                "task": {"type": "string", "description": "only when your instructions name a task id of the plan (t1, ...): start waits for the tasks yours comes after; reply status wait = call start again with the same task"},
+            }, "required": [], "additionalProperties": false},
         }),
         json!({
             "name": "sync",
@@ -95,12 +99,15 @@ pub fn tools() -> Vec<Value> {
             "description": "Syncs dir, then lands your change on main. status: landed; conflict (fix the files in \
             `conflicted` in dir, land again); undoes (not landed: you remove another agent's landed work; put its part \
             back and land again); refused (markers left, or conflicts to decide). undo = true with a reason only when \
-            your own task names those lines for removal.",
+            your own task names those lines for removal. resolve_conflicts = true asks the repository's conflict \
+            resolver on a conflict: resolved_paths when it landed; else `proposed` lists files it proposes (take \
+            one with resolve = {\"path\": \"proposal\"}).",
             "inputSchema": {"type": "object", "properties": {
                 "change": change,
                 "undo": {"type": "boolean", "description": "only when your own task names those lines for removal; needs reason"},
                 "reason": {"type": "string", "description": "the words of your task that name those lines for removal; required with undo = true"},
                 "resolve": resolve,
+                "resolve_conflicts": {"type": "boolean", "description": "on a conflict, ask the repository's conflict resolver"},
             }, "required": ["change"], "additionalProperties": false},
         }),
     ];
@@ -172,10 +179,10 @@ fn resolve_arg(args: &Value) -> Result<BTreeMap<String, String>> {
         Value::Object(m) => {
             for (k, v) in m {
                 match v.as_str() {
-                    Some(x @ ("mine" | "main")) => {
+                    Some(x @ ("mine" | "main" | "proposal")) => {
                         out.insert(k.clone(), x.to_string());
                     }
-                    _ => bail!("resolve.{k} must be \"mine\" or \"main\", not {v}"),
+                    _ => bail!("resolve.{k} must be \"mine\", \"main\" or \"proposal\", not {v}"),
                 }
             }
         }
@@ -185,14 +192,36 @@ fn resolve_arg(args: &Value) -> Result<BTreeMap<String, String>> {
 }
 
 fn start(url: &str, agent: Option<&str>, args: Value) -> Result<Value> {
-    let intent =
-        args["intent"].as_str().map(str::trim).filter(|s| !s.is_empty()).context("start needs intent: one line")?;
-    let mut open = json!({"intent": intent});
+    let intent = args["intent"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let task = args["task"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let mut open = match (intent, task) {
+        (Some(i), None) => json!({"intent": i}),
+        (Some(i), Some(t)) => json!({"intent": i, "task": t}),
+        (None, Some(t)) => json!({"task": t}),
+        (None, None) => bail!("start needs intent: one line (or task: your task id of the plan)"),
+    };
     if let Some(p) = args.get("paths").filter(|p| !p.is_null()) {
         open["paths"] = p.clone();
     }
     name_agent(&mut open, agent);
-    let ch = client::call(url, "open_change", open)?;
+    let mut ch = client::call(url, "open_change", open.clone())?;
+    // A task that comes after others: wait here for them (a tool call must answer within a
+    // minute for most harnesses), then tell the agent to call again.
+    let until = std::time::Instant::now() + start_wait();
+    while ch["status"] == "wait" && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let st = client::call(url, "plan_status", json!({"task": task}))?;
+        if st["tasks"][0]["state"] != "waiting" {
+            ch = client::call(url, "open_change", open.clone())?;
+        }
+    }
+    if ch["status"] == "wait" {
+        return Ok(json!({
+            "status": "wait", "task": ch["task"], "waiting_for": ch["waiting_for"],
+            "advice": "Not started yet: by the plan your task comes after the tasks in waiting_for, and they have \
+                       not landed. Nothing was opened and there is no dir yet. Call start again with the same task; do no other work meanwhile.",
+        }));
+    }
     let id = ch["id"].as_str().context("open_change reply has no id")?.to_string();
     let p = place(&id)?;
     let written = (|| {
@@ -207,10 +236,16 @@ fn start(url: &str, agent: Option<&str>, args: Value) -> Result<Value> {
             return Err(e.context(format!("could not write the checkout; change {id} was abandoned, call start again")));
         }
     };
-    let mut out =
-        json!({"id": id, "dir": co["dir"], "files": co["files"], "overlaps": ch["overlaps"], "advice": ch["advice"]});
+    let mut out = json!({"id": id, "dir": co["dir"], "files": co["files"], "overlaps": ch["overlaps"], "advice": ch["advice"],
+        "task": ch["task"], "built_on": ch["built_on"]});
     prune(&mut out);
     Ok(out)
+}
+
+/// How long one `start` with `task` waits for the tasks before it (`TREEYARD_START_WAIT_S`, default 45).
+fn start_wait() -> std::time::Duration {
+    let s = std::env::var("TREEYARD_START_WAIT_S").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(45);
+    std::time::Duration::from_secs(s.min(3600))
 }
 
 fn name_agent(open: &mut Value, agent: Option<&str>) {
@@ -420,6 +455,12 @@ fn send(url: &str, p: &Place, change: &str, resolve: &BTreeMap<String, String>) 
         let Some(c) = kinds(&ch).get(path).cloned() else {
             bail!("resolve names {path}, which has no conflict in change {change}");
         };
+        if choice == "proposal" {
+            // The resolver's file replaces the conflict on the server; the rewrite puts it in dir.
+            client::call(url, "resolve", json!({"change": change, "path": path, "take": "proposal"}))?;
+            let_rewrite(&mut mark, &p.dir, path)?;
+            continue;
+        }
         if has_marker_kind(c["kind"].as_str().unwrap_or_default()) {
             bail!("{path} has conflict markers to edit in dir: fix the file instead of resolve");
         }
@@ -428,7 +469,7 @@ fn send(url: &str, p: &Place, change: &str, resolve: &BTreeMap<String, String>) 
             let_rewrite(&mut mark, &p.dir, path)?;
         }
     }
-    if resolve.values().any(|c| c == "main") {
+    if resolve.values().any(|c| c == "main" || c == "proposal") {
         ch = client::call(url, "change", json!({"change": change}))?;
     }
     out.gate = ch.get("land_test").cloned();
@@ -656,7 +697,10 @@ fn land(
     lean: &mut Lean,
 ) -> Result<Value> {
     let s = send(url, p, change, resolve)?;
-    if s.blocked() {
+    let ask = flag(args, "resolve_conflicts")?;
+    // Markers left in dir do not stop a land that hands the conflicts to the resolver.
+    let for_resolver = ask && !s.markers.is_empty() && s.decide.is_empty() && s.stale.is_empty();
+    if s.blocked() && !for_resolver {
         let co = refresh(url, p, change, &s.markers);
         let mut v = json!({"status": "refused", "change": change, "dir_error": co.get("error")});
         s.report(&mut v);
@@ -667,7 +711,7 @@ fn land(
         return Ok(v);
     }
     let mut req = json!({"change": change});
-    for k in ["undo", "reason"] {
+    for k in ["undo", "reason", "resolve_conflicts"] {
         if let Some(x) = args.get(k).filter(|x| !x.is_null()) {
             req[k] = x.clone();
         }
@@ -680,6 +724,10 @@ fn land(
             let mut prepare = || -> Result<Option<Value>> {
                 let rb = client::call(url, "rebase", json!({"change": change}))?;
                 if rb["conflicted"] == true {
+                    // The resolver verifies the merged tree on the server; that land needs no proof.
+                    if ask {
+                        return Ok(Some(client::call(url, "land", req.clone())?));
+                    }
                     return Ok(Some(json!({"status": "conflict", "change": rb})));
                 }
                 let co = refresh(url, p, change, &[]);
@@ -701,6 +749,23 @@ fn land(
     let status = v["status"].as_str().unwrap_or_default().to_string();
     if v["change"].is_object() {
         let mut c = v["change"].take();
+        // What the conflict resolver proposed and did not land: the agent takes it or edits dir.
+        let proposed: Vec<Value> = c["conflicts"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter(|x| x["proposal"].is_object())
+                    .map(|x| {
+                        let p = &x["proposal"];
+                        json!({"path": x["path"], "resolver": p["resolver"], "reason": p["reason"],
+                            "explanation": p["explanation"], "test_output": p["test_output"]})
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !proposed.is_empty() {
+            v["proposed"] = json!(proposed);
+        }
         native_change(&mut c);
         if let Some(paths) = c.get("conflicted") {
             v["conflicted"] = paths.clone();
@@ -715,8 +780,13 @@ fn land(
     match status.as_str() {
         "conflict" => {
             s.decide = decisions(url, change);
-            if v.get("conflicted").is_some() {
+            if v.get("proposed").is_some() {
+                v["advice"] = json!(PROPOSED_ADVICE);
+            } else if v.get("conflicted").is_some() {
                 v["advice"] = json!(CONFLICT_ADVICE);
+            }
+            if let Some(m) = v.as_object_mut() {
+                m.remove("proposals");
             }
         }
         "undoes" => v["advice"] = json!(HOLD_ADVICE),

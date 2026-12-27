@@ -1,0 +1,62 @@
+{
+  "label": "batching-on-50",
+  "mode": "land",
+  "agents": 50,
+  "changes_per_agent": 5,
+  "branches": 1,
+  "conflict_rate": 0.2,
+  "test_duration_ms": 0,
+  "changes": 250,
+  "landed": 200,
+  "already_landed": 0,
+  "failed": 50,
+  "conflicts": 50,
+  "resolutions": 0,
+  "attempts": 200,
+  "unavailable_retries": 0,
+  "observed_conflict_rate": 0.2,
+  "attempts_per_land": 1,
+  "max_attempts": 1,
+  "attempts_histogram": {
+    "1": 200
+  },
+  "batch_size_mean": 30.97,
+  "batch_size_max": 45,
+  "batch_size_histogram": {
+    "10": 9,
+    "15": 24,
+    "16": 9,
+    "34": 30,
+    "35": 82,
+    "45": 37,
+    "5": 9
+  },
+  "duration_seconds": 1.491239589,
+  "lands_per_minute": 8046.99666540304,
+  "p50_ms": 295.693327,
+  "p95_ms": 322.332021,
+  "p99_ms": 383.544978,
+  "failed_p95_ms": 378.892797,
+  "rpcs": {
+    "commit_files": {
+      "calls": 250,
+      "failed": 0,
+      "p50_ms": 79.011241,
+      "p95_ms": 115.602743,
+      "p99_ms": 119.896265
+    },
+    "land": {
+      "calls": 250,
+      "failed": 50,
+      "p50_ms": 214.898967,
+      "p95_ms": 266.303367,
+      "p99_ms": 271.374944
+    }
+  },
+  "failure_classes": {
+    "land: rpc error: code = FailedPrecondition desc = landing commit: rebase: commit \"\u003coid\u003e\": there are conflicting files": 50
+  },
+  "errors": [
+    "land: rpc error: code = FailedPrecondition desc = landing commit: rebase: commit \"103ea9afe6c46d7e2edbaba6d01bb5d222dcf22b\": there are conflicting files"
+  ]
+}

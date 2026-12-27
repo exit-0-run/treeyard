@@ -5,6 +5,54 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 
 ## [Unreleased]
 
+### Added
+- The conflict resolver. `[merge.resolver]` names an outside program that merges the files a `land`
+  leaves in conflict after the drivers; a land asks for it with `resolve_conflicts: true` (HTTP, CLI, and
+  `land` of the agent, full and native MCP sets). The request and answer are protocol v1 of gitai's
+  resolver (JSON on stdin and stdout), so a resolver written for it runs unchanged. A file marked
+  `origin: "rule"` lands at once; anything else lands only after `verify` passed on the exact tree
+  that goes to main, and is otherwise a `proposal` on the conflict (`resolve` `take: "proposal"`,
+  native `resolve: {"path": "proposal"}`). Files outside `paths_allow`, inside `paths_deny`, binary or
+  over `max_file_bytes` are never sent. A landed resolution shows in the commit trailers
+  `TreeYard-Resolved-By` and `TreeYard-Resolved-Path`, in the audit row and in the event `resolved`.
+  An `undo` sent with the same `land` does not cover the resolver's answer. The resolver and `verify` are
+  killed with their process group at the timeout (so is every `[landing] test` and land test command).
+  Off by default. Examples: `examples/resolvers/union.py`, `claude.py`. docs/coordination.md (d2),
+  `tests/resolver.rs`.
+- Token expiry. `treeyard token create --expires 30d` (or a date `2027-03-01`; API `expires_s`,
+  `expires_at`). After its end a token answers 401 `token expired`, and the refusal is in the audit
+  log. `token list` shows `expires` and `state` (`active`, `expired`, `revoked`). `treeyard token rotate
+  <id>` (operation `token_rotate`) gives a new secret with the same name, globs and ops and revokes the
+  old token. A server whose tokens have all expired stays closed.
+- Operation scopes. `treeyard token create --ops read,change` (API `ops`) limits a token to the named
+  operations and groups of the API reference; any other call is 403 with an audit row. Git follows it (a
+  fetch needs `read`, a push needs `land`), and so does `GET /api/events` (`events`). Token calls stay
+  admin only. Tokens without the two fields work as before; an older data directory gets the two
+  columns when it is opened. docs/access.md, `tests/iam.rs`.
+- TLS. `treeyard serve --tls-cert PEM --tls-key PEM` (or `TREEYARD_TLS_CERT`, `TREEYARD_TLS_KEY`) serves the
+  API, MCP, the event stream and git over HTTPS on the one port (rustls with ring, no OpenSSL). Only one
+  of the two flags, or a file that does not fit, stops the start. Clients take `https://` URLs;
+  `TREEYARD_CA_FILE` makes `treeyard call`, `mcp`, the workspace commands and `connect` trust a private CA
+  (git: `GIT_SSL_CAINFO`). No flag turns certificate verification off. Breaking: a server with tokens on an
+  address beyond loopback without TLS no longer starts; `serve --plaintext-ok` allows it (with a warning). docs/install.md ("TLS"), `tests/tls.rs`.
+- `bench/landbench.sh --arms plain,union,resolver,full`: `union` sets the merge driver `union` on the
+  shared file, so the planned conflicts land too; `resolver` does the same merge through
+  `examples/resolvers/union.py` (`landbench --resolve-conflicts`); `full` is `union` with
+  `TREEYARD_SYNCHRONOUS=FULL`, a new environment variable of the server that makes SQLite sync its WAL at
+  every commit (default `NORMAL`, as before).
+- `[coordination] land_retest_disjoint = false`: a passed land test stands when main moved since the test
+  only in files the change does not touch (reply `retest_skipped`, `tested.landed_on`). Default: every
+  move of main asks for a new test, as before.
+- The task planner. `treeyard plan TASKS [--agents N] [--save] [--order symbols|files|refactors]`
+  (operations `plan`, `plan_status`) reads a task list in plain text and says which tasks run at once
+  and which come one after another. The files of a task are guessed from its words with the symbol and
+  search indexes (no model, no network); two tasks that share a guessed source file are put in order
+  (`--order symbols`: only when they name the same function), a refactor first. With a saved plan, `open_change` and
+  the native `start` take `task`: the change opens on main, or on top of the open change of the task
+  before it (`built_on`), or the reply is `status: wait`. A change keeps its `task`. `bench/plan_guess.py` checks the guessed files against the reference patches of a bench/t2 set;
+  `bench/plan_gate/README.md` has the rules and the result of the gate with three Claude Code agents on a small
+  Rust command-line tool (worktrees with a merge at the end against TreeYard with the plan). docs/plan.md, `tests/plan.rs`.
+
 ## [0.2.0] - 2026-11-22
 
 Everything since 0.1.3: `treeyard connect` and the agent tool set, the bridge's `checkout`, the

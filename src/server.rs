@@ -136,7 +136,7 @@ async fn run(
     };
     let run = move || {
         let _permit = permit;
-        let caller = repo.auth.authenticate(token.as_deref())?;
+        let caller = repo.authenticate(token.as_deref(), &op)?;
         rpc::call_as(&repo, &caller, &op, params)
     };
     match tokio::task::spawn_blocking(run).await {
@@ -185,7 +185,7 @@ async fn mcp_http(
     let token = token_of(&headers);
     let run = move || -> Result<Option<Value>> {
         let _permit = permit;
-        let caller = repo.auth.authenticate(token.as_deref())?;
+        let caller = repo.authenticate(token.as_deref(), "mcp")?;
         let mut call = |op: &str, args: Value| rpc::call_as(&repo, &caller, op, args);
         Ok(match msg {
             Value::Array(batch) => {
@@ -238,8 +238,16 @@ async fn events(
 ) -> axum::response::Response {
     use axum::response::IntoResponse;
     let token = token_of(&headers);
-    if let Err(e) = repo.auth.authenticate(token.as_deref()) {
-        return (status_of(&e), Json(json!({"error": format!("{e:#}")}))).into_response();
+    let r = repo.clone();
+    let caller = tokio::task::spawn_blocking(move || {
+        let c = r.authenticate(token.as_deref(), "events")?;
+        c.require_op("events")?;
+        Ok::<_, anyhow::Error>(c)
+    });
+    match caller.await {
+        Ok(Ok(_)) => {}
+        Ok(Err(e)) => return (status_of(&e), Json(json!({"error": format!("{e:#}")}))).into_response(),
+        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
     }
     event_stream(repo, headers, q).into_response()
 }
@@ -299,8 +307,26 @@ pub struct ServeOptions {
     /// Allow a non-loopback address while no API token exists (anyone on the network could
     /// read the repo and push to main).
     pub insecure_open: bool,
+    /// Allow plain HTTP on a non-loopback address while API tokens exist (they travel in clear
+    /// text; meant for a server behind a TLS proxy on another host or a private network).
+    pub plaintext_ok: bool,
     /// Write the bound port to this file once the server listens (for `--addr ...:0`).
     pub port_file: Option<std::path::PathBuf>,
+    /// Serve HTTPS with this certificate chain and private key (PEM files); `None`: plain HTTP.
+    pub tls: Option<(std::path::PathBuf, std::path::PathBuf)>,
+}
+
+/// The TLS files of `serve` from its two flags: both, or neither.
+pub fn tls_files(
+    cert: Option<std::path::PathBuf>,
+    key: Option<std::path::PathBuf>,
+) -> Result<Option<(std::path::PathBuf, std::path::PathBuf)>> {
+    match (cert, key) {
+        (Some(c), Some(k)) => Ok(Some((c, k))),
+        (None, None) => Ok(None),
+        (Some(_), None) => anyhow::bail!("--tls-cert needs --tls-key (the certificate's private key, PEM)"),
+        (None, Some(_)) => anyhow::bail!("--tls-key needs --tls-cert (the certificate chain, PEM)"),
+    }
 }
 
 /// Refuses to serve an open server (no tokens) on an address other machines can reach.
@@ -312,6 +338,18 @@ pub fn check_bind(repo: &Repo, addr: &str, insecure_open: bool) -> Result<()> {
         "refusing to serve {addr} without auth: there are no API tokens, so anyone who reaches \
          the port could read the repo and land on main. Create one with `treeyard token create \
          --data DIR --name admin --admin`, bind 127.0.0.1, or pass --insecure-open"
+    )
+}
+
+/// Refuses to serve tokens over plain HTTP on an address other machines can reach.
+pub fn check_plaintext(repo: &Repo, addr: &str, tls: bool, plaintext_ok: bool) -> Result<()> {
+    if tls || plaintext_ok || crate::safety::is_loopback(addr) || !repo.auth.enabled()? {
+        return Ok(());
+    }
+    anyhow::bail!(
+        "refusing to serve {addr} over plain HTTP: this address is not loopback and the API tokens \
+         would travel in clear text. Pass --tls-cert and --tls-key, bind 127.0.0.1 behind a TLS proxy, \
+         or pass --plaintext-ok"
     )
 }
 
@@ -346,6 +384,13 @@ pub async fn serve(repo: Arc<Repo>, addr: &str) -> Result<()> {
 
 pub async fn serve_with(repo: Arc<Repo>, addr: &str, opts: ServeOptions) -> Result<()> {
     check_bind(&repo, addr, opts.insecure_open)?;
+    check_plaintext(&repo, addr, opts.tls.is_some(), opts.plaintext_ok)?;
+    // A wrong certificate or key stops the server before it listens.
+    let tls = match &opts.tls {
+        Some((cert, key)) => Some(crate::tls::server_config(cert, key)?),
+        None => None,
+    };
+    let scheme = if tls.is_some() { "https" } else { "http" };
     let listener = tokio::net::TcpListener::bind(addr).await?;
     let at = listener.local_addr()?;
     if let Some(f) = &opts.port_file {
@@ -353,8 +398,14 @@ pub async fn serve_with(repo: Arc<Repo>, addr: &str, opts: ServeOptions) -> Resu
         std::fs::write(&tmp, format!("{}\n", at.port()))?;
         std::fs::rename(&tmp, f)?;
     }
+    if tls.is_none() && !crate::safety::is_loopback(addr) && repo.auth.enabled()? {
+        eprintln!(
+            "treeyard: WARNING: tokens travel in clear text on {at}: this address is not loopback and TLS is off \
+             (--plaintext-ok). End TLS at a proxy in front of the server, or pass --tls-cert and --tls-key."
+        );
+    }
     eprintln!(
-        "treeyard listening on http://{at} (API /api/<op>, events /api/events, MCP /mcp, git clone http://{at}/git)"
+        "treeyard listening on {scheme}://{at} (API /api/<op>, events /api/events, MCP /mcp, git clone {scheme}://{at}/git)"
     );
     if landing::spawn_worker(repo.clone()).is_some() {
         eprintln!("treeyard landing worker started");
@@ -365,6 +416,10 @@ pub async fn serve_with(repo: Arc<Repo>, addr: &str, opts: ServeOptions) -> Resu
     if !repo.auth.enabled()? {
         eprintln!("treeyard: no API tokens yet, so the server is open; `treeyard token create` turns auth on");
     }
-    axum::serve(listener, router_with(repo, opts.limits)).await?;
+    let app = router_with(repo, opts.limits);
+    match tls {
+        Some(cfg) => axum::serve(crate::tls::TlsListener::new(listener, cfg)?, app).await?,
+        None => axum::serve(listener, app).await?,
+    }
     Ok(())
 }

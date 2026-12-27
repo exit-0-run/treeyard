@@ -220,6 +220,10 @@ pub fn run(url: &str, agent: Option<String>, set: ToolSet) -> Result<()> {
             let mut prepare = || -> Result<Option<Value>> {
                 let rb = client::call(url, "rebase", json!({"change": c}))?;
                 if rb["conflicted"] == true {
+                    // The resolver verifies the merged tree on the server; that land needs no proof.
+                    if args["resolve_conflicts"] == true {
+                        return Ok(Some(client::call(url, "land", args.clone())?));
+                    }
                     return Ok(Some(json!({"status": "conflict", "change": rb})));
                 }
                 workspace::checkout(url, &c, &dir)?;

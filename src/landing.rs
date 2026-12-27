@@ -13,6 +13,7 @@
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
@@ -166,13 +167,18 @@ pub fn run_cmd(cmd: &str, dir: &Path, timeout: Duration, env: &[(&str, &str)]) -
         .stdin(Stdio::null())
         .stdout(file.try_clone()?)
         .stderr(file)
+        .process_group(0)
         .spawn()
         .with_context(|| format!("starting {cmd:?}"))?;
+    let pid = child.id() as i32;
     let status = loop {
         if let Some(s) = child.try_wait()? {
             break Some(s);
         }
         if started.elapsed() > timeout {
+            // The whole group: `sh` alone would leave the test runner and its children behind.
+            // SAFETY: kill has no memory preconditions; the group is the child's own.
+            unsafe { libc::kill(-pid, libc::SIGKILL) };
             let _ = child.kill();
             let _ = child.wait();
             break None;
@@ -189,32 +195,50 @@ pub fn run_cmd(cmd: &str, dir: &Path, timeout: Duration, env: &[(&str, &str)]) -
     Ok(Outcome { ok: status.is_some_and(|s| s.success()), output, seconds: started.elapsed().as_secs_f64() })
 }
 
-/// Materializes changeset `cs` and runs the repo's test command on it.
-fn test(repo: &Repo, cs: &str) -> Result<Outcome> {
+/// Runs `cmd` on tree `m` in a test directory of the repo: a kept one per slot with `landing.warm`
+/// (only changed files are written), else a fresh copy named after `key`, removed afterwards.
+/// The repo lock is held only while the directory is written.
+pub fn run_tree(
+    repo: &Repo,
+    m: &Manifest,
+    key: &str,
+    cmd: &str,
+    timeout: Duration,
+    env: &[(&str, &str)],
+) -> Result<Outcome> {
     let slot = Slot::take(repo.with(|r| Ok(r.scratch()))?);
-    let (dir, cmd, timeout, warm) = repo.with(|r| {
-        let cmd = r.cfg.landing.test.clone().context("landing.test is not set in treeyard.toml")?;
-        let m = r.manifest(cs)?;
+    let (dir, warm) = repo.with(|r| {
         let warm = r.cfg.landing.warm;
         let dir = if warm {
             let dir = r.scratch().join(format!("test-slot-{}", slot.1));
-            materialize_warm(r, &m, &dir, &dir.with_extension("state.json"))?;
+            materialize_warm(r, m, &dir, &dir.with_extension("state.json"))?;
             dir
         } else {
-            let dir = r.scratch().join(format!("test-{}-{:08x}", &cs[..12], rand::random::<u32>()));
+            let dir = r.scratch().join(format!("test-{key}-{:08x}", rand::random::<u32>()));
             std::fs::create_dir_all(&dir)?;
-            materialize(r, &m, &dir)?;
+            materialize(r, m, &dir)?;
             dir
         };
-        Ok((dir, cmd, Duration::from_secs(r.cfg.landing.timeout_s), warm))
+        Ok((dir, warm))
     })?;
-    let started = std::time::Instant::now();
     let slot_s = slot.1.to_string();
-    let out = run_cmd(&cmd, &dir, timeout, &[("TREEYARD_CHANGESET", cs), ("TREEYARD_TEST_SLOT", &slot_s)]);
+    let mut env: Vec<(&str, &str)> = env.to_vec();
+    env.push(("TREEYARD_TEST_SLOT", &slot_s));
+    let out = run_cmd(cmd, &dir, timeout, &env);
     if !warm {
         let _ = std::fs::remove_dir_all(&dir);
     }
-    drop(slot);
+    out
+}
+
+/// Materializes changeset `cs` and runs the repo's test command on it.
+fn test(repo: &Repo, cs: &str) -> Result<Outcome> {
+    let (m, cmd, timeout) = repo.with(|r| {
+        let cmd = r.cfg.landing.test.clone().context("landing.test is not set in treeyard.toml")?;
+        Ok((r.manifest(cs)?, cmd, Duration::from_secs(r.cfg.landing.timeout_s)))
+    })?;
+    let started = std::time::Instant::now();
+    let out = run_tree(repo, &m, &cs[..12], &cmd, timeout, &[("TREEYARD_CHANGESET", cs)]);
     // One event per test run, so a slow landing loop shows where its time goes.
     let (ok, seconds) = match &out {
         Ok(o) => (Some(o.ok), o.seconds),

@@ -17,9 +17,19 @@ const SAFE_TO_REPEAT: &[&str] = &[
     "change", "changes", "reviews", "queue", "config", "tools", "events", "land",
 ];
 
-fn agent() -> &'static ureq::Agent {
-    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
-    AGENT.get_or_init(|| ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(5)).build())
+/// The shared agent. With `TREEYARD_CA_FILE` it trusts that file for HTTPS; a file that cannot be
+/// used is an error for every call, never a silent fallback.
+fn agent() -> Result<&'static ureq::Agent> {
+    static AGENT: OnceLock<std::result::Result<ureq::Agent, String>> = OnceLock::new();
+    let a = AGENT.get_or_init(|| {
+        crate::tls::agent_builder()
+            .map(|b| b.timeout_connect(Duration::from_secs(5)).build())
+            .map_err(|e| format!("{e:#}"))
+    });
+    match a {
+        Ok(a) => Ok(a),
+        Err(e) => bail!("{e}"),
+    }
 }
 
 /// A number in [0, 1) that differs between threads and calls (no RNG crate needed).
@@ -47,7 +57,11 @@ enum Try {
 }
 
 fn once(endpoint: &str, url: &str, token: Option<&str>, op: &str, params: &Value) -> Try {
-    let mut req = agent().post(endpoint);
+    let agent = match agent() {
+        Ok(a) => a,
+        Err(e) => return Try::Done(Err(e)),
+    };
+    let mut req = agent.post(endpoint);
     if let Some(t) = token {
         req = req.set("Authorization", &format!("Bearer {t}"));
     }

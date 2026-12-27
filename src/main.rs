@@ -52,12 +52,22 @@ enum Cmd {
         /// Serve a non-loopback address although no API token exists (anyone could write).
         #[arg(long)]
         insecure_open: bool,
+        /// Serve plain HTTP on a non-loopback address although API tokens exist (they travel in
+        /// clear text). Without it such a server needs --tls-cert and --tls-key.
+        #[arg(long)]
+        plaintext_ok: bool,
         /// API calls that may run at once; more get `503 busy` (clients retry).
         #[arg(long, default_value_t = server::MAX_INFLIGHT)]
         max_inflight: usize,
         /// Write the bound port to this file once listening (useful with port 0).
         #[arg(long)]
         port_file: Option<PathBuf>,
+        /// Serve HTTPS: the certificate chain (PEM). Needs --tls-key.
+        #[arg(long, env = "TREEYARD_TLS_CERT")]
+        tls_cert: Option<PathBuf>,
+        /// The certificate's private key (PEM). Needs --tls-cert.
+        #[arg(long, env = "TREEYARD_TLS_KEY")]
+        tls_key: Option<PathBuf>,
     },
     /// MCP server on stdio that forwards tool calls to a running treeyard.
     Mcp {
@@ -235,6 +245,31 @@ enum Cmd {
         #[arg(long, env = "TREEYARD_URL", default_value = DEFAULT_URL)]
         url: String,
     },
+    /// Plan a task list before agents start: which tasks run at once, which one after another,
+    /// and the files each will probably touch (docs/plan.md). Without TASKS: the saved plan and
+    /// the state of its tasks.
+    Plan {
+        /// A file with one task per list item or paragraph; `-` reads stdin.
+        tasks: Option<PathBuf>,
+        /// Number of agents: each task gets one (agent-1 ...).
+        #[arg(long, default_value_t = 0)]
+        agents: usize,
+        /// Keep the plan on the server: an agent that starts with `task` follows it.
+        #[arg(long)]
+        save: bool,
+        /// What puts two tasks in order: `files` (any shared source file), `symbols` (a function
+        /// both name; refactors first) or `refactors` (only refactors first).
+        #[arg(long, default_value = "files")]
+        order: String,
+        /// Print the whole reply as JSON.
+        #[arg(long, conflicts_with = "after_json")]
+        json: bool,
+        /// Print only {"after": {TASK: [TASK, ...]}} (the plan file of bench/t2 `run --plan`).
+        #[arg(long)]
+        after_json: bool,
+        #[arg(long, env = "TREEYARD_URL", default_value = DEFAULT_URL)]
+        url: String,
+    },
     /// Call one operation, e.g. `treeyard call read '{"path":"README.md"}'`.
     Call {
         op: String,
@@ -355,10 +390,25 @@ enum TokenCmd {
         /// Path globs this token may write (repeat it); none = read-only.
         #[arg(long = "write")]
         write: Vec<String>,
+        /// When the token stops working: 30d, 12h, 45m or a date 2027-03-01 (UTC). Default: never.
+        #[arg(long)]
+        expires: Option<String>,
+        /// Operations and groups the token may call (repeat it or separate with commas), e.g.
+        /// read,change or queue_run. Default: every operation its globs allow.
+        #[arg(long = "ops")]
+        ops: Vec<String>,
     },
+    /// List tokens with expiry, operation scope and state (active, expired, revoked).
     List,
     Revoke {
         id: String,
+    },
+    /// Replace a token: same name, globs and ops, a new secret (printed once); the old one is revoked.
+    Rotate {
+        id: String,
+        /// The new token's expiry; default: the old token's lifetime again from now.
+        #[arg(long)]
+        expires: Option<String>,
     },
 }
 
@@ -691,9 +741,17 @@ fn main() -> Result<()> {
                 repo.with(|r| r.audit_add(rec))
             };
             match cmd {
-                TokenCmd::Create { name, admin, read, write } => {
+                TokenCmd::Create { name, admin, read, write, expires, ops } => {
                     let read = if read.is_empty() { vec!["**".to_string()] } else { read };
-                    let (id, token) = repo.auth.create(&name, admin, &read, &write)?;
+                    let now = treeyard::repo::now();
+                    let grant = treeyard::auth::Grant {
+                        admin,
+                        read,
+                        write,
+                        expires: expires.map(|e| treeyard::auth::parse_expires(&e, now)).transpose()?,
+                        ops: (!ops.is_empty()).then_some(ops),
+                    };
+                    let (id, token) = repo.auth.create(&name, &grant)?;
                     audit("token_create", format!("token {id} ({name})"))?;
                     eprintln!("token {id} for {name}: store it now (it is shown once), e.g. in TREEYARD_TOKEN");
                     println!("{token}");
@@ -706,12 +764,27 @@ fn main() -> Result<()> {
                     audit("token_revoke", format!("token {id}"))?;
                     println!("revoked {id}");
                 }
+                TokenCmd::Rotate { id, expires } => {
+                    let now = treeyard::repo::now();
+                    let expires = expires.map(|e| treeyard::auth::parse_expires(&e, now)).transpose()?;
+                    let (new_id, token, name) = repo.auth.rotate(&id, expires)?;
+                    audit("token_rotate", format!("token {new_id} ({name}) replaces {id}"))?;
+                    eprintln!("token {new_id} for {name} replaces {id} (revoked): store it now, it is shown once");
+                    println!("{token}");
+                }
             }
         }
-        Cmd::Serve { data, addr, insecure_open, max_inflight, port_file } => {
+        Cmd::Serve { data, addr, insecure_open, plaintext_ok, max_inflight, port_file, tls_cert, tls_key } => {
+            let tls = server::tls_files(tls_cert, tls_key)?;
             let _lock = server::lock_data(&data)?;
             let repo = Arc::new(Repo::open(&data)?);
-            let opts = server::ServeOptions { limits: server::Limits::new(max_inflight), insecure_open, port_file };
+            let opts = server::ServeOptions {
+                limits: server::Limits::new(max_inflight),
+                insecure_open,
+                plaintext_ok,
+                port_file,
+                tls,
+            };
             tokio::runtime::Runtime::new()?.block_on(server::serve_with(repo, &addr, opts))?;
         }
         Cmd::Replay { src, from, to, agents, limit, seed, data, no_git_check, stacked, config, intents, wave_base } => {
@@ -823,6 +896,31 @@ fn main() -> Result<()> {
                 None => treeyard::workspace::checkout_dir(&change)?,
             };
             print(&treeyard::workspace::checkout(&url, &change, &dir)?)?;
+        }
+        Cmd::Plan { tasks, agents, save, order, json, after_json, url } => {
+            let v = match tasks {
+                Some(path) => {
+                    let text = if path.as_os_str() == "-" {
+                        std::io::read_to_string(std::io::stdin())?
+                    } else {
+                        std::fs::read_to_string(&path).with_context(|| format!("cannot read {}", path.display()))?
+                    };
+                    client::call(&url, "plan", json!({"text": text, "agents": agents, "save": save, "order": order}))?
+                }
+                None => client::call(&url, "plan_status", json!({}))?,
+            };
+            if after_json {
+                print(&v["after_json"])?;
+            } else if json {
+                print(&v)?;
+            } else if v["tasks"].is_array() {
+                print!("{}", treeyard::plan::render(&v));
+                if v["saved"] == true {
+                    println!("saved: an agent starts its task with start (or open_change) task = <id>");
+                }
+            } else {
+                println!("{}", v["note"].as_str().unwrap_or("no plan saved"));
+            }
         }
         Cmd::Call { op, params, url } => {
             let params: Value = match params {

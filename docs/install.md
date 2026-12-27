@@ -60,6 +60,54 @@ cp target/release/treeyard ~/.local/bin/
 Rust 2024 edition (rustc 1.85 or newer; this repo builds with 1.99.1). `make check` runs format,
 clippy and all tests.
 
+## TLS
+
+A server that listens beyond loopback should speak HTTPS: tokens travel in the `Authorization` header.
+`treeyard serve` takes a certificate chain and its private key (PEM) and then serves the API, MCP, the
+event stream and git on the same port over TLS. Without the two flags it serves plain HTTP; with tokens on an address beyond loopback it then refuses
+to start unless `--plaintext-ok` is passed (for a TLS proxy on another host).
+
+```text
+treeyard serve --data D --addr 0.0.0.0:7420 --tls-cert /etc/treeyard/cert.pem --tls-key /etc/treeyard/key.pem
+# or: TREEYARD_TLS_CERT=... TREEYARD_TLS_KEY=... treeyard serve --data D --addr 0.0.0.0:7420
+```
+
+Only one of the two, a file that is not PEM, or a key that does not belong to the certificate stops
+the server at start. The certificate is read once: after renewing it, restart the server.
+
+With a certificate from a public CA, clients need nothing. With your own CA (or a self-signed
+certificate), give clients the CA file:
+
+```text
+# a self-signed certificate for one host, valid a year (OpenSSL 1.1.1 or newer)
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
+  -keyout key.pem -out cert.pem -subj "/CN=treeyard.internal" \
+  -addext "subjectAltName=DNS:treeyard.internal,IP:10.0.0.5" \
+  -addext "basicConstraints=critical,CA:FALSE"
+
+export TREEYARD_CA_FILE=/etc/treeyard/cert.pem          # treeyard call, mcp, workspace, connect
+treeyard call status '{}' --url https://treeyard.internal:7420
+GIT_SSL_CAINFO=/etc/treeyard/cert.pem git clone https://x:$TREEYARD_TOKEN@treeyard.internal:7420/git
+```
+
+`TREEYARD_CA_FILE` replaces the public roots for TreeYard's clients: they then trust only the
+certificates in that file. A file that cannot be read is an error. No flag turns certificate
+verification off. The name in the URL must be one the certificate names (`subjectAltName`). A
+self-signed certificate must not be marked as a CA (`CA:FALSE` above; OpenSSL's default is `CA:TRUE`),
+or TreeYard's clients refuse it (`CaUsedAsEndEntity`).
+
+The other way is to end TLS at a reverse proxy on the same machine and keep TreeYard on loopback. With
+[Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy), which gets and renews a public
+certificate by itself, the whole Caddyfile is:
+
+```text
+treeyard.example.com
+reverse_proxy 127.0.0.1:7420
+```
+
+TLS is rustls with the ring provider, built into the binary: no OpenSSL at build or run time. TLS 1.2
+and 1.3, HTTP/1.1. A handshake that takes more than 10 s is dropped. Tests: `cargo test --test tls`.
+
 ## Checked on 2026-10-18
 
 - `sh scripts/dist.sh` on the macOS arm64 machine built all three archives (about 50 s with warm

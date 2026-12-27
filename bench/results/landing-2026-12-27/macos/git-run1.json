@@ -1,0 +1,23 @@
+{
+ "agents": 50,
+ "attempts_per_land": 63.0,
+ "changes": 65,
+ "changes_per_agent": 5,
+ "conflict_rate": 0.2,
+ "conflicts": 3,
+ "duration_seconds": 65.83,
+ "failed": 49,
+ "failure_kinds": [
+  "gave up after 20 attempts",
+  "merge conflict"
+ ],
+ "landed": 16,
+ "lands_per_minute": 15.0,
+ "max_attempts": 20,
+ "mode": "git",
+ "p50_ms": 1862.1,
+ "p95_ms": 35182.5,
+ "p99_ms": 35182.5,
+ "agent_errors_count": 37,
+ "arm": "plain git"
+}

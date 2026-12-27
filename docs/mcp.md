@@ -300,7 +300,7 @@ tests a real directory with its own tools, and TreeYard only receives the result
 
 | Tool | Does |
 |---|---|
-| `start {intent, paths?}` | opens the agent's change and writes a full checkout of it to a directory of its own (reply: `id`, `dir`, `files`, intent `overlaps`). The directory is the one `checkout` would use, under `$TMPDIR`. |
+| `start {intent, paths?}` or `start {task}` | with `task` (an id of the saved plan, [plan.md](plan.md)): waits for the tasks before it, may answer `status: wait` (call again), and may open the change on top of an open change (`built_on`). Otherwise: opens the agent's change and writes a full checkout of it to a directory of its own (reply: `id`, `dir`, `files`, intent `overlaps`). The directory is the one `checkout` would use, under `$TMPDIR`. |
 | `sync {change, rebase?}` | sends what changed in `dir` since the last write or sync into the change, through `apply`. The reply is `apply`'s in the agent view: `collisions`, `overlaps`, `undoes` (with `contributed`), plus `sent`, `deleted`, and `main_moved_in` when work landed in files the change edits. `rebase: true` then rebases onto main and rewrites `dir`. |
 | `land {change, undo?, reason?}` | syncs, lands with the usual semantics (held on `undoes`, `undo` + `reason` overrides), and rewrites `dir`. |
 | `change`, `diff` | as in the agent set. |
@@ -332,6 +332,12 @@ How it works:
   `decide` (path, kind, what each side did), and `land` answers `refused` until the agent passes
   `resolve: {"path": "mine" | "main"}` on `land` or `sync` (`mine` = the file as it is in `dir`,
   absent = deleted; `main` = main's side).
+- `land` takes `resolve_conflicts: true`: on a conflict the server asks the repository's conflict
+  resolver (`[merge.resolver]`, docs/coordination.md). When it lands, the reply has `resolved_paths` and
+  `resolver`. When it does not, `proposed` lists the files it proposes with the reason (and the end of
+  a failed verification); `resolve: {"path": "proposal"}` on the next `land` or `sync` takes one, and
+  `dir` then holds it. The agent and full sets have the same parameter on `land`, and `resolve` with
+  `take: "proposal"`.
 - When `dir` is older than the change's head (a rewrite after a conflict failed, or the change was
   rebased elsewhere), its copy of a conflicted file is never sent as the resolution: the copy goes to
   `<dir>.native-stale/`, `dir` gets the conflict with markers, and the reply lists
@@ -374,6 +380,11 @@ With a land test the server lands a change only when the test passed on exactly 
   600) in the server's `treeyard.toml`; `treeyard connect --land-test CMD` writes it. The server is the
   one place every client goes through, so the gate holds for every bridge and every agent. The `change`
   reply carries `land_test: {command, timeout_s}` so the bridge knows.
+- **Main moved in other files.** By default any move of main after the test asks for a new test
+  (`main_moved`). With `land_retest_disjoint = false` in `[coordination]` the proof stands when main moved
+  only in files the change does not touch: the land rebases and goes on, the reply has `retest_skipped`
+  and the change's `tested` has `landed_on`. Main as a whole was then not tested with this change, so two
+  changes in different files that only fail together can both land.
 - **What the bridge does on `land`.** Native set: it syncs, rebases the change onto main, rewrites `dir`
   to exactly that tree, runs `sh -c CMD` in `dir` (own process group, killed at the timeout, output to
   `<dir>.land-test.log` beside it), and lands with `tested: {command, main, head}`. API set (`--tools

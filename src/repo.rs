@@ -23,6 +23,8 @@ use crate::undoes::Undo;
 use crate::{drivers, landing};
 
 const TEXT_LIMIT: usize = 256 * 1024;
+/// Largest proposed file a change view carries as text without `full`.
+const PROPOSAL_TEXT: usize = 32 * 1024;
 
 pub fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
@@ -70,6 +72,9 @@ pub struct Repo {
     pub events: Events,
     /// API tokens (own SQLite connection: a token check never waits for the repo lock).
     pub auth: crate::auth::Auth,
+    /// Held by a land while it works with the conflict resolver (`resolver::land`): resolving
+    /// lands take turns, because each one that lands would send the others back to their start.
+    pub(crate) resolving: Mutex<()>,
 }
 
 pub struct Inner {
@@ -79,7 +84,7 @@ pub struct Inner {
     pub cfg: Config,
     drivers: Drivers,
     mergiraf: Option<String>,
-    data: PathBuf,
+    pub(crate) data: PathBuf,
     manifests: ManifestCache,
     /// Whether `manifest` may read a git tree after `MANIFEST_WALK` steps (tests turn it off
     /// to compare with a full replay).
@@ -284,7 +289,7 @@ impl Repo {
             inner.odb.update_ref(crate::attach::NOTES_REF, &notes)?;
         }
         let auth = crate::auth::Auth::open(&db)?;
-        Ok(Self { inner: Mutex::new(inner), git_dir, events: Events::default(), auth })
+        Ok(Self { inner: Mutex::new(inner), git_dir, events: Events::default(), auth, resolving: Mutex::new(()) })
     }
 
     /// The export repo (bare git dir). Read it without the lock; write only through `Inner`.
@@ -294,6 +299,28 @@ impl Repo {
 
     pub fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The caller for a bearer token (`Auth::authenticate`). A refusal because the token expired
+    /// is written to the audit log, with `op` as the call that was tried.
+    pub fn authenticate(&self, token: Option<&str>, op: &str) -> Result<crate::auth::Caller> {
+        let out = self.auth.authenticate(token);
+        if let Err(e) = &out
+            && let Some((id, name)) = e.downcast_ref::<crate::auth::Unauthorized>().and_then(|u| u.expired.clone())
+        {
+            let rec = crate::audit::Record {
+                actor: name,
+                token: Some(id),
+                op: op.to_string(),
+                status: "denied".into(),
+                detail: Some("token expired".into()),
+                ..Default::default()
+            };
+            if let Err(e) = self.with(|r| r.audit_add(rec)) {
+                eprintln!("treeyard: audit write failed for an expired token: {e:#}");
+            }
+        }
+        out
     }
 
     /// Runs `f` under the repo lock, then publishes the events it produced (none if it failed).
@@ -467,6 +494,7 @@ impl Inner {
             intent: ch.intent.clone(),
             message,
             time: now(),
+            resolved: ch.resolved.clone(),
         }
     }
 
@@ -520,6 +548,8 @@ impl Inner {
             undid: None,
             tested: None,
             reverts: None,
+            task: None,
+            resolved: None,
         };
         self.store.put_change(&ch)?;
         self.emit(
@@ -547,6 +577,28 @@ impl Inner {
         entries: Vec<(String, Option<Entry>)>,
         message: Option<String>,
     ) -> Result<()> {
+        self.set_entries_as(ch, entries, message, None)
+    }
+
+    /// `set_entries`; `resolver` names the conflict resolver when the entries are its answer (they
+    /// are then listed in `resolved`). A path written any other way leaves that list.
+    pub(crate) fn set_entries_as(
+        &mut self,
+        ch: &mut Change,
+        entries: Vec<(String, Option<Entry>)>,
+        message: Option<String>,
+        resolver: Option<&str>,
+    ) -> Result<()> {
+        let written: Vec<String> = entries.iter().map(|(p, _)| p.clone()).collect();
+        if let Some(r) = &mut ch.resolved {
+            r.paths.retain(|p| !written.contains(p));
+        }
+        if let Some(by) = resolver {
+            ch.resolved.get_or_insert_with(Default::default).add(by, &written);
+        }
+        if ch.resolved.as_ref().is_some_and(|r| r.paths.is_empty()) {
+            ch.resolved = None;
+        }
         let base_m = self.manifest(&ch.base)?;
         let mut changes = self.own_changes(ch)?;
         for (path, e) in entries {
@@ -765,6 +817,7 @@ impl Inner {
                             ours: new.clone(),
                             theirs: cur.clone(),
                             theirs_by: self.touches(&since, &ch.base, &e.path)?,
+                            proposal: None,
                         });
                         new = materialized;
                     }
@@ -871,14 +924,20 @@ impl Inner {
         let mut ch = self.open_change_mut(id)?;
         let c = ch.conflicts.iter().find(|c| c.path == path).cloned();
         let c = c.with_context(|| format!("change {id} has no conflict at {path}"))?;
+        let mut by = None;
         let entry = match take {
             "ours" => c.ours,
             "theirs" => c.theirs,
             "base" => c.base,
             "delete" => None,
-            other => bail!("take must be ours, theirs, base or delete, not {other:?}"),
+            "proposal" => {
+                let p = c.proposal.with_context(|| format!("the conflict at {path} has no proposal of a resolver"))?;
+                by = Some(p.resolver);
+                p.entry
+            }
+            other => bail!("take must be ours, theirs, base, delete or proposal, not {other:?}"),
         };
-        self.set_entries(&mut ch, vec![(path.to_string(), entry)], None)?;
+        self.set_entries_as(&mut ch, vec![(path.to_string(), entry)], None, by.as_deref())?;
         Ok(ch)
     }
 
@@ -977,11 +1036,17 @@ impl Inner {
     }
 
     pub(crate) fn rebase_onto(&mut self, ch: &mut Change, onto: &str) -> Result<RebaseReport> {
+        let keep = self.cfg.coordination.keep_conflicted;
+        self.rebase_onto_keep(ch, onto, keep)
+    }
+
+    /// `rebase_onto`; with `keep` a conflicted change rebases too (as `keep_conflicted` does).
+    pub(crate) fn rebase_onto_keep(&mut self, ch: &mut Change, onto: &str, keep: bool) -> Result<RebaseReport> {
         let mut report = RebaseReport::default();
         if ch.base == onto {
             return Ok(report);
         }
-        if !ch.conflicts.is_empty() && !self.cfg.coordination.keep_conflicted {
+        if !ch.conflicts.is_empty() && !keep {
             bail!("change {} has unresolved conflicts; resolve them before rebasing", ch.id);
         }
         // A kept conflict merges again from its own base and our side, never from the text
@@ -1037,6 +1102,7 @@ impl Inner {
                     ours: ours.clone(),
                     theirs: t.cloned(),
                     theirs_by,
+                    proposal: None,
                 });
             } else if let Some((whole, hunks)) = self.absorbed(b, ours.as_ref(), t, result.as_ref())? {
                 report.absorbed.push(json!({
@@ -1224,7 +1290,13 @@ impl Inner {
             return Ok(json!({"status": "untested", "change": id, "land_test": command,
                 "advice": format!("the proof is for command {:?}, the land test is {command:?}", t.command)}));
         }
-        if t.main != main || ch.base != main || t.head != ch.head {
+        // Main moved since the test, but only in files this change does not touch: the proof stands.
+        let apart = !self.cfg.coordination.land_retest_disjoint
+            && t.main != main
+            && ch.base == t.main
+            && t.head == ch.head
+            && self.moved_apart(&ch, &t.main, &main)?;
+        if !apart && (t.main != main || ch.base != main || t.head != ch.head) {
             let advice = if t.head != ch.head {
                 "the change moved after it was tested: test it again"
             } else {
@@ -1237,13 +1309,29 @@ impl Inner {
         let mut ch = self.open_change_mut(id)?;
         ch.tested = Some(Tested {
             command,
-            main,
+            main: t.main,
             head: t.head,
             ms: (t.seconds.unwrap_or(0.0).max(0.0) * 1000.0) as u64,
             time: now(),
+            landed_on: apart.then(|| main.clone()),
         });
         self.store.put_change(&ch)?;
-        self.land_undo(id, undo)
+        let mut v = self.land_undo(id, undo)?;
+        if apart {
+            v["retest_skipped"] = json!({"tested_main": ch.tested.as_ref().map(|t| t.main.clone()), "main": main,
+                "note": "main moved since the land test only in files this change does not touch; not tested again"});
+        }
+        Ok(v)
+    }
+
+    /// Whether `to` descends from `from` and differs from it only in paths `ch` does not edit.
+    fn moved_apart(&mut self, ch: &Change, from: &str, to: &str) -> Result<bool> {
+        if !self.is_ancestor(from, to)? {
+            return Ok(false);
+        }
+        let mine = self.own_changes(ch)?;
+        let (a, b) = (self.manifest(from)?, self.manifest(to)?);
+        Ok(crate::search::diff_manifests(&a, &b).iter().all(|(p, _)| !mine.contains_key(p)))
     }
 
     /// Rebases onto main when needed and moves main to the change's head. Conflicts come back
@@ -1569,6 +1657,7 @@ impl Inner {
                         ours: o.cloned(),
                         theirs: t.cloned(),
                         theirs_by: self.touches(&from, &ch.base, &path)?,
+                        proposal: None,
                     });
                     entries.push((path, materialized));
                 }
@@ -1726,6 +1815,8 @@ impl Inner {
                 undid: None,
                 tested: None,
                 reverts: None,
+                task: None,
+                resolved: None,
             };
             self.store.put_change(&ch)?;
             let out = self.land_direct(&id)?;
@@ -1859,6 +1950,9 @@ impl Inner {
                 "theirs": self.side_json(&c.theirs)?,
                 "theirs_by": c.theirs_by,
             });
+            if let Some(p) = &c.proposal {
+                v["proposal"] = self.proposal_json(p, full)?;
+            }
             let marked = match head.as_ref().and_then(|m| m.get(&c.path)).filter(|e| e.mode != MODE_GITLINK) {
                 Some(e) => as_text(&self.blob(&e.blob)?),
                 None => None,
@@ -1898,6 +1992,12 @@ impl Inner {
         if let Some(t) = &ch.tested {
             out["tested"] = json!(t);
         }
+        if let Some(t) = &ch.task {
+            out["task"] = json!(t);
+        }
+        if let Some(r) = &ch.resolved {
+            out["resolved"] = json!(r);
+        }
         if !ch.conflicts.is_empty() {
             out["resolve"] = json!(cv::help(&ch.id));
         }
@@ -1912,6 +2012,35 @@ impl Inner {
             ));
         }
         Ok(out)
+    }
+
+    /// A resolver's proposal for a conflicted path: who, why it did not land, the file (text up to
+    /// `PROPOSAL_TEXT`, or `TEXT_LIMIT` with `full`) and the end of a failed verification.
+    fn proposal_json(&mut self, p: &crate::model::Proposal, full: bool) -> Result<Value> {
+        let mut v = json!({
+            "resolver": p.resolver, "origin": p.origin, "reason": p.reason,
+            "action": if p.entry.is_some() { "write" } else { "delete" },
+            "take": "resolve with take = \"proposal\" writes it to the change; then land",
+        });
+        if let Some(e) = &p.entry {
+            v["blob"] = json!(e.blob);
+            v["mode"] = json!(format!("{:o}", e.mode));
+            let data = self.blob(&e.blob)?;
+            v["size"] = json!(data.len());
+            let limit = if full { TEXT_LIMIT } else { PROPOSAL_TEXT };
+            match as_text(&data) {
+                Some(t) if t.len() <= limit => v["content"] = json!(t),
+                Some(_) => v["content_cut"] = json!("read it with blobs, or call change with full = true"),
+                None => {}
+            }
+        }
+        if let Some(x) = &p.explanation {
+            v["explanation"] = json!(x);
+        }
+        if let Some(x) = &p.test_output {
+            v["test_output"] = json!(x);
+        }
+        Ok(v)
     }
 
     /// Blob id, mode and byte size of one side of a conflict.
@@ -2345,6 +2474,12 @@ fn commit_message(m: &Meta, changeset: &str) -> String {
     }
     if m.message.is_some() {
         s.push_str(&format!("TreeYard-Intent: {}\n", one_line(&m.intent)));
+    }
+    if let Some(r) = &m.resolved {
+        s.push_str(&format!("TreeYard-Resolved-By: {}\n", one_line(&r.by)));
+        for p in &r.paths {
+            s.push_str(&format!("TreeYard-Resolved-Path: {}\n", one_line(p)));
+        }
     }
     s
 }

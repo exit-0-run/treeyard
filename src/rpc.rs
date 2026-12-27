@@ -119,6 +119,32 @@ struct TokenCreate {
     read: Option<Vec<String>>,
     #[serde(default)]
     write: Vec<String>,
+    /// Seconds from now until the token expires.
+    expires_s: Option<i64>,
+    /// When the token expires, Unix seconds.
+    expires_at: Option<i64>,
+    /// Operations and groups the token may call; none: every one.
+    ops: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TokenRotate {
+    id: String,
+    expires_s: Option<i64>,
+    expires_at: Option<i64>,
+}
+
+/// The expiry of a token from `expires_s` (from now) or `expires_at` (Unix seconds).
+fn expiry(expires_s: Option<i64>, expires_at: Option<i64>) -> Result<Option<i64>> {
+    match (expires_s, expires_at) {
+        (Some(_), Some(_)) => bail!("give expires_s or expires_at, not both"),
+        (Some(s), None) if s <= 0 => bail!("expires_s must be above 0"),
+        (Some(s), None) => {
+            Ok(Some(crate::repo::now().checked_add(s).ok_or_else(|| anyhow!("expires_s is too large"))?))
+        }
+        (None, at) => Ok(at),
+    }
 }
 
 #[derive(Deserialize)]
@@ -155,7 +181,11 @@ struct Log {
 #[serde(deny_unknown_fields)]
 struct Open {
     agent: Option<String>,
+    /// Required unless `task` is given (the intent is then the task's text).
+    #[serde(default)]
     intent: String,
+    /// A task of the saved plan: the plan gives the base and the declared paths.
+    task: Option<String>,
     model: Option<String>,
     session: Option<String>,
     base: Option<String>,
@@ -251,6 +281,10 @@ struct LandP {
     reason: Option<String>,
     /// With `[coordination] land_test`: the proof that the test passed on this head and main.
     tested: Option<crate::repo::TestedProof>,
+    /// On a conflict the drivers left, ask the repository's resolver (`[merge.resolver]`).
+    /// `call_as` reads it from the raw parameters: such a land runs outside the repo lock.
+    #[allow(dead_code)]
+    resolve_conflicts: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -306,6 +340,12 @@ struct Blobs {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct PlanStatusP {
+    task: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Revert {
     changeset: String,
     agent: Option<String>,
@@ -333,6 +373,7 @@ const AUDITED: &[&str] = &[
     "rebase",
     "land",
     "abandon",
+    "plan",
     "checkpoint",
     "restore_change",
     "attach",
@@ -345,6 +386,7 @@ const AUDITED: &[&str] = &[
     "bisect",
     "token_create",
     "token_revoke",
+    "token_rotate",
     "assign",
     "claim",
     "apply_assigned",
@@ -358,6 +400,15 @@ pub fn call(repo: &Repo, op: &str, p: Value) -> Result<Value> {
 /// Runs one operation for `c`: checks its rights, filters what it may not read, and writes
 /// the audit row for writes and for every denied call.
 pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
+    // The token's operation scope, checked here once for every operation; a refusal is audited.
+    if let Err(e) = c.require_op(op) {
+        let out = Err(e);
+        let _ = repo.with(|r| {
+            let rec = record(r, c, op, &p, &out);
+            r.audit_add(rec)
+        });
+        return out;
+    }
     // These run (in part) outside the repo lock: a long poll, test runs and index builds must
     // not block other agents.
     match op {
@@ -375,8 +426,20 @@ pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
             }
             return out;
         }
-        "token_create" | "token_list" | "token_revoke" => return token_op(repo, c, op, p),
+        "land" if p["resolve_conflicts"] == true => {
+            let out = land_resolving(repo, c, p.clone());
+            let _ = repo.with(|r| {
+                let rec = record(r, c, op, &p, &out);
+                r.audit_add(rec)
+            });
+            return out;
+        }
+        "token_create" | "token_list" | "token_revoke" | "token_rotate" => return token_op(repo, c, op, p),
         "grep" | "symbols" => prepare(repo, op, &p)?,
+        "plan" => {
+            c.require_read_all("plan")?;
+            crate::plan::prepare(repo)?;
+        }
         _ => {}
     }
     repo.with(|r| {
@@ -389,6 +452,35 @@ pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         out
     })
+}
+
+/// The owner's `undo` and `reason` of a land: the reason when `undo` is set.
+fn undo_reason(a: &LandP) -> Result<Option<String>> {
+    let reason = a.reason.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    match (a.undo.unwrap_or(false), reason) {
+        (true, Some(r)) => Ok(Some(r.to_string())),
+        (true, None) => {
+            bail!("land with undo = true needs a non-empty reason: why your task removes the other agents' lines")
+        }
+        (false, Some(_)) => bail!("reason goes with undo = true"),
+        (false, None) => Ok(None),
+    }
+}
+
+/// `land` with `resolve_conflicts`: the resolver and its verification run outside the repo lock.
+fn land_resolving(repo: &Repo, c: &Caller, p: Value) -> Result<Value> {
+    let a: LandP = params(p)?;
+    let reason = undo_reason(&a)?;
+    let ch = repo.with(|r| {
+        let ch = owned(r, c, &a.change)?;
+        check_writes(r, c, &ch)?;
+        Ok(ch)
+    })?;
+    // Who asks: the token's name; on a server without tokens, the change's agent.
+    let actor = if c.token.is_some() { c.name.clone() } else { ch.agent };
+    let mut v = crate::resolver::land(repo, &a.change, &actor, reason, a.tested)?;
+    crate::undoes::filter(&mut v, &|p| c.can_read(p));
+    Ok(v)
 }
 
 fn outside(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
@@ -584,6 +676,7 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
         "status" => r.status(),
         "whoami" => Ok(json!({
             "name": c.name, "token": c.token, "admin": c.admin, "read": c.read.patterns, "write": c.write.patterns,
+            "ops": c.ops, "expires": c.expires,
         })),
         "read" => {
             let a: ReadP = params(p)?;
@@ -784,18 +877,61 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
                 return Err(deny(format!("token {} is read-only", c.name)));
             }
             let agent = agent_for(c, a.agent)?;
-            let declared = Intent { paths: a.paths, symbols: a.symbols };
+            let mut declared = Intent { paths: a.paths, symbols: a.symbols };
             if let Some(g) = &a.group {
                 crate::repo::check_group(g)?;
             }
-            let mut ch = r.open_change_with(&agent, &a.intent, a.model, a.session, a.base.as_deref(), declared)?;
+            let (mut intent, mut base, mut built_on) = (a.intent, a.base, None);
+            if let Some(id) = &a.task {
+                if base.is_some() {
+                    bail!("open_change takes task or base, not both: the plan gives the base of a task");
+                }
+                let (task, start) = r.plan_start(id)?;
+                match start {
+                    Err(waiting_for) => {
+                        return Ok(json!({
+                            "status": "wait", "task": id, "waiting_for": waiting_for,
+                            "advice": format!(
+                                "Not started: by the plan, task {id} comes after {}. Nothing was opened. Call again \
+                                 when it has landed (plan_status says ready), or once it has sent edits (you then build on its change).",
+                                waiting_for.join(", ")
+                            ),
+                        }));
+                    }
+                    Ok(b) => {
+                        built_on = b.clone();
+                        base = b;
+                    }
+                }
+                if intent.trim().is_empty() {
+                    intent = task.text.chars().take(200).collect();
+                }
+                if declared.is_empty() {
+                    declared.paths = task.files.iter().filter(|g| g.kind == "source").map(|g| g.path.clone()).collect();
+                }
+            }
+            let mut ch = r.open_change_with(&agent, &intent, a.model, a.session, base.as_deref(), declared)?;
             if let Some(g) = &a.group {
                 ch = r.set_group(&ch.id, g)?;
             }
-            let overlaps = r.intent_overlaps(&ch)?;
+            if let Some(id) = a.task {
+                ch.task = Some(id);
+                r.store.put_change(&ch)?;
+            }
+            let mut overlaps = r.intent_overlaps(&ch)?;
+            // The change it builds on is no surprise.
+            overlaps.retain(|o| built_on.as_deref().is_none_or(|b| o["change"] != b));
             let mut v = r.change_view(&ch)?;
             v["advice"] = advice(&overlaps);
             v["overlaps"] = Value::Array(overlaps);
+            if let Some(b) = built_on {
+                let other = r.change(&b)?;
+                v["built_on"] = json!({
+                    "change": b, "agent": other.agent, "task": other.task,
+                    "note": "Your change starts from this open change, not from main: you see its edits so far. \
+                             land answers waiting until it has landed, then rebases yours onto main.",
+                });
+            }
             Ok(v)
         }
         "declare" => {
@@ -884,15 +1020,8 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         "land" => {
             let a: LandP = params(p)?;
-            let reason = a.reason.as_deref().map(str::trim).filter(|s| !s.is_empty());
-            let undo = match (a.undo.unwrap_or(false), reason) {
-                (true, Some(r)) => Undo::Yes(r),
-                (true, None) => bail!(
-                    "land with undo = true needs a non-empty reason: why your task removes the other agents' lines"
-                ),
-                (false, Some(_)) => bail!("reason goes with undo = true"),
-                (false, None) => Undo::Hold,
-            };
+            let reason = undo_reason(&a)?;
+            let undo = reason.as_deref().map_or(Undo::Hold, Undo::Yes);
             let ch = owned(r, c, &a.change)?;
             check_writes(r, c, &ch)?;
             let mut v = r.land_gated(&a.change, undo, a.tested)?;
@@ -1016,6 +1145,25 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
             Ok(json!({"id": a.id, "state": state}))
         }
         "queue" => r.queue_view(),
+        "plan" => {
+            let a: crate::plan::MakeP = params(p)?;
+            let save = a.save.unwrap_or(false);
+            if save && !c.writes_any() {
+                return Err(deny(format!("token {} is read-only: it cannot save a plan", c.name)));
+            }
+            let plan = r.plan_make(a, &|p| c.can_read(p))?;
+            if save {
+                r.plan_save(&plan)?;
+            }
+            let mut v = serde_json::to_value(&plan)?;
+            v["saved"] = json!(save);
+            v["after_json"] = plan.after_json();
+            Ok(v)
+        }
+        "plan_status" => {
+            let a: PlanStatusP = params(p)?;
+            r.plan_status(a.task.as_deref(), &|p| c.can_read(p))
+        }
         "config" => {
             c.require_admin("config")?;
             Ok(json!({"config": r.cfg}))
@@ -1046,7 +1194,7 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         "assign" | "claim" | "apply_assigned" => share_op(r, c, op, p),
         "tools" => Ok(json!({"tools": tools()})),
-        "token_create" | "token_list" | "token_revoke" => {
+        "token_create" | "token_list" | "token_revoke" | "token_rotate" => {
             c.require_admin(op)?;
             Err(anyhow!("internal: {op} is handled by the auth store"))
         }
@@ -1062,11 +1210,25 @@ pub fn token_op(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
             "token_create" => {
                 let a: TokenCreate = params(p.clone())?;
                 let read = a.read.unwrap_or_else(|| vec!["**".into()]);
-                let (id, token) = repo.auth.create(&a.name, a.admin, &read, &a.write)?;
-                Ok(json!({"id": id, "name": a.name, "admin": a.admin, "read": read, "write": a.write, "token": token,
+                let grant = crate::auth::Grant {
+                    admin: a.admin,
+                    read,
+                    write: a.write,
+                    expires: expiry(a.expires_s, a.expires_at)?,
+                    ops: a.ops,
+                };
+                let (id, token) = repo.auth.create(&a.name, &grant)?;
+                Ok(json!({"id": id, "name": a.name, "admin": grant.admin, "read": grant.read, "write": grant.write,
+                    "expires": grant.expires, "ops": grant.ops, "token": token,
                     "note": "shown once: the server keeps only a hash"}))
             }
             "token_list" => repo.auth.list(),
+            "token_rotate" => {
+                let a: TokenRotate = params(p.clone())?;
+                let (id, token, name) = repo.auth.rotate(&a.id, expiry(a.expires_s, a.expires_at)?)?;
+                Ok(json!({"id": id, "name": name, "replaces": a.id, "token": token,
+                    "note": "shown once: the server keeps only a hash; the old token is revoked"}))
+            }
             _ => {
                 let a: TokenId = params(p.clone())?;
                 if !repo.auth.revoke(&a.id)? {
@@ -1121,6 +1283,27 @@ pub fn record(r: &mut Inner, c: &Caller, op: &str, p: &Value, out: &Result<Value
                     whose.join(", "),
                     u["reason"].as_str().unwrap_or("")
                 );
+                rec.detail = Some(msg.chars().take(500).collect());
+            }
+            // A land the conflict resolver took part in: its name and what became of its answer.
+            if let Some(res) = v.get("resolution").filter(|x| x.is_object()) {
+                let paths: Vec<&str> = v["resolved_paths"]
+                    .as_array()
+                    .or(v["proposals"].as_array())
+                    .map(|a| a.iter().filter_map(Value::as_str).collect())
+                    .unwrap_or_default();
+                let msg = format!(
+                    "resolver {}: {}{}{}; paths: {}",
+                    v["resolver"].as_str().or(res["resolver"].as_str()).unwrap_or("(none)"),
+                    res["status"].as_str().unwrap_or("?"),
+                    if res["verified"] == true { ", verified" } else { "" },
+                    res["reason"].as_str().map(|r| format!(" ({r})")).unwrap_or_default(),
+                    paths.join(", ")
+                );
+                let msg = match rec.detail.take() {
+                    Some(d) => format!("{d}; {msg}"),
+                    None => msg,
+                };
                 rec.detail = Some(msg.chars().take(500).collect());
             }
         }
@@ -1282,14 +1465,14 @@ pub fn agent_tools() -> Vec<Value> {
         ),
         tool(
             "resolve",
-            "Settle one conflicted path: take = ours (your side), theirs (main), base or delete.",
-            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete"]}}),
+            "Settle one conflicted path: take = ours (your side), theirs (main), base, delete, or proposal (the resolver's file in the conflict's proposal).",
+            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete", "proposal"]}}),
             &["change", "path", "take"],
         ),
         tool(
             "land",
-            "Land your change on main (rebases on the server). Flow: apply with intent, tests in checkout.dir, land. status: landed, conflict (resolve change.conflicts, land again), waiting (stacked parent not landed), queued, already_on_main, undoes (not landed: you remove another agent's landed work, in undoes; put its part back, keep your edit, land again). undo = true with reason only when your task names those lines for removal.",
-            json!({"change": change, "undo": {"type": "boolean", "description": "land although it removes other agents' landed lines"}, "reason": {"type": "string", "description": "required with undo: why your task removes them"}}),
+            "Land your change on main (rebases on the server). Flow: apply with intent, tests in checkout.dir, land. status: landed, conflict (resolve change.conflicts, land again), waiting (stacked parent not landed), queued, already_on_main, undoes (not landed: you remove another agent's landed work, in undoes; put its part back, keep your edit, land again). undo = true with reason only when your task names those lines for removal. resolve_conflicts = true asks the repository's conflict resolver on a conflict: resolved_paths when it landed, else a proposal per conflict.",
+            json!({"change": change, "undo": {"type": "boolean", "description": "land although it removes other agents' landed lines"}, "reason": {"type": "string", "description": "required with undo: why your task removes them"}, "resolve_conflicts": {"type": "boolean", "description": "on a conflict, ask the repository's conflict resolver ([merge.resolver]); what it cannot land comes back as proposals"}}),
             &["change"],
         ),
     ]
@@ -1374,20 +1557,36 @@ pub fn tools() -> Vec<Value> {
             json!({"agent": {"type": "string"}, "actor": {"type": "string"}, "change": change, "op": {"type": "string"}, "status": {"type": "string"}, "path": {"type": "string"}, "since": {"type": "integer"}, "until": {"type": "integer"}, "before": {"type": "integer"}, "limit": {"type": "integer"}}),
             &[],
         ),
-        tool("whoami", "The caller's token name, admin flag and read/write globs.", json!({}), &[]),
+        tool(
+            "whoami",
+            "The caller's token name, admin flag, read/write globs, operation scope (ops) and expiry.",
+            json!({}),
+            &[],
+        ),
         tool(
             "token_create",
-            "Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`.",
-            json!({"name": {"type": "string"}, "admin": {"type": "boolean"}, "read": {"type": "array", "items": {"type": "string"}}, "write": {"type": "array", "items": {"type": "string"}}}),
+            "Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`. expires_s or expires_at gives it an end: afterwards it answers 401 token expired. ops limits it to the named operations and groups (read, history, change, best-of-n, checkpoint, inspect, coordination, plan, share, access); any other operation is 403. Without them the token has no expiry and no operation scope.",
+            json!({"name": {"type": "string"}, "admin": {"type": "boolean"}, "read": {"type": "array", "items": {"type": "string"}}, "write": {"type": "array", "items": {"type": "string"}}, "expires_s": {"type": "integer", "description": "seconds from now"}, "expires_at": {"type": "integer", "description": "Unix seconds"}, "ops": {"type": "array", "items": {"type": "string"}, "description": "operation names and groups"}}),
             &["name"],
         ),
-        tool("token_list", "Admin: list tokens (no secrets).", json!({}), &[]),
+        tool(
+            "token_list",
+            "Admin: list tokens (no secrets): expires, ops and state (active, expired, revoked).",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "token_rotate",
+            "Admin: replace a token. The new one has the same name, globs and ops; the old one is revoked in the same step. Its expiry is expires_s or expires_at when given, else the old token's lifetime again from now. The new secret is shown once.",
+            json!({"id": {"type": "string"}, "expires_s": {"type": "integer"}, "expires_at": {"type": "integer"}}),
+            &["id"],
+        ),
         tool("token_revoke", "Admin: revoke a token by id.", json!({"id": {"type": "string"}}), &["id"]),
         tool(
             "open_change",
             "Start a change on top of main (no branch). Declare the paths and symbols you plan to touch: the reply lists open changes that overlap them, with advice. Edit with apply, then land.",
-            json!({"agent": {"type": "string", "description": "leave it out when the MCP bridge names you (treeyard mcp --agent); a value here replaces that name"}, "intent": {"type": "string", "description": "what you are about to do, in one line"}, "model": {"type": "string"}, "session": {"type": "string"}, "base": {"type": "string", "description": "main (default) or another revision; a change id ch_... stacks on that change, which then lands first"}, "paths": strings.clone(), "symbols": {"type": "array", "items": {"type": "string"}, "description": "function, type or class names you will change; name or path#name"}, "group": {"type": "string", "description": "best-of-N: changes that try the same task share a group name; land_one_of lands one and abandons the rest"}}),
-            &["intent"],
+            json!({"agent": {"type": "string", "description": "leave it out when the MCP bridge names you (treeyard mcp --agent); a value here replaces that name"}, "intent": {"type": "string", "description": "what you are about to do, in one line"}, "model": {"type": "string"}, "session": {"type": "string"}, "base": {"type": "string", "description": "main (default) or another revision; a change id ch_... stacks on that change, which then lands first"}, "paths": strings.clone(), "symbols": {"type": "array", "items": {"type": "string"}, "description": "function, type or class names you will change; name or path#name"}, "group": {"type": "string", "description": "best-of-N: changes that try the same task share a group name; land_one_of lands one and abandons the rest"}, "task": {"type": "string", "description": "a task id of the saved plan (plan with save): intent and paths default to the task's, the base is main when the tasks before it have landed or the open change of the one that has not (reply built_on); otherwise the reply is status wait with waiting_for and nothing is opened"}}),
+            &[],
         ),
         tool(
             "declare",
@@ -1428,6 +1627,18 @@ pub fn tools() -> Vec<Value> {
         ),
         tool("config", "The repo settings in effect (treeyard.toml).", json!({}), &[]),
         tool(
+            "plan",
+            "Plan a list of tasks before agents start: which can run at once and which must come one after another. Per task the files it will probably touch are guessed from its words (file names, identifiers the symbol and search indexes know, words that name a file; no model, no network); two tasks that share a guessed source file are put in order, a refactor first, else in list order (order changes the rule); the rest run at once. Reply: tasks (files with why, after, because, beside = tasks at once on the same file, wave), waves, agents (with agents = N), after_json (the plan file of bench/t2 run --plan). save = true keeps it: open_change with task then follows it.",
+            json!({"text": {"type": "string", "description": "the task list in plain text: one task per list item or paragraph; an item may start with its id (t1: ...) and carry lines paths: a, b (its files, nothing is guessed then) and after: t1 (tasks it must follow)"}, "tasks": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "paths": {"type": "array", "items": {"type": "string"}}, "after": {"type": "array", "items": {"type": "string"}}}, "required": ["text"]}, "description": "the tasks as objects, in place of text"}, "agents": {"type": "integer", "minimum": 0, "description": "number of agents: each task gets an agent (agent-1 ...)"}, "save": {"type": "boolean", "description": "keep the plan on the server (replaces the last one)"}, "order": {"type": "string", "enum": ["symbols", "files", "refactors"], "description": "what puts two tasks in order: files (default: any shared source file), symbols (a function or method both name; a refactor before every task that shares a file with it), refactors (only the refactor rule)"}}),
+            &[],
+        ),
+        tool(
+            "plan_status",
+            "The saved plan with the state of each task: landed, open (its changes), ready (can start now; stack_on = the open change it would build on) or waiting (waiting_for). ready lists the tasks to start next.",
+            json!({"task": {"type": "string", "description": "only this task"}}),
+            &[],
+        ),
+        tool(
             "apply",
             "Edit files in a change (without change, intent opens one first, with agent, paths, symbols, base, model and session as in open_change; the reply then adds advice and intent overlaps): per edit give content, content_b64, delete:true, replace:{old,new,all?}, and optionally executable. Returns the change, other open changes touching the same paths, live collisions (trial merge: conflict or overlap, with hunk ranges), and undoes: lines your edit removes whose text another agent wrote for its own task and your change no longer has (path, lines, agent, intent, changeset, text, and contributed: the words that agent added to a line it rewrote; new ones only, change lists all); keep them unless your task says to remove them.",
             json!({"change": change, "intent": {"type": "string", "description": "with no change: open a change with this intent and apply to it"}, "agent": {"type": "string"}, "model": {"type": "string"}, "session": {"type": "string"}, "base": {"type": "string"}, "paths": strings.clone(), "symbols": {"type": "array", "items": {"type": "string"}}, "seen": {"type": "string", "description": "the revision your whole-file contents are based on (e.g. the head you read); the server merges if the change moved since"}, "message": {"type": "string", "description": "commit message; defaults to the intent"}, "edits": {"type": "array", "items": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}, "content_b64": {"type": "string"}, "delete": {"type": "boolean"}, "replace": {"type": "object", "properties": {"old": {"type": "string"}, "new": {"type": "string"}, "all": {"type": "boolean"}}, "required": ["old", "new"]}, "executable": {"type": "boolean"}, "symlink": {"type": "boolean", "description": "content is a symlink target"}}, "required": ["path"]}}}),
@@ -1435,8 +1646,8 @@ pub fn tools() -> Vec<Value> {
         ),
         tool(
             "resolve",
-            "Settle a conflicted path by taking one side (or write the path with apply). Returns the change, with undoes when the side you took drops another agent's lines.",
-            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete"]}}),
+            "Settle a conflicted path by taking one side (or write the path with apply). take = proposal writes the file a conflict resolver proposed (the conflict's proposal; [merge.resolver]). Returns the change, with undoes when the side you took drops another agent's lines.",
+            json!({"change": change, "path": {"type": "string"}, "take": {"type": "string", "enum": ["ours", "theirs", "base", "delete", "proposal"]}}),
             &["change", "path", "take"],
         ),
         tool(
@@ -1447,8 +1658,8 @@ pub fn tools() -> Vec<Value> {
         ),
         tool(
             "land",
-            "Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks.",
-            json!({"change": change, "undo": {"type": "boolean", "description": "land although the change removes lines other agents landed (status undoes); needs reason"}, "reason": {"type": "string", "description": "why the task removes those lines; required with undo = true"}, "tested": {"type": "object", "description": "with [coordination] land_test: {command, main, head, seconds?}, the proof that the land test passed on this head rebased onto this main (the stdio bridge sends it); else status untested or main_moved"}}),
+            "Land a change on main: rebases on the server if main moved. Returns status landed (with the git commit), queued (landing mode queue), already_on_main (main had every edit; a review task is opened), waiting (stacked on a change that has not landed), conflict (with tasks), or undoes (not landed: the change removes lines another agent landed, listed in undoes with advice; [coordination] hold_undoes). undo = true with a non-empty reason lands it anyway and records who removed whose lines and why (undid: in the change, the events, status, log and audit). Also lists merge drivers used and review tasks. resolve_conflicts = true: on a conflict the drivers left, the server asks the conflict resolver of [merge.resolver] (an outside program). What a rule made lands at once; a model's answer lands only after the verify command passed on the exact tree that goes to main. The reply then has resolved_paths, resolver and resolution (status landed, verified). Otherwise the status stays conflict, resolution says why (status skipped, failed, proposed, verify_failed or main_moved, with reason, unsent paths and the verify output) and each resolved conflict carries a proposal (proposals lists the paths): take it with resolve take = proposal, or write the path with apply, then land.",
+            json!({"change": change, "resolve_conflicts": {"type": "boolean", "description": "on a conflict, ask the repository's conflict resolver ([merge.resolver]); what it cannot land comes back as proposals"}, "undo": {"type": "boolean", "description": "land although the change removes lines other agents landed (status undoes); needs reason"}, "reason": {"type": "string", "description": "why the task removes those lines; required with undo = true"}, "tested": {"type": "object", "description": "with [coordination] land_test: {command, main, head, seconds?}, the proof that the land test passed on this head rebased onto this main (the stdio bridge sends it); else status untested or main_moved"}}),
             &["change"],
         ),
         tool("abandon", "Drop a change.", json!({"change": change}), &["change"]),

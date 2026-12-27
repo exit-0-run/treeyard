@@ -1,0 +1,57 @@
+{
+  "label": "resolve-50",
+  "mode": "land-resolve",
+  "agents": 50,
+  "changes_per_agent": 5,
+  "branches": 1,
+  "conflict_rate": 0.2,
+  "test_duration_ms": 0,
+  "changes": 250,
+  "landed": 250,
+  "already_landed": 0,
+  "failed": 0,
+  "conflicts": 0,
+  "resolutions": 50,
+  "attempts": 250,
+  "unavailable_retries": 0,
+  "observed_conflict_rate": 0,
+  "attempts_per_land": 1,
+  "max_attempts": 1,
+  "attempts_histogram": {
+    "1": 250
+  },
+  "batch_size_mean": 4.728,
+  "batch_size_max": 12,
+  "batch_size_histogram": {
+    "1": 2,
+    "11": 11,
+    "12": 12,
+    "2": 10,
+    "3": 21,
+    "4": 156,
+    "5": 20,
+    "6": 18
+  },
+  "duration_seconds": 23.2121505,
+  "lands_per_minute": 646.2132838575211,
+  "p50_ms": 4487.771125,
+  "p95_ms": 5538.527917,
+  "p99_ms": 6381.162416,
+  "failed_p95_ms": 0,
+  "rpcs": {
+    "commit_files": {
+      "calls": 250,
+      "failed": 0,
+      "p50_ms": 219.321875,
+      "p95_ms": 1975.486083,
+      "p99_ms": 2005.734583
+    },
+    "land": {
+      "calls": 250,
+      "failed": 0,
+      "p50_ms": 4193.207583,
+      "p95_ms": 4844.593667,
+      "p99_ms": 5121.032375
+    }
+  }
+}

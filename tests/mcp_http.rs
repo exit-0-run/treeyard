@@ -20,8 +20,8 @@ fn setup() -> Setup {
     let data = tmp.path().join("data");
     Repo::init(&data, &src, "main", None).unwrap();
     let repo = Arc::new(Repo::open(&data).unwrap());
-    let (_, _admin) = repo.auth.create("root", true, &["**".into()], &["**".into()]).unwrap();
-    let (_, agent) = repo.auth.create("alice", false, &["**".into()], &["src/**".into()]).unwrap();
+    let (_, _admin) = repo.auth.create("root", &treeyard::auth::Grant::new(true, &["**"], &["**"])).unwrap();
+    let (_, agent) = repo.auth.create("alice", &treeyard::auth::Grant::new(false, &["**"], &["src/**"])).unwrap();
     let url = spawn_server(repo);
     Setup { _tmp: tmp, url, agent }
 }
