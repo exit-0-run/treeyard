@@ -33,8 +33,11 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
   `TREEYARD_CA_FILE` makes `treeyard call`, `mcp`, the workspace commands and `connect` trust a private CA
   (git: `GIT_SSL_CAINFO`). No flag turns certificate verification off. A server with tokens on an
   address beyond loopback without TLS warns at start. docs/install.md ("TLS"), `tests/tls.rs`.
-- `bench/landbench.sh --arms plain,union`: the arm `union` sets the merge driver `union` on the shared
-  file, so the planned conflicts land too.
+- `bench/landbench.sh --arms plain,union,resolver,full`: `union` sets the merge driver `union` on the
+  shared file, so the planned conflicts land too; `resolver` does the same merge through
+  `examples/resolvers/union.py` (`landbench --resolve-conflicts`); `full` is `union` with
+  `TREEYARD_SYNCHRONOUS=FULL`, a new environment variable of the server that makes SQLite sync its WAL at
+  every commit (default `NORMAL`, as before).
 - `[coordination] land_retest_disjoint = false`: a passed land test stands when main moved since the test
   only in files the change does not touch (reply `retest_skipped`, `tested.landed_on`). Default: every
   move of main asks for a new test, as before.

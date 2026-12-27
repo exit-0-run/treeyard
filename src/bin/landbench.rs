@@ -5,7 +5,8 @@
 //!
 //!   landbench git --remote BARE.git --work DIR [opts]   plain git: clone, commit, push; a rejected
 //!                                                        push runs `pull --rebase` and retries
-//!   landbench treeyard --url URL [opts]                 open_change, apply, land (direct mode)
+//!   landbench treeyard --url URL [opts]                 open_change, apply, land (direct mode);
+//!                                                        --resolve-conflicts: land asks the resolver
 //!
 //! Prints one JSON object: changes, landed, failed, conflicts, attempts_per_land, lands_per_minute,
 //! p50/p95/p99 latency of landed changes (from the start of the change to the end of its land).
@@ -24,6 +25,8 @@ struct Opts {
     conflict_rate: f64,
     seed: u64,
     max_attempts: usize,
+    /// TreeYard: land with `resolve_conflicts` (the server asks its `[merge.resolver]`).
+    resolve_conflicts: bool,
 }
 
 /// Deterministic per change: does change `j` of agent `i` touch the shared file?
@@ -144,12 +147,22 @@ fn ty_agent(o: &Opts, i: usize, url: &str) -> Result<Vec<Sample>> {
             edits.push(json!({"path": "shared.txt", "content": format!("{text}agent {i} change {j}\n")}));
         }
         call("apply", json!({"change": id, "seen": base, "edits": edits}))?;
-        let r = call("land", json!({"change": id}))?;
+        let mut land = json!({"change": id});
+        if o.resolve_conflicts {
+            land["resolve_conflicts"] = json!(true);
+        }
+        let r = call("land", land)?;
         match r["status"].as_str() {
             Some("landed") | Some("already_on_main") => s.landed = true,
             Some("conflict") => {
                 s.conflict = true;
-                s.error = Some("merge conflict".into());
+                // With a resolver: what became of its answer (skipped, failed, main_moved, ...).
+                s.error = Some(match r["resolution"]["status"].as_str() {
+                    Some(st) => {
+                        format!("merge conflict (resolver: {st}: {})", r["resolution"]["reason"].as_str().unwrap_or(""))
+                    }
+                    None => "merge conflict".into(),
+                });
                 let _ = call("abandon", json!({"change": id}));
             }
             other => s.error = Some(format!("land: {other:?} {r}")),
@@ -178,11 +191,12 @@ fn main() -> Result<()> {
         conflict_rate: get("--conflict-rate").map_or(Ok(0.2), |v| v.parse())?,
         seed: get("--seed").map_or(Ok(1), |v| v.parse())?,
         max_attempts: get("--max-attempts").map_or(Ok(20), |v| v.parse())?,
+        resolve_conflicts: args.iter().any(|a| a == "--resolve-conflicts"),
     });
     let (remote, work, url) = (get("--remote").map(PathBuf::from), get("--work").map(PathBuf::from), get("--url"));
     if !matches!(mode.as_str(), "git" | "treeyard") {
         bail!(
-            "usage: landbench git --remote BARE --work DIR | treeyard --url URL [--agents N --changes N --conflict-rate F --seed N]"
+            "usage: landbench git --remote BARE --work DIR | treeyard --url URL [--resolve-conflicts] [--agents N --changes N --conflict-rate F --seed N]"
         );
     }
     if mode == "git" {

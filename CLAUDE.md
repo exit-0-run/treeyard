@@ -95,6 +95,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
   is a no-op). Never share a `.venv` layer: it holds absolute paths.
 - Resolver: a file lands by itself only with `origin: "rule"` or after `verify` passed on the exact tree (`Snap` must
   still hold and main be unchanged under the lock); everything else is a `Proposal` on the `Conflict`. Never add an exception.
+  Resolving lands take turns (`Repo::resolving`, held from the first conflict to the end of the land, never under the repo lock).
   `Meta.resolved` is skipped when unset, so old changeset ids do not change. Failpoint `resolve:verify` is not in `POINTS`.
 - Plan: `plan` prepares the indexes outside the lock (`plan::prepare`), like `grep`. A task's state comes from changes
   with `task` created since the plan was saved. Only `source` files order tasks (`kind_of`). No model, no network in `plan.rs`.

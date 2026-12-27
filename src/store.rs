@@ -13,10 +13,17 @@ pub struct Store {
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
+        // WAL with synchronous NORMAL: a power loss can lose the last transactions, never corrupt
+        // the database (SECURITY.md). `TREEYARD_SYNCHRONOUS=FULL` syncs the WAL at every commit.
+        let sync = match std::env::var("TREEYARD_SYNCHRONOUS").ok().as_deref().map(str::trim) {
+            None | Some("") => "NORMAL",
+            Some(s) if s.eq_ignore_ascii_case("normal") => "NORMAL",
+            Some(s) if s.eq_ignore_ascii_case("full") => "FULL",
+            Some(s) => anyhow::bail!("TREEYARD_SYNCHRONOUS must be NORMAL or FULL, not {s:?}"),
+        };
+        conn.execute_batch(&format!("PRAGMA journal_mode = WAL; PRAGMA synchronous = {sync};"))?;
         conn.execute_batch(
-            "PRAGMA journal_mode = WAL;
-             PRAGMA synchronous = NORMAL;
-             CREATE TABLE IF NOT EXISTS blobs (id TEXT PRIMARY KEY, data BLOB NOT NULL);
+            "CREATE TABLE IF NOT EXISTS blobs (id TEXT PRIMARY KEY, data BLOB NOT NULL);
              CREATE TABLE IF NOT EXISTS changesets (id TEXT PRIMARY KEY, body TEXT NOT NULL);
              CREATE TABLE IF NOT EXISTS changes (id TEXT PRIMARY KEY, state TEXT NOT NULL, body TEXT NOT NULL);
              CREATE TABLE IF NOT EXISTS refs (name TEXT PRIMARY KEY, value TEXT NOT NULL);

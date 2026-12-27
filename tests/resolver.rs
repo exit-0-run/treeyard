@@ -594,3 +594,31 @@ fn the_example_claude_resolver_marks_its_answer_as_a_models() {
     let prompt = std::fs::read_to_string(fx.root.join("prompt.txt")).unwrap();
     assert!(prompt.contains("B was here") && prompt.contains("Path: f00.txt"), "{prompt}");
 }
+
+#[test]
+fn lands_that_need_the_resolver_take_turns_and_all_land() {
+    // Six changes append a line to one file from the same main. Without turns each landing sends
+    // the others back to their start, and two rounds would not be enough for all of them.
+    let fx = fixture(|_| {
+        format!("[merge.resolver]\nenabled = true\ncommand = [\"python3\", {:?}]\nrounds = 2\n", example("union.py"))
+    });
+    let text = read(&fx.url, "f00.txt", "main");
+    let ids: Vec<String> =
+        (0..6).map(|i| change(&fx.url, &format!("w{i}"), "f00.txt", &format!("{text}line of w{i}\n"))).collect();
+    let threads: Vec<_> = ids
+        .into_iter()
+        .map(|id| {
+            let url = fx.url.clone();
+            std::thread::spawn(move || land(&url, &id))
+        })
+        .collect();
+    for t in threads {
+        let v = t.join().unwrap();
+        assert_eq!(v["status"], "landed", "{v}");
+    }
+    let end = read(&fx.url, "f00.txt", "main");
+    for i in 0..6 {
+        assert_eq!(end.matches(&format!("line of w{i}\n")).count(), 1, "{end}");
+    }
+    assert!(end.starts_with(&text));
+}

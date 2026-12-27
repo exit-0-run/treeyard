@@ -530,12 +530,25 @@ pub fn land(repo: &Repo, id: &str, actor: &str, reason: Option<String>, tested: 
     let cfg = repo.with(|r| Ok(r.cfg.clone()))?;
     let rc = &cfg.merge.resolver;
     let rounds = rc.rounds.max(1);
-    for _ in 0..rounds {
+    // Resolving lands take turns: one that lands moves main and would send every other one back
+    // to its start (always with a verification, and on the same file with rules). The turn starts
+    // at the first conflict, so a land that needs no resolver never waits here.
+    let mut turn = None;
+    let mut round = 0;
+    while round < rounds {
         let (snap, sent, unsent, req) = match repo.with(|r| r.resolve_begin(id, actor, &reason, tested.clone()))? {
             Step::Done(v) => return Ok(v),
-            Step::Again => continue,
+            Step::Again => {
+                round += 1;
+                continue;
+            }
+            Step::Ask { .. } if turn.is_none() => {
+                turn = Some(repo.resolving.lock().unwrap_or_else(|e| e.into_inner()));
+                continue; // look again: the change and main may have moved while waiting
+            }
             Step::Ask { snap, sent, unsent, req } => (snap, sent, unsent, req),
         };
+        round += 1;
         let fail = |status: &str, why: &str| {
             repo.with(|r| {
                 r.emit("resolver_failed", &[id], &[], json!({"change": id, "reason": why}));

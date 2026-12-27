@@ -72,6 +72,9 @@ pub struct Repo {
     pub events: Events,
     /// API tokens (own SQLite connection: a token check never waits for the repo lock).
     pub auth: crate::auth::Auth,
+    /// Held by a land while it works with the conflict resolver (`resolver::land`): resolving
+    /// lands take turns, because each one that lands would send the others back to their start.
+    pub(crate) resolving: Mutex<()>,
 }
 
 pub struct Inner {
@@ -286,7 +289,7 @@ impl Repo {
             inner.odb.update_ref(crate::attach::NOTES_REF, &notes)?;
         }
         let auth = crate::auth::Auth::open(&db)?;
-        Ok(Self { inner: Mutex::new(inner), git_dir, events: Events::default(), auth })
+        Ok(Self { inner: Mutex::new(inner), git_dir, events: Events::default(), auth, resolving: Mutex::new(()) })
     }
 
     /// The export repo (bare git dir). Read it without the lock; write only through `Inner`.

@@ -52,7 +52,8 @@ own export repo, with arguments that it makes itself. Revision ids from a push m
 
 A process crash at any point of a land is safe (see the test above). Power loss is a different case:
 TreeYard does not call `fsync` on loose objects, and SQLite runs with `synchronous = NORMAL` in WAL
-mode. After a power loss, the last landed change can be missing. Then the next `Repo::open` points the
+mode (`TREEYARD_SYNCHRONOUS=FULL` in the server's environment syncs the WAL at every commit; loose git
+objects are still not synced). After a power loss, the last landed change can be missing. Then the next `Repo::open` points the
 ref at the last change that SQLite has.
 
 ## Known limits

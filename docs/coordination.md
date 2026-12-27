@@ -618,6 +618,10 @@ may write the paths; `claim` and `apply_assigned` need the change's owner.
   Measured cost is in the land and apply numbers of the replay, not separately.
 - Symbol ranges come from tree-sitter for Rust, Python, Go, JavaScript and TypeScript (since phase 4,
   docs/derived.md); other languages, and names tree-sitter does not define, use the regex heuristic.
+- Lands that work with the resolver take turns, one per repository: a second one waits for the first
+  (its resolver call and its verification), because each landing would send the others back to their
+  start. Lands without a conflict do not wait, and they can still move main under a verification: on a
+  busy main a verified land can use up its `rounds`.
 - The resolver does not run in landing mode `queue` (a queued change meets its conflicts later, in a
   queue step) or for a change stacked on another open change. Its request and answer are held in
   memory (up to `max_files` × `max_file_bytes` each way). `verify` is killed at its timeout without
