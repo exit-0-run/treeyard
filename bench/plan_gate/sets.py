@@ -1,4 +1,4 @@
-"""Task sets of the planner gate: 10 sets of 3 tasks on Appnice/git-bonsai at PIN, plus a pilot set.
+"""Task sets of the planner gate: 10 sets of 3 tasks on git-bonsai at PIN, plus a pilot set.
 
 Each task: `id`, `text` (the prompt; also the line the planner reads) and `check`, a bash body that
 exits 0 when the task is delivered on the final main. A check sees: BIN (the built git-bonsai), FIX
@@ -6,7 +6,7 @@ exits 0 when the task is delivered on the final main. A check sees: BIN (the bui
 `plant ARGS...` (plants the torvalds fixture into $W/bonsai, state in $st), `code CMD...` (prints the
 exit code) and `dbg` (the `debug` output of $st). Every check fails on PIN (`gate.py checks`)."""
 
-REPO = "https://github.com/Appnice/git-bonsai"
+REPO = __import__("os").environ.get("PLAN_GATE_REPO", "")  # a clone URL or path of git-bonsai; `setup` needs it
 PIN = "f575b108352f00b76c221a6a03bf2be83377f1ad"
 TEST = "cargo test --all-features"
 

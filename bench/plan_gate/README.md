@@ -10,7 +10,7 @@ The rules below were written and committed before the pilot and before any count
 
 ## Rules (2026-12-26, before any run with agents)
 
-**Repository.** [Appnice/git-bonsai](https://github.com/Appnice/git-bonsai) at `f575b108` (Rust, about
+**Repository.** git-bonsai, an open-source command-line tool, at `f575b108` (Rust, about
 8 000 lines, 77 offline tests, `cargo test --all-features` in about 50 s cold). The runs start from
 that commit plus one commit that removes `CLAUDE.md`, so that both arms give the agents the same
 instructions: the prompt.

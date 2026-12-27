@@ -50,7 +50,7 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
   (`--order symbols`: only when they name the same function), a refactor first. With a saved plan, `open_change` and
   the native `start` take `task`: the change opens on main, or on top of the open change of the task
   before it (`built_on`), or the reply is `status: wait`. A change keeps its `task`. `bench/plan_guess.py` checks the guessed files against the reference patches of a bench/t2 set;
-  `bench/plan_gate/` is the gate with three Claude Code agents on Appnice/git-bonsai (worktrees with a
+  `bench/plan_gate/` is the gate with three Claude Code agents on git-bonsai, a small Rust command-line tool (worktrees with a
   merge at the end against TreeYard with the plan). docs/plan.md, `tests/plan.rs`.
 
 ## [0.2.0] - 2026-11-22

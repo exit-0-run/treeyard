@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The gate of the task planner: three Claude Code agents on Appnice/git-bonsai, the same three tasks,
+"""The gate of the task planner: three Claude Code agents on git-bonsai, the same three tasks,
 once on git worktrees with a merge at the end (arm `git`) and once on TreeYard with the saved plan
 (arm `treeyard`). Rules and reading: README.md here. Standard library only.
 
-  python3 bench/plan_gate/gate.py setup  --scratch S            # clone at the pin, warm cargo target
+  PLAN_GATE_REPO=URL python3 bench/plan_gate/gate.py setup --scratch S   # clone at the pin, warm cargo target
   python3 bench/plan_gate/gate.py checks --scratch S            # every check must fail on the pin
   python3 bench/plan_gate/gate.py run    --scratch S --set s01 --arm git|treeyard [--treeyard BIN]
   python3 bench/plan_gate/gate.py series --scratch S [--budget USD] [--sets s01,s02]
@@ -73,6 +73,8 @@ def setup(scratch):
     the prompt); scratch/warm: a cargo target built at the pin, copied per agent."""
     base, warm = scratch / "base", scratch / "warm"
     if not (base / ".git").is_dir():
+        if not sets.REPO:
+            raise SystemExit("setup: set PLAN_GATE_REPO to a clone URL or path of git-bonsai")
         sh(["git", "clone", "-q", sets.REPO, str(base)])
         sh(["git", "checkout", "-q", "-B", "main", sets.PIN], cwd=base)
         sh(["git", "rm", "-q", "CLAUDE.md"], cwd=base)
