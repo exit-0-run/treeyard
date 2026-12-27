@@ -1,0 +1,380 @@
+{
+ "model": null,
+ "stub": true,
+ "cap_usd": 20.0,
+ "verify": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 S/venv/bin/python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -x",
+ "pin": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "lands": [
+  {
+   "task": "h1-prompt-text",
+   "change": "ch_e86e8ccd9125",
+   "paths": [
+    "docs/api.md",
+    "docs/prompts.md",
+    "src/click/__init__.py",
+    "src/click/termui.py",
+    "src/click/_prompt.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h2-help-items",
+   "change": "ch_0d8f8162fbce",
+   "paths": [
+    "docs/documentation.md",
+    "src/click/core.py",
+    "src/click/formatting.py",
+    "src/click/types.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h3-secrets",
+   "change": "ch_dea6b32b54ee",
+   "paths": [
+    "docs/api.md",
+    "docs/option-decorators.md",
+    "docs/parameter-types.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py"
+   ],
+   "status": "conflict",
+   "seconds": 0.8,
+   "resolver_calls": 2,
+   "resolution": {
+    "status": "verify_failed",
+    "reason": "the verification failed on the merged tree"
+   },
+   "resolved_paths": null,
+   "proposals": [
+    "src/click/core.py",
+    "src/click/termui.py"
+   ],
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": false,
+    "seconds": 0.3
+   },
+   "verify_output": "ImportError while loading conftest 'S/data/tmp/test-slot-0/tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:53: in <module>\n    from .termui import PromptText as PromptText\nE   ImportError: cannot import name 'PromptText' from 'click.termui' (S/data/tmp/test-slot-0/src/click/termui.py)\n"
+  },
+  {
+   "task": "h4-nushell",
+   "change": "ch_fd011b613fd2",
+   "paths": [
+    "docs/shell-completion.md",
+    "examples/completion/README",
+    "src/click/shell_completion.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h5-prompt-attempts",
+   "change": "ch_233346d08a54",
+   "paths": [
+    "docs/api.md",
+    "docs/exceptions.md",
+    "docs/prompts.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/exceptions.py",
+    "src/click/termui.py"
+   ],
+   "status": "conflict",
+   "seconds": 0.3,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "verify_failed",
+    "reason": "the verification failed on the merged tree"
+   },
+   "resolved_paths": null,
+   "proposals": [
+    "src/click/termui.py"
+   ],
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": false,
+    "seconds": 0.2
+   },
+   "verify_output": "ImportError while loading conftest 'S/data/tmp/test-slot-0/tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:54: in <module>\n    from .termui import PromptText as PromptText\nE   ImportError: cannot import name 'PromptText' from 'click.termui' (S/data/tmp/test-slot-0/src/click/termui.py)\n"
+  },
+  {
+   "task": "h6-option-groups",
+   "change": "ch_710595f5ebd7",
+   "paths": [
+    "docs/documentation.md",
+    "src/click/core.py",
+    "src/click/formatting.py"
+   ],
+   "status": "landed",
+   "seconds": 0.1,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h7-byte-size",
+   "change": "ch_c3da78617ec7",
+   "paths": [
+    "docs/api.md",
+    "docs/parameter-types.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py"
+   ],
+   "status": "conflict",
+   "seconds": 0.3,
+   "resolver_calls": 2,
+   "resolution": {
+    "status": "verify_failed",
+    "reason": "the verification failed on the merged tree"
+   },
+   "resolved_paths": null,
+   "proposals": [
+    "src/click/core.py",
+    "src/click/termui.py"
+   ],
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": false,
+    "seconds": 0.2
+   },
+   "verify_output": "ImportError while loading conftest 'S/data/tmp/test-slot-0/tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:53: in <module>\n    from .termui import PromptText as PromptText\nE   ImportError: cannot import name 'PromptText' from 'click.termui' (S/data/tmp/test-slot-0/src/click/termui.py)\n"
+  },
+  {
+   "task": "h8-choice-menu",
+   "change": "ch_cfe4d2b3a8ae",
+   "paths": [
+    "docs/prompts.md",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py"
+   ],
+   "status": "conflict",
+   "seconds": 0.3,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "verify_failed",
+    "reason": "the verification failed on the merged tree"
+   },
+   "resolved_paths": null,
+   "proposals": [
+    "src/click/termui.py"
+   ],
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": false,
+    "seconds": 0.2
+   },
+   "verify_output": "ImportError while loading conftest 'S/data/tmp/test-slot-0/tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:53: in <module>\n    from .termui import PromptText as PromptText\nE   ImportError: cannot import name 'PromptText' from 'click.termui' (S/data/tmp/test-slot-0/src/click/termui.py)\n"
+  },
+  {
+   "task": "h9-help-theme",
+   "change": "ch_b16b2036c36a",
+   "paths": [
+    "docs/api.md",
+    "docs/documentation.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/formatting.py"
+   ],
+   "status": "undoes",
+   "seconds": 3.2,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "written",
+    "reason": "the resolver's files are in the change and its conflicts are settled; the land ended as undoes",
+    "verified": true
+   },
+   "resolved_paths": [
+    "src/click/core.py"
+   ],
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 20,
+   "verify": {
+    "passed": true,
+    "seconds": 3.1
+   },
+   "verify_output": null
+  },
+  {
+   "task": "h10-help-markdown",
+   "change": "ch_77bf22387fcf",
+   "paths": [
+    "docs/api.md",
+    "docs/documentation.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/formatting.py"
+   ],
+   "status": "conflict",
+   "seconds": 0.3,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "verify_failed",
+    "reason": "the verification failed on the merged tree"
+   },
+   "resolved_paths": null,
+   "proposals": [
+    "src/click/formatting.py"
+   ],
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": false,
+    "seconds": 0.3
+   },
+   "verify_output": "ImportError while loading conftest 'S/data/tmp/test-slot-0/tests/conftest.py'.\ntests/conftest.py:3: in <module>\n    from click.testing import CliRunner\nsrc/click/__init__.py:10: in <module>\n    from .core import Argument as Argument\nsrc/click/core.py:35: in <module>\n    from .formatting import append_help_extra\nE   ImportError: cannot import name 'append_help_extra' from 'click.formatting' (S/data/tmp/test-slot-0/src/click/formatting.py)\n"
+  }
+ ],
+ "suite_green": true,
+ "suite_tail": [
+  "2405 passed, 25 skipped, 31000 deselected, 1 xfailed in 2.61s"
+ ],
+ "checks": {
+  "h1-prompt-text": true,
+  "h2-help-items": true,
+  "h3-secrets": false,
+  "h4-nushell": true,
+  "h5-prompt-attempts": false,
+  "h6-option-groups": true,
+  "h7-byte-size": false,
+  "h8-choice-menu": false,
+  "h9-help-theme": false,
+  "h10-help-markdown": false,
+  "i1-prompt-text-enum-names": false,
+  "i2-hidden-default-item": false,
+  "i3-group-headings-themed": false,
+  "i4-markdown-hidden-default": false,
+  "i5-markdown-byte-size": false,
+  "i6-markdown-option-groups": false,
+  "i7-prompt-text-byte-size": false,
+  "i8-markdown-with-a-theme": false,
+  "i9-markdown-custom-item": false
+ },
+ "calls": [
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 451334,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 150279
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 108448,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 36446
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 109899,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 37889
+  },
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 453575,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 149081
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 108166,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 36180
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 110696,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 38690
+  },
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 454667,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 150181
+  },
+  {
+   "path": "src/click/formatting.py",
+   "prompt_bytes": 36542,
+   "stub": true,
+   "cost_usd": 0.0,
+   "seconds": 0.0,
+   "answer_bytes": 14072
+  }
+ ],
+ "summary": {
+  "changes": 10,
+  "landed": 4,
+  "landed_without_resolver": 4,
+  "landed_by_resolver": 0,
+  "not_landed": {
+   "h3-secrets": "conflict / verify_failed",
+   "h5-prompt-attempts": "conflict / verify_failed",
+   "h7-byte-size": "conflict / verify_failed",
+   "h8-choice-menu": "conflict / verify_failed",
+   "h9-help-theme": "undoes / written",
+   "h10-help-markdown": "conflict / verify_failed"
+  },
+  "model_calls": 8,
+  "cost_usd": 0,
+  "model_seconds": 0,
+  "task_checks_passed": 4,
+  "pair_checks_passed": 0,
+  "suite_green": true
+ }
+}

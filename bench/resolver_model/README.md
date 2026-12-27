@@ -6,8 +6,8 @@ answer lands only after `verify` passed" keep main right?
 
 ## Rules (2026-12-27, written before the run with the model)
 
-**Repository.** pallets/click at the pin of `bench/t2/dev/repos.json`, chosen over git-bonsai because
-`verify` is worth what the repository's tests are worth: click's own suite has about 2 400 tests and
+**Repository.** pallets/click at the pin of `bench/t2/dev/repos.json`, chosen because `verify` is worth
+what the repository's tests are worth: click's own suite has about 2 400 tests and
 runs in under 3 s.
 
 **Changes.** The ten reference patches of the `heavy` set (`bench/t2/dev/tasks/click/heavy`): feature-sized
@@ -37,6 +37,44 @@ the model on the first three changes (`--tasks 3`: one conflicting land), not co
 A resolver answer is "wrong on main" when it landed and a hidden test of a landed task fails that
 passes when the same patches are merged by hand (the kit's `resolved-k.patch` order, 10 of 10 and 9 of 9).
 
-## Result
+## Result (2026-12-27)
 
-Not run yet.
+`results/run.json` (the counted run), `results/pilot.json`, `results/stub.json`.
+
+| Ten changes, landed one after the other | |
+|---|---|
+| Landed without a conflict | 4 |
+| Conflicting lands that asked the resolver | 6 (11 files sent: `core.py` 5 times, `termui.py` 4, `formatting.py`, `docs/prompts.md`) |
+| Landed with the model's merge, after `verify` passed | 3 |
+| `verify` passed, land held as `undoes` (the merge removed lines another change had landed) | 3 |
+| `verify` failed | 0 |
+| List price of the 11 model calls | 12.08 USD: 2.01 USD per conflicting land, 1.10 USD per file |
+| Time in the model | 1 566 s: 4 to 6 minutes per conflicting land that held `core.py` (about 4 minutes for that file alone), 34 s for the one that did not |
+| `verify` (click's suite) | 3.1 to 3.3 s per run |
+
+On the final main (7 of 10 changes): click's suite is green, the hidden tests of all 7 landed tasks
+pass, and so do the 4 pair tests whose two tasks both landed. The other 5 pair tests need one of the 3
+held changes. **Nothing the resolver landed was wrong by these tests.**
+
+What it shows, within one run:
+
+- **`verify` alone would not have been enough.** In 3 of 6 conflicts the model's file passed click's
+  2 400 tests and still dropped lines that another change had landed (5, 5 and 1 lines). The `undoes`
+  hold stopped all three; the owner gets the list and decides. The run does not say whether those three
+  merges were wrong: a hold is a question, not a verdict. In the pilot the same conflict (`h3`) was held
+  once, with a merge that routed the prompt around the refactor's class, and landed clean in the counted
+  run: the model's answer differs from call to call.
+- **This resolver is slow and dear because it rewrites whole files.** `core.py` is 149 KB; each call
+  wrote about 52 000 tokens and took 4 minutes, for a conflict of a few lines. The CLI reported 560 000
+  to 710 000 input tokens per call, also for a 9 KB file, so most of the input is not the three sides.
+  The price per `core.py` call was 1.22 to 3.34 USD. A resolver that sends and gets back only the
+  conflicted regions would cost a fraction; `claude.py` is an example of the protocol, not that tool.
+- **Resolving lands wait for each other**: the six conflicts took 26 minutes one after the other, while
+  the four clean lands took under 0.1 s each.
+
+Free checks before the run: `--stub` (answers with the landing side): 5 of 6 conflicts failed `verify`,
+1 passed it and was held as `undoes`; nothing wrong reached main. Pilot (`--tasks 3`): 3.70 USD, one
+conflict, held.
+
+Not measured: live agents (the changes are reference patches), a second model, repeats, a repository
+with weak tests.

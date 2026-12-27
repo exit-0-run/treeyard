@@ -461,6 +461,11 @@ Limits to know before turning it on:
 - The resolver does not run in landing mode `queue` (the reply is `conflict` with the reason).
 - The resolver command and `verify` are killed with their process group at the timeout.
 
+One run with a model behind it (`examples/resolvers/claude.py`, ten changes on click) is in
+[bench/resolver_model/README.md](../bench/resolver_model/README.md): about 2 USD and 4 to 6 minutes per
+conflict with that whole-file resolver, and in 3 of 6 conflicts `verify` passed on a merge that the
+`undoes` hold then stopped.
+
 ### Protocol
 
 The format is protocol v1 of gitai's resolver ([doc/graft/RESOLVE.md](https://github.com/feder-cr/git-ai/blob/main/doc/graft/RESOLVE.md),
