@@ -3,6 +3,7 @@ use clap::{Parser, Subcommand};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::sync::Arc;
+use treeyard::spawn::LockedSpawn;
 
 use treeyard::audit::Record;
 use treeyard::cow::Strategy;
@@ -701,7 +702,7 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
                 .args(&cmd[1..])
                 .current_dir(&ws.dir)
                 .envs(ws.env())
-                .status()
+                .status_locked()
                 .with_context(|| format!("run {}", cmd[0]))?;
             let sync = node.sync(&name)?;
             eprintln!("{}", serde_json::to_string(&sync)?);

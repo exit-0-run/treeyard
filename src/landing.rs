@@ -10,6 +10,7 @@
 //!
 //! Tests run in a temporary copy of the tree, outside the repo lock, so agents keep working.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -168,7 +169,7 @@ pub fn run_cmd(cmd: &str, dir: &Path, timeout: Duration, env: &[(&str, &str)]) -
         .stdout(file.try_clone()?)
         .stderr(file)
         .process_group(0)
-        .spawn()
+        .spawn_locked()
         .with_context(|| format!("starting {cmd:?}"))?;
     let pid = child.id() as i32;
     let status = loop {

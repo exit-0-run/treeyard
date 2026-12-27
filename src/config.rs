@@ -3,6 +3,7 @@
 //! The file lives in the data directory, not in the repo tree: it names commands the server
 //! runs, so only the server owner may change it (an agent's change must never do that).
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde::{Deserialize, Serialize};
@@ -376,7 +377,7 @@ impl Config {
             return Ok(None);
         }
         let bin = self.merge.mergiraf.clone().unwrap_or_else(|| "mergiraf".into());
-        let ok = std::process::Command::new(&bin).arg("--version").output().is_ok_and(|o| o.status.success());
+        let ok = std::process::Command::new(&bin).arg("--version").output_locked().is_ok_and(|o| o.status.success());
         match (ok, mode) {
             (true, _) => Ok(Some(bin)),
             (false, "mergiraf") => bail!("merge.syntax = \"mergiraf\" but {bin} does not run"),

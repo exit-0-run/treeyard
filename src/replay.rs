@@ -15,6 +15,7 @@
 //! orchestrator policy "defer"), and then applies its commit's diff onto the fresh main. Every
 //! run also counts the semantic guard's review tasks and the precision of early warnings.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use rand::seq::SliceRandom;
 use rand::{SeedableRng, rngs::StdRng};
@@ -96,8 +97,10 @@ struct Counts {
 }
 
 fn rev_parse(dir: &Path, rev: &str) -> Result<String> {
-    let out =
-        crate::git::cmd().current_dir(dir).args(["rev-parse", "--verify", &format!("{rev}^{{commit}}")]).output()?;
+    let out = crate::git::cmd()
+        .current_dir(dir)
+        .args(["rev-parse", "--verify", &format!("{rev}^{{commit}}")])
+        .output_locked()?;
     if !out.status.success() {
         bail!("unknown revision {rev} in {}", dir.display());
     }
@@ -574,7 +577,7 @@ pub fn run(o: &Options) -> Result<Value> {
             let out = crate::git::cmd()
                 .args(["--git-dir", &gd_s, "-c", "merge.renames=false", "-c", "diff.renames=false", "merge-tree"])
                 .args(["--write-tree", &format!("--merge-base={base}"), &theirs, &ours])
-                .output()?;
+                .output_locked()?;
             let git_clean = out.status.success();
             let git_tree = String::from_utf8_lossy(&out.stdout).lines().next().unwrap_or_default().to_string();
             match (&landed, git_clean) {
@@ -607,7 +610,7 @@ pub fn run(o: &Options) -> Result<Value> {
         } else {
             cmd.current_dir(dir);
         }
-        let out = cmd.args(["fsck", "--strict", "--no-progress", "--no-dangling"]).output()?;
+        let out = cmd.args(["fsck", "--strict", "--no-progress", "--no-dangling"]).output_locked()?;
         let text = String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
         Ok(text.lines().filter(|l| l.starts_with("error")).map(str::to_string).collect())
     };

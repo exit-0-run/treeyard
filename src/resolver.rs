@@ -10,6 +10,7 @@
 //! A resolver that is configured but fails (does not start, times out, answers badly) is never
 //! treated as no resolver: the land ends as `conflict` with the reason.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -171,7 +172,7 @@ fn run(cfg: &Cfg, req: &Value) -> std::result::Result<Vec<u8>, String> {
         .stderr(Stdio::piped())
         .env("TREEYARD_RESOLVER", "1")
         .process_group(0)
-        .spawn()
+        .spawn_locked()
         .map_err(|e| format!("the resolver {bin:?} did not start: {e}"))?;
     let pid = child.id() as i32;
     let body = serde_json::to_vec(req).map_err(|e| e.to_string())?;

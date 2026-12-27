@@ -37,6 +37,7 @@ pub mod safety;
 pub mod search;
 pub mod server;
 pub mod share;
+pub mod spawn;
 pub mod store;
 pub mod symbols;
 pub mod tls;

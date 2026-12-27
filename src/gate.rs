@@ -4,6 +4,7 @@
 //! checks under its lock together with the land. When main moved in between, the server answers
 //! `main_moved` and the bridge goes round again, at most `ROUNDS` times.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
 use std::io::{Read, Seek, SeekFrom};
@@ -65,7 +66,7 @@ pub fn run(command: &str, dir: &Path, timeout: Duration, log: &Path) -> Result<R
         .stderr(out)
         .env("TREEYARD_LAND_TEST", "1")
         .process_group(0)
-        .spawn()
+        .spawn_locked()
         .with_context(|| format!("run land test {command:?}"))?;
     let mut timed_out = false;
     let status = loop {

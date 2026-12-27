@@ -10,6 +10,7 @@
 //! working directory (`treeyard connect`). There is no fixed default port: a hook that guessed
 //! one could open changes on an unrelated server.
 
+use crate::spawn::LockedSpawn;
 use crate::workspace::{CreateOptions, Node, Workspace, WsState};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -97,7 +98,7 @@ pub fn connect_url(dir: &Path) -> Option<String> {
         .current_dir(dir)
         .stdin(Stdio::null())
         .stderr(Stdio::null())
-        .output()
+        .output_locked_as_set()
         .ok()?;
     if !out.status.success() {
         return None;

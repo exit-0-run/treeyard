@@ -22,6 +22,7 @@
 //! layers, gitignored files to copy in, port block size, default `exec` command). The file is
 //! read from the base tree, the node file overrides it key by key, and CLI flags override both.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, anyhow, bail};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -972,7 +973,7 @@ impl Node {
             .envs(ws.env())
             .stdout(log.try_clone()?)
             .stderr(log)
-            .status()
+            .status_locked()
             .with_context(|| format!("run {step}"))?;
         Ok((status.success(), path))
     }
@@ -2069,7 +2070,7 @@ fn clone_sparse(base: &Path, dir: &Path, paths: &[String], cone: &State, s: Stra
         cow::clone_tree(&base.join(".git"), &dir.join(".git"), Strategy::Auto)?;
         let mut args = vec!["sparse-checkout", "set", "--cone"];
         args.extend(paths.iter().map(String::as_str));
-        let out = crate::git::cmd().arg("-C").arg(dir).args(&args).output().context("run git")?;
+        let out = crate::git::cmd().arg("-C").arg(dir).args(&args).output_locked().context("run git")?;
         if !out.status.success() {
             bail!("git sparse-checkout in {}: {}", dir.display(), String::from_utf8_lossy(&out.stderr).trim());
         }
@@ -2164,8 +2165,13 @@ pub fn git_busy(dir: &Path) -> Option<String> {
 /// Runs a read-only git command (a status probe) in checkout `dir`. `GIT_OPTIONAL_LOCKS=0` keeps
 /// it from taking `index.lock` to refresh the index, so it never blocks the agent's own git.
 pub fn git_probe(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
-    let out =
-        crate::git::cmd().arg("-C").arg(dir).args(args).env("GIT_OPTIONAL_LOCKS", "0").output().context("run git")?;
+    let out = crate::git::cmd()
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .output_locked()
+        .context("run git")?;
     if !out.status.success() {
         bail!("git {} in {}: {}", args.join(" "), dir.display(), String::from_utf8_lossy(&out.stderr).trim());
     }

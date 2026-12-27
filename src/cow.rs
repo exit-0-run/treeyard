@@ -6,6 +6,7 @@
 //! `hardlink`: link each file to the base and make the base read-only (in-place writers fail).
 //! `copy`: plain copy, the last fallback. `auto` picks the first one the file system supports.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -248,7 +249,7 @@ pub fn overlay_mount(lower: &Path, dst: &Path) -> Result<()> {
     let out = std::process::Command::new("mount")
         .args(["-t", "overlay", "overlay", "-o", &overlay_options(lower, &upper, &work)])
         .arg(dst)
-        .output()
+        .output_locked()
         .context("run mount")?;
     if !out.status.success() {
         let _ = fs::remove_dir(dst);
@@ -266,7 +267,7 @@ pub fn overlay_dirs(dst: &Path) -> (PathBuf, PathBuf) {
 }
 
 pub fn overlay_unmount(dst: &Path) -> Result<()> {
-    let out = std::process::Command::new("umount").arg(dst).output().context("run umount")?;
+    let out = std::process::Command::new("umount").arg(dst).output_locked().context("run umount")?;
     if !out.status.success() {
         bail!("umount {}: {}", dst.display(), String::from_utf8_lossy(&out.stderr).trim());
     }

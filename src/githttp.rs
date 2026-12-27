@@ -122,7 +122,16 @@ async fn info_refs(
             if let Some(p) = &proto {
                 cmd.env("GIT_PROTOCOL", p);
             }
-            match cmd.stdin(Stdio::null()).output().await {
+            cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+            let child = {
+                let _g = crate::spawn::guard();
+                cmd.spawn()
+            };
+            let out = match child {
+                Ok(c) => c.wait_with_output().await,
+                Err(e) => Err(e),
+            };
+            match out {
                 Ok(out) if out.status.success() => {
                     let mut body = Vec::new();
                     if !v2 {
@@ -180,7 +189,11 @@ async fn upload_pack(State(repo): State<Arc<Repo>>, headers: HeaderMap, body: By
         cmd.env("GIT_PROTOCOL", p);
     }
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
-    let mut child = match cmd.spawn() {
+    let spawned = {
+        let _g = crate::spawn::guard();
+        cmd.spawn()
+    };
+    let mut child = match spawned {
         Ok(c) => c,
         Err(e) => return error(StatusCode::INTERNAL_SERVER_ERROR, format!("git upload-pack: {e}")),
     };

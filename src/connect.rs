@@ -8,6 +8,7 @@
 //! `disconnect` restores every file it touched to the bytes it had before (or deletes the files
 //! it created) and stops the server; the data directory stays unless `--purge`.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -238,7 +239,7 @@ impl Ctx {
             .args(["rev-parse", "--show-toplevel", "--absolute-git-dir", "--git-path", "info/exclude"])
             .current_dir(dir)
             .stdin(Stdio::null())
-            .output()
+            .output_locked()
             .context("running git")?;
         if !out.status.success() {
             bail!("{} is not inside a git repository (run connect in the repository directory)", dir.display());
@@ -430,7 +431,11 @@ pub fn pid_alive(pid: u32) -> bool {
 }
 
 fn cmdline(pid: u32) -> Option<String> {
-    let out = Command::new("ps").args(["-o", "command=", "-p", &pid.to_string()]).stdin(Stdio::null()).output().ok()?;
+    let out = Command::new("ps")
+        .args(["-o", "command=", "-p", &pid.to_string()])
+        .stdin(Stdio::null())
+        .output_locked()
+        .ok()?;
     let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
     (out.status.success() && !s.is_empty()).then_some(s)
 }
@@ -522,7 +527,7 @@ fn start_server(ctx: &Ctx, port: u16) -> Result<(u32, u16)> {
         .stdout(log.try_clone()?)
         .stderr(log);
     detach(&mut cmd);
-    let mut child = cmd.spawn().context("starting treeyard serve")?;
+    let mut child = cmd.spawn_locked().context("starting treeyard serve")?;
     let pid = child.id();
     let t0 = Instant::now();
     while t0.elapsed() < Duration::from_secs(60) {
@@ -556,7 +561,7 @@ fn start_mirror(ctx: &Ctx, remote: &str) -> Result<u32> {
         .stdout(log.try_clone()?)
         .stderr(log);
     detach(&mut cmd);
-    Ok(cmd.spawn().context("starting treeyard mirror")?.id())
+    Ok(cmd.spawn_locked().context("starting treeyard mirror")?.id())
 }
 
 /// SIGTERM to a pid that still runs `treeyard <sub>` on this data; waits up to 5 s.
@@ -584,7 +589,7 @@ fn origin(top: &Path) -> Option<String> {
         .current_dir(top)
         .stdin(Stdio::null())
         .stderr(Stdio::null())
-        .output()
+        .output_locked_as_set()
         .ok()?;
     let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
     (out.status.success() && !s.is_empty()).then_some(s)
@@ -595,7 +600,7 @@ fn branch(top: &Path) -> Result<String> {
         .args(["symbolic-ref", "--short", "HEAD"])
         .current_dir(top)
         .stdin(Stdio::null())
-        .output()
+        .output_locked()
         .context("running git")?;
     if !out.status.success() {
         bail!("HEAD is detached: check out a branch first");

@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 
 ## [Unreleased]
 
+### Fixed
+- A server on macOS could wait forever for a git command that had already ended (seen as test runs
+  that hung inside `git::run`). The standard library there creates a child's pipes and marks them
+  close-on-exec in two steps, so a long-lived child started by another thread in between (`git cat-file
+  --batch`) kept the pipe open. Every child process now starts under one lock (`src/spawn.rs`). Linux was
+  not affected.
+
 ### Added
 - The conflict resolver. `[merge.resolver]` names an outside program that merges the files a `land`
   leaves in conflict after the drivers; a land asks for it with `resolve_conflicts: true` (HTTP, CLI, and

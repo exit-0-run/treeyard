@@ -5,6 +5,7 @@
 //! import commit, so blame continues into the history git holds. A path that a changeset
 //! adds is followed through a rename the way `git blame` does (`git diff-tree -M`).
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, anyhow, bail};
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -100,7 +101,7 @@ fn git_blame(gd: &std::path::Path, commit: &str, path: &str, root: &str) -> Resu
         .arg("--git-dir")
         .arg(gd)
         .args(["blame", "--first-parent", "--porcelain", commit, "--", path])
-        .output()
+        .output_locked()
         .context("running git blame")?;
     if !out.status.success() {
         bail!("git blame {commit} -- {path} failed: {}", String::from_utf8_lossy(&out.stderr).trim());
@@ -161,7 +162,7 @@ pub(crate) fn rename_source(r: &mut Inner, parent: &str, cs: &str, path: &str) -
     if deleted.len() <= 4000 {
         args.extend(deleted.iter().map(String::as_str));
     }
-    let out = crate::git::cmd().args(&args).output().context("running git diff-tree")?;
+    let out = crate::git::cmd().args(&args).output_locked().context("running git diff-tree")?;
     if !out.status.success() {
         bail!("git diff-tree -M failed: {}", String::from_utf8_lossy(&out.stderr).trim());
     }

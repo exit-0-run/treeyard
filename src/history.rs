@@ -8,6 +8,7 @@
 //! main back to the last indexed changeset and appends only what is new. Main only moves to a
 //! descendant, so the mainline is append-only; a rewind (never expected) truncates and rebuilds.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result};
 use globset::GlobSet;
 use rusqlite::{OptionalExtension, params};
@@ -305,7 +306,7 @@ pub fn import_log(git_dir: &std::path::Path, root: &str, tip: &str) -> Result<Ve
             "--format=%x01%H%x02%ct%x02%an%x02%B%x02",
             &range,
         ])
-        .output()
+        .output_locked()
         .context("running git log")?;
     if !out.status.success() {
         anyhow::bail!("git log {range} failed: {}", String::from_utf8_lossy(&out.stderr).trim());

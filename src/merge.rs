@@ -1,5 +1,6 @@
 //! Three-way merge of one path: entry level first, then line-level text merge.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result};
 use std::path::Path;
 use std::process::Stdio;
@@ -53,7 +54,7 @@ pub fn git_merge_file(dir: &Path, base: &str, ours: &str, theirs: &str) -> Resul
                 c.args(["--diff-algorithm", GIT_MERGE_DIFF]);
             }
             c.args(["-L", "main", "-L", "base", "-L", "change"]).args(&files).stdin(Stdio::null());
-            c.output().context("running git merge-file")
+            c.output_locked().context("running git merge-file")
         };
         let mut out = run(!NO_DIFF_ALGORITHM.load(Ordering::Relaxed))?;
         if out.status.code() == Some(129) && String::from_utf8_lossy(&out.stderr).contains("diff-algorithm") {

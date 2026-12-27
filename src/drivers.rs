@@ -3,6 +3,7 @@
 //! Regeneration by a command needs the whole merged tree, so `repo.rs` runs it after the
 //! per-path pass (see `Inner::regenerate`).
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result};
 use diffy::{ConflictStyle, MergeOptions};
 use std::collections::{BTreeMap, BTreeSet};
@@ -236,7 +237,7 @@ pub fn mergiraf(bin: &str, path: &str, base: &str, ours: &str, theirs: &str) -> 
         .args(["merge", "--timeout", "5000", "-p", path, "-o"])
         .arg(&out)
         .args([&b, &o, &t])
-        .output()
+        .output_locked()
         .with_context(|| format!("running {bin}"))?;
     let merged = std::fs::read_to_string(&out).ok();
     let _ = std::fs::remove_dir_all(&dir);

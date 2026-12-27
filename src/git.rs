@@ -1,6 +1,7 @@
 //! Git bridge: object hashing, loose-object writes into the export repo, tree and commit
 //! encoding, and reads through one long-lived `git cat-file --batch`.
 
+use crate::spawn::LockedSpawn;
 use anyhow::{Context, Result, bail};
 use flate2::{Compression, write::ZlibEncoder};
 use sha1::{Digest, Sha1};
@@ -38,7 +39,7 @@ pub fn run(git_dir: Option<&Path>, args: &[&str]) -> Result<String> {
     if let Some(d) = git_dir {
         cmd.arg("--git-dir").arg(d);
     }
-    let out = cmd.args(args).stdin(Stdio::null()).output().context("running git")?;
+    let out = cmd.args(args).stdin(Stdio::null()).output_locked().context("running git")?;
     if !out.status.success() {
         bail!("git {} failed: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -47,7 +48,8 @@ pub fn run(git_dir: Option<&Path>, args: &[&str]) -> Result<String> {
 
 /// Every file of `commit`, as (path, entry). Submodules come back with mode 160000.
 pub fn ls_tree(git_dir: &Path, commit: &str) -> Result<Vec<(String, Entry)>> {
-    let out = cmd().arg("--git-dir").arg(git_dir).args(["ls-tree", "-r", "-z", "--full-tree", commit]).output()?;
+    let out =
+        cmd().arg("--git-dir").arg(git_dir).args(["ls-tree", "-r", "-z", "--full-tree", commit]).output_locked()?;
     if !out.status.success() {
         bail!("git ls-tree {commit} failed: {}", String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -69,7 +71,7 @@ pub fn diff_tree(git_dir: &Path, from: &str, to: &str) -> Result<Vec<(String, Op
         .arg("--git-dir")
         .arg(git_dir)
         .args(["diff-tree", "-r", "-z", "--no-renames", "--no-commit-id", from, to])
-        .output()?;
+        .output_locked()?;
     if !out.status.success() {
         bail!("git diff-tree {from} {to} failed: {}", String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -103,7 +105,7 @@ pub fn is_ancestor(git_dir: &Path, a: &str, b: &str) -> Result<bool> {
         .args(["merge-base", "--is-ancestor", a, b])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
-        .status()
+        .status_locked()
         .context("running git merge-base")?;
     match st.code() {
         Some(0) => Ok(true),
@@ -168,7 +170,7 @@ pub fn index_pack(git_dir: &Path, pack: &[u8]) -> Result<StoredPack> {
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
+        .spawn_locked()
         .context("starting git index-pack")?;
     let mut stdin = child.stdin.take().context("index-pack stdin")?;
     let data = pack.to_vec();
@@ -181,7 +183,13 @@ pub fn index_pack(git_dir: &Path, pack: &[u8]) -> Result<StoredPack> {
     let line = String::from_utf8(out.stdout)?;
     let hash = line.split_whitespace().last().context("index-pack printed no pack name")?;
     let idx = fs::File::open(git_dir.join("objects/pack").join(format!("pack-{hash}.idx")))?;
-    let out = cmd().arg("--git-dir").arg(git_dir).arg("show-index").stdin(idx).output()?;
+    let out = cmd()
+        .arg("--git-dir")
+        .arg(git_dir)
+        .arg("show-index")
+        .stdin(idx)
+        .stderr(Stdio::piped())
+        .output_locked_as_set()?;
     if !out.status.success() {
         bail!("git show-index failed: {}", String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -221,7 +229,7 @@ impl CatFile {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
-            .spawn()
+            .spawn_locked()
             .context("starting git cat-file")?;
         let stdin = child.stdin.take().context("cat-file stdin")?;
         let stdout = BufReader::new(child.stdout.take().context("cat-file stdout")?);
