@@ -17,14 +17,14 @@ A release is a directory (or URL) with one archive per platform, `SHA256SUMS` an
 ```text
 curl -fsSL https://github.com/exit-0-run/treeyard/releases/latest/download/install.sh | sh   # newest GitHub release
 sh dist/install.sh --from dist                 # a local release directory
-sh install.sh --from https://HOST/PATH/v0.2.0  # any URL that serves the same files
+sh install.sh --from https://HOST/PATH/v0.3.0  # any URL that serves the same files
 ```
 
 | Archive | Platform | Built with |
 |---|---|---|
-| `treeyard-0.2.0-aarch64-apple-darwin.tar.gz` | macOS on Apple Silicon | `cargo build --release` |
-| `treeyard-0.2.0-x86_64-unknown-linux-musl.tar.gz` | Linux x86_64, static (musl) | `cargo zigbuild` |
-| `treeyard-0.2.0-aarch64-unknown-linux-musl.tar.gz` | Linux arm64, static (musl) | `cargo zigbuild` |
+| `treeyard-0.3.0-aarch64-apple-darwin.tar.gz` | macOS on Apple Silicon | `cargo build --release` |
+| `treeyard-0.3.0-x86_64-unknown-linux-musl.tar.gz` | Linux x86_64, static (musl) | `cargo zigbuild` |
+| `treeyard-0.3.0-aarch64-unknown-linux-musl.tar.gz` | Linux arm64, static (musl) | `cargo zigbuild` |
 
 Published releases: https://github.com/exit-0-run/treeyard/releases. To build one yourself, see the next section.
 
@@ -128,3 +128,7 @@ and 1.3, HTTP/1.1. A handshake that takes more than 10 s is dropped. Tests: `car
 - 0.2.0: `scripts/dist.sh` built all four archives; `install.sh --from dist` installed on macOS arm64 and
   in `ubuntu:24.04` (git 2.43.0), where `scripts/check-quickstart.sh docs/quickstart.md` and
   `examples/swarm-demo.sh --agents 10 --pairs 2` passed. The quickstart was not re-run on macOS.
+- 0.3.0: `scripts/dist.sh` built all four archives (cargo-zigbuild 0.25.1, zig 0.17.0); `install.sh --from dist`
+  installed on macOS arm64, where `scripts/check-quickstart.sh docs/quickstart.md` passed, and in `ubuntu:24.04`
+  (git 2.43.0), where the quickstart check and `examples/swarm-demo.sh --agents 10 --pairs 2` passed. The static
+  arm64 binary served HTTPS with a token in `alpine:3` (`serve --tls-cert --tls-key`, `TREEYARD_CA_FILE`).

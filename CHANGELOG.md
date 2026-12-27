@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+Everything since 0.2.0: the task planner, the conflict resolver, token expiry and operation scopes, TLS,
+and a fix for a server on macOS that could wait forever for a git command. Breaking: a server with API
+tokens on an address beyond loopback no longer starts over plain HTTP; give it `--tls-cert` and
+`--tls-key`, or `--plaintext-ok`.
+
 ### Fixed
 - A server on macOS could wait forever for a git command that had already ended (seen as test runs
   that hung inside `git::run`). The standard library there creates a child's pipes and marks them
@@ -407,7 +414,8 @@ The first version that is complete end to end on one node.
 - `examples/swarm-demo.sh`: N scripted agents against git worktrees and against the server.
 - `site/index.html`: a static page with the measured numbers.
 
-[Unreleased]: https://github.com/exit-0-run/treeyard/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/exit-0-run/treeyard/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/exit-0-run/treeyard/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/exit-0-run/treeyard/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/exit-0-run/treeyard/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/exit-0-run/treeyard/compare/v0.1.1...v0.1.2
