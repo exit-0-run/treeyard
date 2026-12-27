@@ -124,7 +124,8 @@ filesystem are not yet available publicly". Like Scion, it proves the model of a
 ## What TreeYard does not do yet
 
 - One node only: no virtual file system, no cache between nodes, no Postgres or S3 storage.
-- No TLS (put it behind a TLS proxy) and no token expiry.
+- TLS and token expiry are opt-in (`serve --tls-cert --tls-key`, `token create --expires`); certificates are
+  not reloaded without a restart.
 - Two-way workspace sync is not built: a workspace sends edits to the server, the server does not
   push other agents' edits into it.
 - Real-agent runs used Claude Code only ([benchmarks.md](benchmarks.md)). Codex and OpenCode have not

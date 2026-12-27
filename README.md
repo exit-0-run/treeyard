@@ -225,8 +225,8 @@ kill "$SERVER"
 </details>
 
 > [!WARNING]
-> **v0.1** is one node, with no TLS and no token expiry. Keep the server on loopback or behind a TLS proxy
-> with tokens ([SECURITY.md](SECURITY.md)).
+> TreeYard is one node. Beyond loopback, serve it with tokens and TLS (`serve --tls-cert --tls-key`, or a
+> TLS proxy): [SECURITY.md](SECURITY.md), [docs/install.md](docs/install.md).
 
 <details>
 <summary>Not built yet</summary>

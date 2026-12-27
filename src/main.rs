@@ -58,6 +58,12 @@ enum Cmd {
         /// Write the bound port to this file once listening (useful with port 0).
         #[arg(long)]
         port_file: Option<PathBuf>,
+        /// Serve HTTPS: the certificate chain (PEM). Needs --tls-key.
+        #[arg(long, env = "TREEYARD_TLS_CERT")]
+        tls_cert: Option<PathBuf>,
+        /// The certificate's private key (PEM). Needs --tls-cert.
+        #[arg(long, env = "TREEYARD_TLS_KEY")]
+        tls_key: Option<PathBuf>,
     },
     /// MCP server on stdio that forwards tool calls to a running treeyard.
     Mcp {
@@ -764,10 +770,12 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Cmd::Serve { data, addr, insecure_open, max_inflight, port_file } => {
+        Cmd::Serve { data, addr, insecure_open, max_inflight, port_file, tls_cert, tls_key } => {
+            let tls = server::tls_files(tls_cert, tls_key)?;
             let _lock = server::lock_data(&data)?;
             let repo = Arc::new(Repo::open(&data)?);
-            let opts = server::ServeOptions { limits: server::Limits::new(max_inflight), insecure_open, port_file };
+            let opts =
+                server::ServeOptions { limits: server::Limits::new(max_inflight), insecure_open, port_file, tls };
             tokio::runtime::Runtime::new()?.block_on(server::serve_with(repo, &addr, opts))?;
         }
         Cmd::Replay { src, from, to, agents, limit, seed, data, no_git_check, stacked, config, intents, wave_base } => {

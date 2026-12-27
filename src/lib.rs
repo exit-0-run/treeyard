@@ -39,6 +39,7 @@ pub mod server;
 pub mod share;
 pub mod store;
 pub mod symbols;
+pub mod tls;
 pub mod undoes;
 pub mod workspace;
 pub mod xdiff;

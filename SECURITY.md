@@ -29,6 +29,9 @@ public issue for a security problem.
 | Threat | Control | Test |
 |---|---|---|
 | Anyone on the network reads the repo or lands on main | `serve` refuses an address other than loopback while no API token exists. `--insecure-open` overrides this. | `open_server_refuses_a_public_address` |
+| A token is read off the network | `serve --tls-cert --tls-key` serves everything over TLS (rustls). Clients trust a private CA through `TREEYARD_CA_FILE` and have no switch that turns verification off. | `tests/tls.rs` |
+| A leaked token works for ever, or does more than its job | `--expires` ends a token (401 `token expired`, audited); `--ops` limits it to named operations (403, audited); `token rotate` replaces it | `a_token_expires_and_the_refusal_is_audited`, `ops_limit_a_token_to_its_operations` |
+| A model's merge lands unchecked | The conflict resolver's answer lands by itself only when a rule made it or `verify` passed on the exact tree; otherwise it is a proposal. Files in `paths_deny`, binary or too large never leave the server. | `tests/resolver.rs` |
 | A path escapes the work tree (`../x`, `/etc/passwd`) | `safety::check_path` refuses empty, `.` and `..` components, absolute paths, NUL and backslash in every `apply`, import, push, workspace and test run | `hostile_paths_and_sizes_are_refused_over_the_api`, `hostile_repo_content_is_refused_at_import`, `safety::tests` |
 | A path writes into a git directory (`.git/hooks`, `.GIT/config`, `.g‌it` on HFS+, `git~1` on NTFS) | `safety::is_dotgit` compares without case, without HFS+ ignorable code points and without trailing dots and spaces | `hostile_paths_are_refused`, `hostile_push_is_refused` |
 | A symlink in the tree redirects a later write (`link -> /etc`, then `link/passwd`) | `safety::check_tree` refuses a tree that has a file where a directory of another path is. `safety::dest` never writes through a symlink. | `tree_with_a_file_over_a_directory_is_refused`, `dest_never_writes_through_a_symlink` |
@@ -54,8 +57,11 @@ ref at the last change that SQLite has.
 
 ## Known limits
 
-- There is no TLS. Put a TLS proxy in front of a server that listens beyond loopback.
-- Tokens do not expire. Revoke a token with `treeyard token revoke`.
+- TLS is opt-in: `serve --tls-cert --tls-key` (docs/install.md), or a TLS proxy in front. A server with
+  tokens on an address beyond loopback without TLS only warns at start; the tokens then travel in
+  clear text. The certificate is read at start; there is no reload.
+- Tokens expire only when created with `--expires`. Revoke a token with `treeyard token revoke`, replace
+  one with `treeyard token rotate`.
 - There is no rate limit per token. The in-flight limit applies to the server as a whole.
 - A workspace `sync` follows a symlink that an agent puts in place of a tracked directory, so it can
   send a file from outside the workspace. Run agents in a sandbox when they are not trusted.

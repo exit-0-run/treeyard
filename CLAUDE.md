@@ -9,7 +9,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
   with `BENCH_DIR=<scratch>`; optional `BENCH_OSS=<dir with clones>`, `BENCH_REPOS`, `BENCH_N`.
   Results are JSON in `$BENCH_DIR/results`; docs/benchmarks.md quotes them with the commands.
 - Rust: Homebrew `rustup` (`/opt/homebrew/opt/rustup/bin`, not on PATH); the Makefile finds it (`CARGO`).
-- Run: `treeyard init --data D --from REPO [--history N]`, `treeyard serve --data D`, `treeyard call <op> '<json>'`, `treeyard mcp --url URL --agent NAME [--tools agent|all|native]` (its own tool `checkout`; CLI `treeyard checkout CH [--into DIR]`),
+- Run: `treeyard init --data D --from REPO [--history N]`, `treeyard serve --data D [--tls-cert PEM --tls-key PEM]`, `treeyard call <op> '<json>'`, `treeyard mcp --url URL --agent NAME [--tools agent|all|native]` (its own tool `checkout`; CLI `treeyard checkout CH [--into DIR]`),
   `git clone http://127.0.0.1:7420/git`, `treeyard mirror --data D --remote URL`, `treeyard connect [--harness all] [--agents N] [--mirror] [--native]`, `connect status`, `disconnect [--purge]` (docs/connect.md; state in `.git/treeyard/`).
 - Workspaces (node side, `TREEYARD_HOME`, default `~/.treeyard`; docs/workspaces.md): `treeyard workspace create NAME
   [--setup CMD] [--layer DIR=LOCK] [--copy-from DIR] [--paths a/,b/] [--from-dir PATH]`, `list`, `sync`, `land`, `exec NAME [-- CMD]`, `env`, `path`,
@@ -50,6 +50,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 | `src/resolver.rs` | conflict resolver (`[merge.resolver]`, `land` `resolve_conflicts`): gitai protocol v1 to an outside command, never-send filter, answer validation, verify on the merged tree, proposals; runs outside the repo lock (`tests/resolver.rs`, `examples/resolvers/`) |
 | `src/landing.rs` | queue mode (batch test, bisect), optimistic mode (test main, bisect, revert), worker |
 | `src/server.rs`, `src/client.rs`, `src/mcp.rs`, `src/main.rs`, `src/githttp.rs` | axum API, ureq client, stdio MCP (+ `checkout` tool, `workspace::checkout`; `tests/checkout.rs`; agent view of replies `src/lean.rs`; native set start/sync/land `src/native.rs`, manifest beside the dir, `tests/native.rs`), CLI; git smart HTTP under `/git` (upload-pack; own receive-pack → `land_push`), `mirror`; `src/connect.rs`: connect/disconnect (project MCP configs, AGENTS.md block, undo records, agent-name pool) |
+| `src/tls.rs` | TLS (rustls, ring): `serve --tls-cert --tls-key` through an `axum::serve::Listener` whose handshakes run on their own tasks; client CA file `TREEYARD_CA_FILE` (`agent_builder`; `tests/tls.rs`) |
 | `src/cow.rs` | directory clones: APFS `clonefile`, reflink (`FICLONE`), overlayfs mount, hardlink, copy |
 | `src/workspace.rs`, `src/daemon.rs`, `src/hook.rs` | node home: bases, workspaces, layers by lockfile hash, ports, `sync`; `notify` daemon; `workspace-hook` (`tests/workspace_hook.rs`) |
 | `src/hunks.rs`, `src/share.rs` | one shared directory, many agents: hunk ids, owners (claim, intent, sticky), `depends_on`; `treeyard share join\|sync\|claim` (`tests/share.rs`) |

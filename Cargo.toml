@@ -24,6 +24,8 @@ rand = "0.8"
 regex = "1"
 regex-syntax = "0.8.11"
 rusqlite = { version = "0.32", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+rustls-pemfile = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha1 = "0.10"
@@ -37,8 +39,10 @@ tree-sitter-rust = "0.24.2"
 tree-sitter-typescript = "0.23.2"
 streaming-iterator = "0.1.9"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "process", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging", "tls12"] }
 tokio-util = { version = "0.7", features = ["io"] }
 ureq = { version = "2", features = ["json"] }
 
 [dev-dependencies]
+rcgen = "0.13"
 tempfile = "3"

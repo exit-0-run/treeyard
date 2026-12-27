@@ -27,6 +27,12 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
   fetch needs `read`, a push needs `land`), and so does `GET /api/events` (`events`). Token calls stay
   admin only. Tokens without the two fields work as before; an older data directory gets the two
   columns when it is opened. docs/access.md, `tests/iam.rs`.
+- TLS. `treeyard serve --tls-cert PEM --tls-key PEM` (or `TREEYARD_TLS_CERT`, `TREEYARD_TLS_KEY`) serves the
+  API, MCP, the event stream and git over HTTPS on the one port (rustls with ring, no OpenSSL). Only one
+  of the two flags, or a file that does not fit, stops the start. Clients take `https://` URLs;
+  `TREEYARD_CA_FILE` makes `treeyard call`, `mcp`, the workspace commands and `connect` trust a private CA
+  (git: `GIT_SSL_CAINFO`). No flag turns certificate verification off. A server with tokens on an
+  address beyond loopback without TLS warns at start. docs/install.md ("TLS"), `tests/tls.rs`.
 - `bench/landbench.sh --arms plain,union`: the arm `union` sets the merge driver `union` on the shared
   file, so the planned conflicts land too.
 - `[coordination] land_retest_disjoint = false`: a passed land test stands when main moved since the test

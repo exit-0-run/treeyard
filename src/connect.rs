@@ -442,7 +442,11 @@ fn is_ours(pid: u32, sub: &str, data: &Path) -> bool {
 }
 
 fn answers(url: &str) -> bool {
-    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(3)).build();
+    // A CA file that cannot be read leaves the public roots: the probe of a private server then fails.
+    let agent = crate::tls::agent_builder()
+        .unwrap_or_else(|_| ureq::AgentBuilder::new())
+        .timeout(Duration::from_secs(3))
+        .build();
     let mut req = agent.post(&format!("{url}/api/status"));
     if let Ok(t) = std::env::var("TREEYARD_TOKEN")
         && !t.is_empty()

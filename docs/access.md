@@ -98,7 +98,8 @@ event stream `GET /api/events` needs `events`. MCP over HTTP goes through the sa
 - Globs use the gitignore style of `treeyard.toml`: `Cargo.lock` matches at any depth, `docs/` covers
   a directory, `src/*.rs` stays in one directory, `**` is everything.
 - Git over HTTP: git sends the token as the Basic password (or user name), for example
-  `git clone http://x:$TREEYARD_TOKEN@host:7420/git`. A clone needs a token that reads every path. A
+  `git clone http://x:$TREEYARD_TOKEN@host:7420/git` (`https://` on a server with TLS; a private CA goes
+  in `GIT_SSL_CAINFO`). A clone needs a token that reads every path. A
   push needs a write token, and every path the pushed commits change must match its write globs.
 
 ## Audit log
@@ -146,4 +147,6 @@ Unit tests in `src/auth.rs`: a database of 0.2.0 gets the two columns and its to
 - Events (`events`, `GET /api/events`) carry path names to any valid token.
 - A partial reader cannot clone over git: git has no partial checkout of a single history.
 - `ops` names operations, not arguments: a token that may `land` may land any change it owns.
-- No TLS: put the server behind a TLS proxy.
+- TLS is off unless `serve` gets `--tls-cert` and `--tls-key` (docs/install.md, "TLS"). A server with
+  tokens on an address beyond loopback without TLS starts with a warning: tokens then travel in clear
+  text.
