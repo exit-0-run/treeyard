@@ -1,19 +1,23 @@
 #!/bin/sh
 # Landing load test against plain git and TreeYard, the shape of gitai's graft-bench
 # (doc/graft/BENCH.md there): N agents land C changes each on one branch, a share of them conflict.
-#   sh bench/landbench.sh [--agents 50 --changes 5 --conflict-rate 0.2 --seed 1] [--runs 2]
+#   sh bench/landbench.sh [--agents 50 --changes 5 --conflict-rate 0.2 --seed 1] [--runs 2] [--arms plain,union]
 # Needs git and a release build (cargo build --release --bin treeyard --bin landbench).
 # Plain git: one bare repository on local disk (no network), one clone per agent; a rejected push runs
 # `git pull --rebase` and retries, up to 20 attempts. TreeYard: `treeyard serve`, landing mode direct.
+# TreeYard arms (--arms): plain (no driver: a conflicting change fails), union (merge driver union
+# on the shared file in treeyard.toml: both lines are kept).
 set -eu
 export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=gc.auto GIT_CONFIG_VALUE_1=0
 here=$(cd "$(dirname "$0")/.." && pwd)
 bin="$here/target/release"
 runs=1
+arms="plain union"
 args=""
 while [ $# -gt 0 ]; do
   case $1 in
     --runs) runs=$2; shift 2 ;;
+    --arms) arms=$(echo "$2" | tr ',' ' '); shift 2 ;;
     *) args="$args $1"; shift ;;
   esac
 done
@@ -31,16 +35,26 @@ while [ "$r" -le "$runs" ]; do
   echo "== run $r: plain git"
   # shellcheck disable=SC2086
   "$bin/landbench" git --remote "$root/remote-$r.git" --work "$root/git-$r" $args
-  "$bin/treeyard" init --data "$root/data-$r" --from "$seed" --branch main > /dev/null
-  "$bin/treeyard" serve --data "$root/data-$r" --addr "127.0.0.1:$port" > "$root/serve-$r.log" 2>&1 &
-  SERVER=$!
-  i=0
-  until "$bin/treeyard" call status '{}' --url "http://127.0.0.1:$port" > /dev/null 2>&1; do
-    i=$((i + 1)); [ "$i" -lt 100 ] || { cat "$root/serve-$r.log"; exit 1; }; sleep 0.1
+  for arm in $arms; do
+    data="$root/data-$r-$arm"
+    "$bin/treeyard" init --data "$data" --from "$seed" --branch main > /dev/null
+    case $arm in
+      plain) label="TreeYard" ;;
+      union)
+        label="TreeYard, merge driver union on shared.txt"
+        printf '[[merge.driver]]\npaths = ["shared.txt"]\ndriver = "union"\n' >> "$data/treeyard.toml" ;;
+      *) echo "unknown arm $arm (plain, union)" >&2; exit 2 ;;
+    esac
+    "$bin/treeyard" serve --data "$data" --addr "127.0.0.1:$port" > "$root/serve-$r.log" 2>&1 &
+    SERVER=$!
+    i=0
+    until "$bin/treeyard" call status '{}' --url "http://127.0.0.1:$port" > /dev/null 2>&1; do
+      i=$((i + 1)); [ "$i" -lt 100 ] || { cat "$root/serve-$r.log"; exit 1; }; sleep 0.1
+    done
+    echo "== run $r: $label"
+    # shellcheck disable=SC2086
+    "$bin/landbench" treeyard --url "http://127.0.0.1:$port" $args
+    kill "$SERVER"; wait "$SERVER" 2>/dev/null || true; SERVER=
   done
-  echo "== run $r: TreeYard"
-  # shellcheck disable=SC2086
-  "$bin/landbench" treeyard --url "http://127.0.0.1:$port" $args
-  kill "$SERVER"; wait "$SERVER" 2>/dev/null || true; SERVER=
   r=$((r + 1))
 done
