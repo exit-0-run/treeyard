@@ -76,7 +76,8 @@ fn request_body(headers: &HeaderMap, body: Bytes) -> std::io::Result<Vec<u8>> {
 async fn caller(repo: &Arc<Repo>, headers: &HeaderMap, write: bool) -> Result<Caller, Box<Response>> {
     let token = crate::server::token_of(headers);
     let r = repo.clone();
-    let c = match tokio::task::spawn_blocking(move || r.auth.authenticate(token.as_deref())).await {
+    let op = if write { "git_push" } else { "git_fetch" };
+    let c = match tokio::task::spawn_blocking(move || r.authenticate(token.as_deref(), op)).await {
         Ok(Ok(c)) => c,
         Ok(Err(e)) => {
             let mut resp = error(StatusCode::UNAUTHORIZED, format!("{e:#}"));
@@ -85,6 +86,13 @@ async fn caller(repo: &Arc<Repo>, headers: &HeaderMap, write: bool) -> Result<Ca
         }
         Err(e) => return Err(Box::new(error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))),
     };
+    // A token with an operation scope: a fetch reads files (`read`), a push lands (`land`).
+    let need = if write { "land" } else { "read" };
+    if !c.has_op(need) {
+        let what = if write { "push" } else { "fetch" };
+        let msg = format!("token {} may not {what} over git: its ops do not include {need}", c.name);
+        return Err(Box::new(error(StatusCode::FORBIDDEN, msg)));
+    }
     let ok = if write { c.writes_any() } else { c.reads_all() };
     if !ok {
         let what = if write { "push (it is read-only)" } else { "clone (git needs every path; use the API)" };

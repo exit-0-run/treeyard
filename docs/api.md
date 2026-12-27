@@ -27,7 +27,7 @@ A revision (`at`, `from`, `to`, `base`, `good`, `bad`, `changeset`) is `main`, a
 - Coordination: [`events`](#events), [`reviews`](#reviews), [`review_close`](#review_close), [`queue`](#queue), [`queue_run`](#queue_run), [`test_main`](#test_main), [`config`](#config)
 - Plan: [`plan`](#plan), [`plan_status`](#plan_status)
 - Shared directories: [`assign`](#assign), [`claim`](#claim), [`apply_assigned`](#apply_assigned)
-- Access and audit: [`whoami`](#whoami), [`token_create`](#token_create), [`token_list`](#token_list), [`token_revoke`](#token_revoke), [`audit`](#audit)
+- Access and audit: [`whoami`](#whoami), [`token_create`](#token_create), [`token_list`](#token_list), [`token_revoke`](#token_revoke), [`token_rotate`](#token_rotate), [`audit`](#audit)
 
 ## Read without a checkout
 
@@ -642,7 +642,7 @@ treeyard call apply_assigned '{"change": "ch_..."}'
 
 ### whoami
 
-The caller's token name, admin flag and read/write globs.
+The caller's token name, admin flag, read/write globs, operation scope (ops) and expiry.
 
 No parameters.
 
@@ -652,12 +652,15 @@ treeyard call whoami '{}'
 
 ### token_create
 
-Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`.
+Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`. expires_s or expires_at gives it an end: afterwards it answers 401 token expired. ops limits it to the named operations and groups (read, history, change, best-of-n, checkpoint, inspect, coordination, plan, share, access); any other operation is 403. Without them the token has no expiry and no operation scope.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `admin` | boolean | no |  |
+| `expires_at` | integer | no | Unix seconds |
+| `expires_s` | integer | no | seconds from now |
 | `name` | string | yes |  |
+| `ops` | array of string | no | operation names and groups |
 | `read` | array of string | no |  |
 | `write` | array of string | no |  |
 
@@ -667,7 +670,7 @@ treeyard call token_create '{"name": "agent-1"}'
 
 ### token_list
 
-Admin: list tokens (no secrets).
+Admin: list tokens (no secrets): expires, ops and state (active, expired, revoked).
 
 No parameters.
 
@@ -685,6 +688,20 @@ Admin: revoke a token by id.
 
 ```sh
 treeyard call token_revoke '{"id": "..."}'
+```
+
+### token_rotate
+
+Admin: replace a token. The new one has the same name, globs and ops; the old one is revoked in the same step. Its expiry is expires_s or expires_at when given, else the old token's lifetime again from now. The new secret is shown once.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `expires_at` | integer | no |  |
+| `expires_s` | integer | no |  |
+| `id` | string | yes |  |
+
+```sh
+treeyard call token_rotate '{"id": "..."}'
 ```
 
 ### audit

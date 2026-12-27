@@ -298,6 +298,28 @@ impl Repo {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    /// The caller for a bearer token (`Auth::authenticate`). A refusal because the token expired
+    /// is written to the audit log, with `op` as the call that was tried.
+    pub fn authenticate(&self, token: Option<&str>, op: &str) -> Result<crate::auth::Caller> {
+        let out = self.auth.authenticate(token);
+        if let Err(e) = &out
+            && let Some((id, name)) = e.downcast_ref::<crate::auth::Unauthorized>().and_then(|u| u.expired.clone())
+        {
+            let rec = crate::audit::Record {
+                actor: name,
+                token: Some(id),
+                op: op.to_string(),
+                status: "denied".into(),
+                detail: Some("token expired".into()),
+                ..Default::default()
+            };
+            if let Err(e) = self.with(|r| r.audit_add(rec)) {
+                eprintln!("treeyard: audit write failed for an expired token: {e:#}");
+            }
+        }
+        out
+    }
+
     /// Runs `f` under the repo lock, then publishes the events it produced (none if it failed).
     pub fn with<R>(&self, f: impl FnOnce(&mut Inner) -> Result<R>) -> Result<R> {
         let (out, events) = {

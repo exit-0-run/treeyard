@@ -17,6 +17,16 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
   `TreeYard-Resolved-By` and `TreeYard-Resolved-Path`, in the audit row and in the event `resolved`.
   Off by default. Examples: `examples/resolvers/union.py`, `claude.py`. docs/coordination.md (d2),
   `tests/resolver.rs`.
+- Token expiry. `treeyard token create --expires 30d` (or a date `2027-03-01`; API `expires_s`,
+  `expires_at`). After its end a token answers 401 `token expired`, and the refusal is in the audit
+  log. `token list` shows `expires` and `state` (`active`, `expired`, `revoked`). `treeyard token rotate
+  <id>` (operation `token_rotate`) gives a new secret with the same name, globs and ops and revokes the
+  old token. A server whose tokens have all expired stays closed.
+- Operation scopes. `treeyard token create --ops read,change` (API `ops`) limits a token to the named
+  operations and groups of the API reference; any other call is 403 with an audit row. Git follows it (a
+  fetch needs `read`, a push needs `land`), and so does `GET /api/events` (`events`). Token calls stay
+  admin only. Tokens without the two fields work as before; an older data directory gets the two
+  columns when it is opened. docs/access.md, `tests/iam.rs`.
 - `bench/landbench.sh --arms plain,union`: the arm `union` sets the merge driver `union` on the shared
   file, so the planned conflicts land too.
 - `[coordination] land_retest_disjoint = false`: a passed land test stands when main moved since the test

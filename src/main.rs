@@ -380,10 +380,25 @@ enum TokenCmd {
         /// Path globs this token may write (repeat it); none = read-only.
         #[arg(long = "write")]
         write: Vec<String>,
+        /// When the token stops working: 30d, 12h, 45m or a date 2027-03-01 (UTC). Default: never.
+        #[arg(long)]
+        expires: Option<String>,
+        /// Operations and groups the token may call (repeat it or separate with commas), e.g.
+        /// read,change or queue_run. Default: every operation its globs allow.
+        #[arg(long = "ops")]
+        ops: Vec<String>,
     },
+    /// List tokens with expiry, operation scope and state (active, expired, revoked).
     List,
     Revoke {
         id: String,
+    },
+    /// Replace a token: same name, globs and ops, a new secret (printed once); the old one is revoked.
+    Rotate {
+        id: String,
+        /// The new token's expiry; default: the old token's lifetime again from now.
+        #[arg(long)]
+        expires: Option<String>,
     },
 }
 
@@ -716,9 +731,17 @@ fn main() -> Result<()> {
                 repo.with(|r| r.audit_add(rec))
             };
             match cmd {
-                TokenCmd::Create { name, admin, read, write } => {
+                TokenCmd::Create { name, admin, read, write, expires, ops } => {
                     let read = if read.is_empty() { vec!["**".to_string()] } else { read };
-                    let (id, token) = repo.auth.create(&name, admin, &read, &write)?;
+                    let now = treeyard::repo::now();
+                    let grant = treeyard::auth::Grant {
+                        admin,
+                        read,
+                        write,
+                        expires: expires.map(|e| treeyard::auth::parse_expires(&e, now)).transpose()?,
+                        ops: (!ops.is_empty()).then_some(ops),
+                    };
+                    let (id, token) = repo.auth.create(&name, &grant)?;
                     audit("token_create", format!("token {id} ({name})"))?;
                     eprintln!("token {id} for {name}: store it now (it is shown once), e.g. in TREEYARD_TOKEN");
                     println!("{token}");
@@ -730,6 +753,14 @@ fn main() -> Result<()> {
                     }
                     audit("token_revoke", format!("token {id}"))?;
                     println!("revoked {id}");
+                }
+                TokenCmd::Rotate { id, expires } => {
+                    let now = treeyard::repo::now();
+                    let expires = expires.map(|e| treeyard::auth::parse_expires(&e, now)).transpose()?;
+                    let (new_id, token, name) = repo.auth.rotate(&id, expires)?;
+                    audit("token_rotate", format!("token {new_id} ({name}) replaces {id}"))?;
+                    eprintln!("token {new_id} for {name} replaces {id} (revoked): store it now, it is shown once");
+                    println!("{token}");
                 }
             }
         }

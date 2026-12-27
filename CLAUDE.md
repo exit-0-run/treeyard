@@ -23,7 +23,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
   `treeyard replay ... [--config TOML] [--intents] [--wave-base]`. `MERGIRAF=/path cargo test --test
   coordination` also runs the mergiraf branch of the drivers test.
 - Derived data and IAM (docs/derived.md, docs/access.md): `treeyard token create --data D --name N
-  [--admin] [--read G] [--write G]`; clients send `TREEYARD_TOKEN`. `python3 bench/derived.py --repo
+  [--admin] [--read G] [--write G] [--expires 30d|DATE] [--ops read,land,...]`, `token rotate ID`; clients send `TREEYARD_TOKEN`. `python3 bench/derived.py --repo
   CLONE --dir SCRATCH [--history N] [--only blame,log,grep,symbols,bisect,land]`. Real-repo checks
   (ignored): `cargo test --release --test derived --test xdiff_git -- --ignored` (`TREEYARD_REAL_REPO`).
 - Hardening (SECURITY.md): `TREEYARD_FUZZ_SEEDS=300 cargo test --test fuzz_history` (default 12 seeds);
@@ -106,6 +106,8 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
   from `diff-tree -M` on the path plus deleted files. Never `git log --follow` (finds copies). Check: `xdiff_git`.
 - Derived data is keyed by content (blob, or changeset + path), so it never goes stale; `touch` holds
   files and `dir/` keys. Bump `INDEX_VERSION` in history.rs when rows change meaning.
+- Token `ops` are checked once, at the top of `rpc::call_as` (`Caller::require_op`); git and SSE check `has_op` themselves.
+  `auth::OP_GROUPS` must name every group of `apidoc::GROUPS`. Authenticate HTTP callers with `Repo::authenticate` (audits an expired token).
 - `rpc::call` runs as `Caller::internal()`; HTTP uses `call_as` with the token's caller. Writes and
   denials write an audit row inside the same `Repo::with`. Never put a token secret in a row or a log.
 - README: install + MCP lines first, 3 bullets, hero cards (`assets/hero/make.py`), live run; the rest in `<details>`; GitHub alerts; numbers only from docs/benchmarks.md; hardware as "15-core CPU, 48 GB RAM".

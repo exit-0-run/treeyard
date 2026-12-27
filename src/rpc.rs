@@ -119,6 +119,32 @@ struct TokenCreate {
     read: Option<Vec<String>>,
     #[serde(default)]
     write: Vec<String>,
+    /// Seconds from now until the token expires.
+    expires_s: Option<i64>,
+    /// When the token expires, Unix seconds.
+    expires_at: Option<i64>,
+    /// Operations and groups the token may call; none: every one.
+    ops: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TokenRotate {
+    id: String,
+    expires_s: Option<i64>,
+    expires_at: Option<i64>,
+}
+
+/// The expiry of a token from `expires_s` (from now) or `expires_at` (Unix seconds).
+fn expiry(expires_s: Option<i64>, expires_at: Option<i64>) -> Result<Option<i64>> {
+    match (expires_s, expires_at) {
+        (Some(_), Some(_)) => bail!("give expires_s or expires_at, not both"),
+        (Some(s), None) if s <= 0 => bail!("expires_s must be above 0"),
+        (Some(s), None) => {
+            Ok(Some(crate::repo::now().checked_add(s).ok_or_else(|| anyhow!("expires_s is too large"))?))
+        }
+        (None, at) => Ok(at),
+    }
 }
 
 #[derive(Deserialize)]
@@ -360,6 +386,7 @@ const AUDITED: &[&str] = &[
     "bisect",
     "token_create",
     "token_revoke",
+    "token_rotate",
     "assign",
     "claim",
     "apply_assigned",
@@ -373,6 +400,15 @@ pub fn call(repo: &Repo, op: &str, p: Value) -> Result<Value> {
 /// Runs one operation for `c`: checks its rights, filters what it may not read, and writes
 /// the audit row for writes and for every denied call.
 pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
+    // The token's operation scope, checked here once for every operation; a refusal is audited.
+    if let Err(e) = c.require_op(op) {
+        let out = Err(e);
+        let _ = repo.with(|r| {
+            let rec = record(r, c, op, &p, &out);
+            r.audit_add(rec)
+        });
+        return out;
+    }
     // These run (in part) outside the repo lock: a long poll, test runs and index builds must
     // not block other agents.
     match op {
@@ -398,7 +434,7 @@ pub fn call_as(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
             });
             return out;
         }
-        "token_create" | "token_list" | "token_revoke" => return token_op(repo, c, op, p),
+        "token_create" | "token_list" | "token_revoke" | "token_rotate" => return token_op(repo, c, op, p),
         "grep" | "symbols" => prepare(repo, op, &p)?,
         "plan" => {
             c.require_read_all("plan")?;
@@ -640,6 +676,7 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
         "status" => r.status(),
         "whoami" => Ok(json!({
             "name": c.name, "token": c.token, "admin": c.admin, "read": c.read.patterns, "write": c.write.patterns,
+            "ops": c.ops, "expires": c.expires,
         })),
         "read" => {
             let a: ReadP = params(p)?;
@@ -1157,7 +1194,7 @@ fn dispatch(r: &mut Inner, c: &Caller, op: &str, p: Value) -> Result<Value> {
         }
         "assign" | "claim" | "apply_assigned" => share_op(r, c, op, p),
         "tools" => Ok(json!({"tools": tools()})),
-        "token_create" | "token_list" | "token_revoke" => {
+        "token_create" | "token_list" | "token_revoke" | "token_rotate" => {
             c.require_admin(op)?;
             Err(anyhow!("internal: {op} is handled by the auth store"))
         }
@@ -1173,11 +1210,25 @@ pub fn token_op(repo: &Repo, c: &Caller, op: &str, p: Value) -> Result<Value> {
             "token_create" => {
                 let a: TokenCreate = params(p.clone())?;
                 let read = a.read.unwrap_or_else(|| vec!["**".into()]);
-                let (id, token) = repo.auth.create(&a.name, a.admin, &read, &a.write)?;
-                Ok(json!({"id": id, "name": a.name, "admin": a.admin, "read": read, "write": a.write, "token": token,
+                let grant = crate::auth::Grant {
+                    admin: a.admin,
+                    read,
+                    write: a.write,
+                    expires: expiry(a.expires_s, a.expires_at)?,
+                    ops: a.ops,
+                };
+                let (id, token) = repo.auth.create(&a.name, &grant)?;
+                Ok(json!({"id": id, "name": a.name, "admin": grant.admin, "read": grant.read, "write": grant.write,
+                    "expires": grant.expires, "ops": grant.ops, "token": token,
                     "note": "shown once: the server keeps only a hash"}))
             }
             "token_list" => repo.auth.list(),
+            "token_rotate" => {
+                let a: TokenRotate = params(p.clone())?;
+                let (id, token, name) = repo.auth.rotate(&a.id, expiry(a.expires_s, a.expires_at)?)?;
+                Ok(json!({"id": id, "name": name, "replaces": a.id, "token": token,
+                    "note": "shown once: the server keeps only a hash; the old token is revoked"}))
+            }
             _ => {
                 let a: TokenId = params(p.clone())?;
                 if !repo.auth.revoke(&a.id)? {
@@ -1506,14 +1557,30 @@ pub fn tools() -> Vec<Value> {
             json!({"agent": {"type": "string"}, "actor": {"type": "string"}, "change": change, "op": {"type": "string"}, "status": {"type": "string"}, "path": {"type": "string"}, "since": {"type": "integer"}, "until": {"type": "integer"}, "before": {"type": "integer"}, "limit": {"type": "integer"}}),
             &[],
         ),
-        tool("whoami", "The caller's token name, admin flag and read/write globs.", json!({}), &[]),
+        tool(
+            "whoami",
+            "The caller's token name, admin flag, read/write globs, operation scope (ops) and expiry.",
+            json!({}),
+            &[],
+        ),
         tool(
             "token_create",
-            "Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`.",
-            json!({"name": {"type": "string"}, "admin": {"type": "boolean"}, "read": {"type": "array", "items": {"type": "string"}}, "write": {"type": "array", "items": {"type": "string"}}}),
+            "Admin: create an API token (shown once). A non-admin token acts as agent `name` and may write only paths matching `write`. expires_s or expires_at gives it an end: afterwards it answers 401 token expired. ops limits it to the named operations and groups (read, history, change, best-of-n, checkpoint, inspect, coordination, plan, share, access); any other operation is 403. Without them the token has no expiry and no operation scope.",
+            json!({"name": {"type": "string"}, "admin": {"type": "boolean"}, "read": {"type": "array", "items": {"type": "string"}}, "write": {"type": "array", "items": {"type": "string"}}, "expires_s": {"type": "integer", "description": "seconds from now"}, "expires_at": {"type": "integer", "description": "Unix seconds"}, "ops": {"type": "array", "items": {"type": "string"}, "description": "operation names and groups"}}),
             &["name"],
         ),
-        tool("token_list", "Admin: list tokens (no secrets).", json!({}), &[]),
+        tool(
+            "token_list",
+            "Admin: list tokens (no secrets): expires, ops and state (active, expired, revoked).",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "token_rotate",
+            "Admin: replace a token. The new one has the same name, globs and ops; the old one is revoked in the same step. Its expiry is expires_s or expires_at when given, else the old token's lifetime again from now. The new secret is shown once.",
+            json!({"id": {"type": "string"}, "expires_s": {"type": "integer"}, "expires_at": {"type": "integer"}}),
+            &["id"],
+        ),
         tool("token_revoke", "Admin: revoke a token by id.", json!({"id": {"type": "string"}}), &["id"]),
         tool(
             "open_change",

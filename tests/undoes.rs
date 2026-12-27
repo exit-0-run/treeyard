@@ -366,9 +366,9 @@ fn entries_obey_the_callers_read_globs() {
     let data = tmp.path().join("data");
     Repo::init(&data, &src, "main", None).unwrap();
     let repo = Arc::new(Repo::open(&data).unwrap());
-    let (_, ta) = repo.auth.create("a", false, &["**".into()], &["**".into()]).unwrap();
+    let (_, ta) = repo.auth.create("a", &treeyard::auth::Grant::new(false, &["**"], &["**"])).unwrap();
     // b may write everywhere but read only src/.
-    let (_, tb) = repo.auth.create("b", false, &["src/**".into()], &["**".into()]).unwrap();
+    let (_, tb) = repo.auth.create("b", &treeyard::auth::Grant::new(false, &["src/**"], &["**"])).unwrap();
     let url = spawn_server(repo);
     let ok = |t: &str, op: &str, p: Value| call_with(&url, Some(t), op, p).unwrap_or_else(|e| panic!("{op}: {e:#}"));
     let a = ok(&ta, "open_change", json!({"intent": "add two helpers"}))["id"].as_str().unwrap().to_string();

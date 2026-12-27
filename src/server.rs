@@ -136,7 +136,7 @@ async fn run(
     };
     let run = move || {
         let _permit = permit;
-        let caller = repo.auth.authenticate(token.as_deref())?;
+        let caller = repo.authenticate(token.as_deref(), &op)?;
         rpc::call_as(&repo, &caller, &op, params)
     };
     match tokio::task::spawn_blocking(run).await {
@@ -185,7 +185,7 @@ async fn mcp_http(
     let token = token_of(&headers);
     let run = move || -> Result<Option<Value>> {
         let _permit = permit;
-        let caller = repo.auth.authenticate(token.as_deref())?;
+        let caller = repo.authenticate(token.as_deref(), "mcp")?;
         let mut call = |op: &str, args: Value| rpc::call_as(&repo, &caller, op, args);
         Ok(match msg {
             Value::Array(batch) => {
@@ -238,8 +238,16 @@ async fn events(
 ) -> axum::response::Response {
     use axum::response::IntoResponse;
     let token = token_of(&headers);
-    if let Err(e) = repo.auth.authenticate(token.as_deref()) {
-        return (status_of(&e), Json(json!({"error": format!("{e:#}")}))).into_response();
+    let r = repo.clone();
+    let caller = tokio::task::spawn_blocking(move || {
+        let c = r.authenticate(token.as_deref(), "events")?;
+        c.require_op("events")?;
+        Ok::<_, anyhow::Error>(c)
+    });
+    match caller.await {
+        Ok(Ok(_)) => {}
+        Ok(Err(e)) => return (status_of(&e), Json(json!({"error": format!("{e:#}")}))).into_response(),
+        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e.to_string()}))).into_response(),
     }
     event_stream(repo, headers, q).into_response()
 }

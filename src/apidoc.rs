@@ -15,7 +15,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
     ("Coordination", &["events", "reviews", "review_close", "queue", "queue_run", "test_main", "config"]),
     ("Plan", &["plan", "plan_status"]),
     ("Shared directories", &["assign", "claim", "apply_assigned"]),
-    ("Access and audit", &["whoami", "token_create", "token_list", "token_revoke", "audit"]),
+    ("Access and audit", &["whoami", "token_create", "token_list", "token_revoke", "token_rotate", "audit"]),
 ];
 
 fn type_of(schema: &Value) -> String {
