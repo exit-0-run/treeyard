@@ -60,8 +60,8 @@ What it shows, within one run:
 
 - **`verify` alone would not have been enough.** In 3 of 6 conflicts the model's file passed click's
   2 400 tests and still dropped lines that another change had landed (5, 5 and 1 lines). The `undoes`
-  hold stopped all three; the owner gets the list and decides. The run does not say whether those three
-  merges were wrong: a hold is a question, not a verdict. In the pilot the same conflict (`h3`) was held
+  hold stopped all three; the owner gets the list and decides. Looked at afterwards (below): two of
+  the three were real losses, one was a false alarm. In the pilot the same conflict (`h3`) was held
   once, with a merge that routed the prompt around the refactor's class, and landed clean in the counted
   run: the model's answer differs from call to call.
 - **This resolver is slow and dear because it rewrites whole files.** `core.py` is 149 KB; each call
@@ -71,6 +71,31 @@ What it shows, within one run:
   conflicted regions would cost a fraction; `claude.py` is an example of the protocol, not that tool.
 - **Resolving lands wait for each other**: the six conflicts took 26 minutes one after the other, while
   the four clean lands took under 0.1 s each.
+
+### The three held merges, looked at afterwards
+
+Each held tree was tested as it stood: click's suite, the hidden tests of the tasks it holds, and the
+hidden pair tests whose two tasks it holds.
+
+| Held change | Lines of other changes it removed | Its own hidden test | Pair test with the refactor `h1` | Verdict |
+|---|---|---|---|---|
+| `h7-byte-size` | 5 (`core.py`, `termui.py`) | passes | `i7` fails | a real loss |
+| `h8-choice-menu` | 5 (`termui.py`) | passes | `i1` fails | a real loss |
+| `h9-help-theme` | 1 (`core.py`) | not run | not run | a false alarm, by reading |
+
+- `h7` and `h8`: the model's `termui.py` drops parts of the prompt refactor `h1` that the hand-merged
+  reference keeps: in `h8` the prompt is built without the refactor's `PromptText(...).render()` in one
+  place, in `h7` the import of its `_format_default` is gone. click's 2 400 tests pass and the task's
+  own test passes; only the test that uses both tasks together fails
+  (`test_prompt_text_shows_enum_names_like_the_prompt`, `test_prompt_text_shows_sizes_like_the_prompt`).
+  With `verify` as the only gate both would be on main.
+- `h9`: the one line is the `return` of `Option.get_help_record`, which the task itself has to change
+  to style the bracket. The merged function still calls the refactor's `get_help_spec` and
+  `append_help_extra`. Its tests could not be run afterwards: a later `land` call of mine rebased the
+  change onto the final main, where it conflicts with `h10`.
+
+So in this run the hold was right twice and cautious once, and it caught what the repository's tests
+did not.
 
 Free checks before the run: `--stub` (answers with the landing side): 5 of 6 conflicts failed `verify`,
 1 passed it and was held as `undoes`; nothing wrong reached main. Pilot (`--tasks 3`): 3.70 USD, one
