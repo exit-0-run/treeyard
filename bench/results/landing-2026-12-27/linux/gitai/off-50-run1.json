@@ -1,0 +1,80 @@
+{
+  "label": "batching-off-50",
+  "mode": "land",
+  "agents": 50,
+  "changes_per_agent": 5,
+  "branches": 1,
+  "conflict_rate": 0.2,
+  "test_duration_ms": 0,
+  "changes": 250,
+  "landed": 157,
+  "already_landed": 0,
+  "failed": 93,
+  "conflicts": 50,
+  "resolutions": 0,
+  "attempts": 2258,
+  "unavailable_retries": 0,
+  "observed_conflict_rate": 0.2,
+  "attempts_per_land": 14.382165605095542,
+  "max_attempts": 20,
+  "attempts_histogram": {
+    "1": 12,
+    "10": 8,
+    "11": 8,
+    "12": 11,
+    "13": 8,
+    "14": 7,
+    "15": 5,
+    "16": 4,
+    "17": 5,
+    "18": 7,
+    "19": 4,
+    "2": 12,
+    "20": 2,
+    "3": 8,
+    "4": 5,
+    "5": 9,
+    "6": 15,
+    "7": 8,
+    "8": 12,
+    "9": 7
+  },
+  "failed_attempts_histogram": {
+    "20": 43
+  },
+  "batch_size_mean": 1,
+  "batch_size_max": 1,
+  "batch_size_histogram": {
+    "1": 157
+  },
+  "duration_seconds": 5.911160918,
+  "lands_per_minute": 1593.5955949558536,
+  "p50_ms": 662.226404,
+  "p95_ms": 2038.497879,
+  "p99_ms": 2277.820296,
+  "failed_p95_ms": 2636.875843,
+  "rpcs": {
+    "commit_files": {
+      "calls": 250,
+      "failed": 0,
+      "p50_ms": 64.879778,
+      "p95_ms": 150.08251,
+      "p99_ms": 158.063318
+    },
+    "land": {
+      "calls": 250,
+      "failed": 93,
+      "p50_ms": 590.927303,
+      "p95_ms": 1926.159416,
+      "p99_ms": 2133.752017
+    }
+  },
+  "failure_classes": {
+    "land: rpc error: code = FailedPrecondition desc = branch \"bench-50\" kept moving, giving up after 20 attempts: reference refs/heads/bench-50 moved concurrently: reference update: reference does not point to expected object": 43,
+    "land: rpc error: code = FailedPrecondition desc = landing commit: rebase: commit \"\u003coid\u003e\": there are conflicting files": 50
+  },
+  "errors": [
+    "land: rpc error: code = FailedPrecondition desc = landing commit: rebase: commit \"45d0471af8c91b8636d6ab433159b26ea356d26e\": there are conflicting files",
+    "land: rpc error: code = FailedPrecondition desc = branch \"bench-50\" kept moving, giving up after 20 attempts: reference refs/heads/bench-50 moved concurrently: reference update: reference does not point to expected object"
+  ]
+}

@@ -82,7 +82,8 @@ certificate), give clients the CA file:
 # a self-signed certificate for one host, valid a year (OpenSSL 1.1.1 or newer)
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
   -keyout key.pem -out cert.pem -subj "/CN=treeyard.internal" \
-  -addext "subjectAltName=DNS:treeyard.internal,IP:10.0.0.5"
+  -addext "subjectAltName=DNS:treeyard.internal,IP:10.0.0.5" \
+  -addext "basicConstraints=critical,CA:FALSE"
 
 export TREEYARD_CA_FILE=/etc/treeyard/cert.pem          # treeyard call, mcp, workspace, connect
 treeyard call status '{}' --url https://treeyard.internal:7420
@@ -91,7 +92,9 @@ GIT_SSL_CAINFO=/etc/treeyard/cert.pem git clone https://x:$TREEYARD_TOKEN@treeya
 
 `TREEYARD_CA_FILE` replaces the public roots for TreeYard's clients: they then trust only the
 certificates in that file. A file that cannot be read is an error. No flag turns certificate
-verification off. The name in the URL must be one the certificate names (`subjectAltName`).
+verification off. The name in the URL must be one the certificate names (`subjectAltName`). A
+self-signed certificate must not be marked as a CA (`CA:FALSE` above; OpenSSL's default is `CA:TRUE`),
+or TreeYard's clients refuse it (`CaUsedAsEndEntity`).
 
 The other way is to end TLS at a reverse proxy on the same machine and keep TreeYard on loopback. With
 [Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy), which gets and renews a public
