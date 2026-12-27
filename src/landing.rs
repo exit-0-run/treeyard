@@ -13,6 +13,7 @@
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
@@ -166,13 +167,18 @@ pub fn run_cmd(cmd: &str, dir: &Path, timeout: Duration, env: &[(&str, &str)]) -
         .stdin(Stdio::null())
         .stdout(file.try_clone()?)
         .stderr(file)
+        .process_group(0)
         .spawn()
         .with_context(|| format!("starting {cmd:?}"))?;
+    let pid = child.id() as i32;
     let status = loop {
         if let Some(s) = child.try_wait()? {
             break Some(s);
         }
         if started.elapsed() > timeout {
+            // The whole group: `sh` alone would leave the test runner and its children behind.
+            // SAFETY: kill has no memory preconditions; the group is the child's own.
+            unsafe { libc::kill(-pid, libc::SIGKILL) };
             let _ = child.kill();
             let _ = child.wait();
             break None;

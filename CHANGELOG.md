@@ -15,6 +15,8 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
   native `resolve: {"path": "proposal"}`). Files outside `paths_allow`, inside `paths_deny`, binary or
   over `max_file_bytes` are never sent. A landed resolution shows in the commit trailers
   `TreeYard-Resolved-By` and `TreeYard-Resolved-Path`, in the audit row and in the event `resolved`.
+  An `undo` sent with the same `land` does not cover the resolver's answer. The resolver and `verify` are
+  killed with their process group at the timeout (so is every `[landing] test` and land test command).
   Off by default. Examples: `examples/resolvers/union.py`, `claude.py`. docs/coordination.md (d2),
   `tests/resolver.rs`.
 - Token expiry. `treeyard token create --expires 30d` (or a date `2027-03-01`; API `expires_s`,
@@ -31,8 +33,8 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
   API, MCP, the event stream and git over HTTPS on the one port (rustls with ring, no OpenSSL). Only one
   of the two flags, or a file that does not fit, stops the start. Clients take `https://` URLs;
   `TREEYARD_CA_FILE` makes `treeyard call`, `mcp`, the workspace commands and `connect` trust a private CA
-  (git: `GIT_SSL_CAINFO`). No flag turns certificate verification off. A server with tokens on an
-  address beyond loopback without TLS warns at start. docs/install.md ("TLS"), `tests/tls.rs`.
+  (git: `GIT_SSL_CAINFO`). No flag turns certificate verification off. Breaking: a server with tokens on an
+  address beyond loopback without TLS no longer starts; `serve --plaintext-ok` allows it (with a warning). docs/install.md ("TLS"), `tests/tls.rs`.
 - `bench/landbench.sh --arms plain,union,resolver,full`: `union` sets the merge driver `union` on the
   shared file, so the planned conflicts land too; `resolver` does the same merge through
   `examples/resolvers/union.py` (`landbench --resolve-conflicts`); `full` is `union` with

@@ -442,10 +442,24 @@ ends). A path the owner writes after the resolver did leaves that list.
 
 The other safety nets stay in force. A resolution that removes lines another agent landed is held
 like any land (status `undoes`): a resolver that takes one side wholesale does not get through
-silently. With `[coordination] land_test`, the repository lands only tested trees, so answers of
+silently. An `undo` with `reason` sent with the same `land` does not cover the resolver's answer (it
+was written before the answer existed): the owner looks at the result and lands again with `undo`. With `[coordination] land_test`, the repository lands only tested trees, so answers of
 rules are verified too, and without `verify` they are proposals. Through the stdio bridge, a `land`
 with `resolve_conflicts` hands a conflicted change to the server's resolver; `verify` then stands in
 for the bridge's land test (the change's `tested` names it).
+
+Limits to know before turning it on:
+
+- `verify` runs the code of the change (its tests, build scripts) on the server, as the server's user
+  and with its environment, like `[landing] test` and `land_test` do. Any token that may land can ask
+  for it (`actors` narrows that). Run the server as a user that holds nothing else, or keep `verify`
+  to commands you would run on unreviewed code.
+- Lands that need the resolver take turns, one at a time per repository; lands without a conflict
+  never wait for them. A verified answer lands only if main did not move during the verification,
+  so on a busy main with a `verify` of minutes a land can use up its `rounds` and come back as
+  `main_moved`.
+- The resolver does not run in landing mode `queue` (the reply is `conflict` with the reason).
+- The resolver command and `verify` are killed with their process group at the timeout.
 
 ### Protocol
 

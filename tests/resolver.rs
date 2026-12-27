@@ -55,6 +55,9 @@ for x in req["files"]:
         out["origin"] = "rule"; text = "x" * 5000
     out["content"] = base64.b64encode(text.encode()).decode()
     files.append(out)
+if mode == "linger":
+    # A helper that leaves the process group and keeps stdout open after the resolver exits.
+    subprocess.Popen(["sleep", "30"], start_new_session=True)
 if mode == "foreign":
     files.append({"path": "other.txt", "action": "delete"})
 if mode == "missing":
@@ -546,6 +549,36 @@ fn an_answer_that_drops_another_agents_landed_lines_is_held_like_any_land() {
     let ch = call(&fx.url, "change", json!({"change": b}));
     assert_eq!(ch["conflicted"], false, "{ch}");
     assert_eq!(ch["resolved"]["by"], "fake/drop");
+}
+
+#[test]
+fn an_undo_given_with_the_land_does_not_cover_what_the_resolver_removes() {
+    // The owner's `undo` and reason were written before the resolver's answer existed.
+    let fx = fixture(|r| section(r, "drop", ""));
+    let b = collide(&fx.url);
+    let main = main_of(&fx.url);
+    let v = call(
+        &fx.url,
+        "land",
+        json!({"change": b, "resolve_conflicts": true, "undo": true, "reason": "my task rewrites line 6"}),
+    );
+    assert_eq!(v["status"], "undoes", "{v}");
+    assert_eq!(main_of(&fx.url), main);
+    // Seeing the answer, the owner may still say yes: a plain land with undo and reason.
+    let v = call(&fx.url, "land", json!({"change": b, "undo": true, "reason": "my task rewrites line 6"}));
+    assert_eq!(v["status"], "landed", "{v}");
+}
+
+#[test]
+fn a_helper_that_outlives_the_resolver_does_not_hold_the_land() {
+    let fx = fixture(|r| section(r, "linger", ""));
+    let b = collide(&fx.url);
+    let t = Instant::now();
+    let v = land(&fx.url, &b);
+    assert!(t.elapsed() < Duration::from_secs(15), "the land waited for the helper: {:?}", t.elapsed());
+    assert_eq!(v["status"], "conflict", "{v}");
+    assert_eq!(v["resolution"]["status"], "failed", "{v}");
+    assert!(v["resolution"]["reason"].as_str().unwrap().contains("left a process behind"), "{v}");
 }
 
 fn example(name: &str) -> String {

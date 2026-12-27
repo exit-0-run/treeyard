@@ -182,13 +182,15 @@ fn run(cfg: &Cfg, req: &Value) -> std::result::Result<Vec<u8>, String> {
     });
     let cap = (cfg.max_files * cfg.max_file_bytes).saturating_mul(2).saturating_add(STDOUT_SLACK) as u64;
     let read = |r: Option<Box<dyn Read + Send>>, cap: u64| {
+        let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             let mut buf = Vec::new();
             if let Some(r) = r {
                 let _ = r.take(cap).read_to_end(&mut buf);
             }
-            buf
-        })
+            let _ = tx.send(buf);
+        });
+        rx
     };
     let out = read(child.stdout.take().map(|s| Box::new(s) as Box<dyn Read + Send>), cap + 1);
     let err = read(child.stderr.take().map(|s| Box::new(s) as Box<dyn Read + Send>), 64 * 1024);
@@ -209,10 +211,16 @@ fn run(cfg: &Cfg, req: &Value) -> std::result::Result<Vec<u8>, String> {
     // SAFETY: kill has no memory preconditions; the group is the child's own.
     unsafe { libc::kill(-pid, libc::SIGKILL) };
     let _ = child.wait();
-    let _ = writer.join();
-    let (out, err) = (out.join().unwrap_or_default(), err.join().unwrap_or_default());
+    // A helper that left the group (setsid) may still hold the pipes: after the kill the readers
+    // get a short time, then the land goes on without them (their threads end with the helper).
+    let grace = Duration::from_secs(2);
+    let (out, err) = (out.recv_timeout(grace), err.recv_timeout(grace).unwrap_or_default());
+    drop(writer);
     let Some(status) = status else {
         return Err(format!("the resolver did not answer within {} s (timeout_s) and was killed", cfg.timeout_s));
+    };
+    let Ok(out) = out else {
+        return Err("the resolver left a process behind that keeps its output open; its answer was not read".into());
     };
     if !status.success() {
         // A resolver may explain itself on stdout ({"error": ...}); else stderr is the reason.
@@ -597,7 +605,8 @@ pub fn land(repo: &Repo, id: &str, actor: &str, reason: Option<String>, tested: 
                     &[&ch.agent],
                     json!({"change": id, "paths": paths, "resolver": got.resolver, "verified": false}),
                 );
-                let mut v = r.land_undo(id, undo_of(&reason))?;
+                // The owner's `undo` was given before the answer existed: it does not cover it.
+                let mut v = r.land_undo(id, Undo::Hold)?;
                 if v["status"] == "conflict" {
                     return Ok(None);
                 }
@@ -660,7 +669,7 @@ pub fn land(repo: &Repo, id: &str, actor: &str, reason: Option<String>, tested: 
                 &[&ch.agent],
                 json!({"change": id, "paths": paths, "resolver": got.resolver, "verified": true}),
             );
-            let mut v = r.land_undo(id, undo_of(&reason))?;
+            let mut v = r.land_undo(id, Undo::Hold)?;
             landed_fields(&mut v, &got, Some(out.seconds));
             v["resolution"]["verify"] = json!({"command": verify, "passed": true, "seconds": secs});
             Ok(Some(v))
