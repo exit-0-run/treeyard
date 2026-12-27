@@ -64,7 +64,8 @@ clippy and all tests.
 
 A server that listens beyond loopback should speak HTTPS: tokens travel in the `Authorization` header.
 `treeyard serve` takes a certificate chain and its private key (PEM) and then serves the API, MCP, the
-event stream and git on the same port over TLS. Without the two flags it serves plain HTTP, as before.
+event stream and git on the same port over TLS. Without the two flags it serves plain HTTP; with tokens on an address beyond loopback it then refuses
+to start unless `--plaintext-ok` is passed (for a TLS proxy on another host).
 
 ```text
 treeyard serve --data D --addr 0.0.0.0:7420 --tls-cert /etc/treeyard/cert.pem --tls-key /etc/treeyard/key.pem

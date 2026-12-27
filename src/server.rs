@@ -307,6 +307,9 @@ pub struct ServeOptions {
     /// Allow a non-loopback address while no API token exists (anyone on the network could
     /// read the repo and push to main).
     pub insecure_open: bool,
+    /// Allow plain HTTP on a non-loopback address while API tokens exist (they travel in clear
+    /// text; meant for a server behind a TLS proxy on another host or a private network).
+    pub plaintext_ok: bool,
     /// Write the bound port to this file once the server listens (for `--addr ...:0`).
     pub port_file: Option<std::path::PathBuf>,
     /// Serve HTTPS with this certificate chain and private key (PEM files); `None`: plain HTTP.
@@ -335,6 +338,18 @@ pub fn check_bind(repo: &Repo, addr: &str, insecure_open: bool) -> Result<()> {
         "refusing to serve {addr} without auth: there are no API tokens, so anyone who reaches \
          the port could read the repo and land on main. Create one with `treeyard token create \
          --data DIR --name admin --admin`, bind 127.0.0.1, or pass --insecure-open"
+    )
+}
+
+/// Refuses to serve tokens over plain HTTP on an address other machines can reach.
+pub fn check_plaintext(repo: &Repo, addr: &str, tls: bool, plaintext_ok: bool) -> Result<()> {
+    if tls || plaintext_ok || crate::safety::is_loopback(addr) || !repo.auth.enabled()? {
+        return Ok(());
+    }
+    anyhow::bail!(
+        "refusing to serve {addr} over plain HTTP: this address is not loopback and the API tokens \
+         would travel in clear text. Pass --tls-cert and --tls-key, bind 127.0.0.1 behind a TLS proxy, \
+         or pass --plaintext-ok"
     )
 }
 
@@ -369,6 +384,7 @@ pub async fn serve(repo: Arc<Repo>, addr: &str) -> Result<()> {
 
 pub async fn serve_with(repo: Arc<Repo>, addr: &str, opts: ServeOptions) -> Result<()> {
     check_bind(&repo, addr, opts.insecure_open)?;
+    check_plaintext(&repo, addr, opts.tls.is_some(), opts.plaintext_ok)?;
     // A wrong certificate or key stops the server before it listens.
     let tls = match &opts.tls {
         Some((cert, key)) => Some(crate::tls::server_config(cert, key)?),
@@ -384,8 +400,8 @@ pub async fn serve_with(repo: Arc<Repo>, addr: &str, opts: ServeOptions) -> Resu
     }
     if tls.is_none() && !crate::safety::is_loopback(addr) && repo.auth.enabled()? {
         eprintln!(
-            "treeyard: WARNING: tokens travel in clear text on {at}: this address is not loopback and TLS is off. \
-             Pass --tls-cert and --tls-key, or end TLS at a proxy in front of the server."
+            "treeyard: WARNING: tokens travel in clear text on {at}: this address is not loopback and TLS is off \
+             (--plaintext-ok). End TLS at a proxy in front of the server, or pass --tls-cert and --tls-key."
         );
     }
     eprintln!(

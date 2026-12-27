@@ -52,6 +52,10 @@ enum Cmd {
         /// Serve a non-loopback address although no API token exists (anyone could write).
         #[arg(long)]
         insecure_open: bool,
+        /// Serve plain HTTP on a non-loopback address although API tokens exist (they travel in
+        /// clear text). Without it such a server needs --tls-cert and --tls-key.
+        #[arg(long)]
+        plaintext_ok: bool,
         /// API calls that may run at once; more get `503 busy` (clients retry).
         #[arg(long, default_value_t = server::MAX_INFLIGHT)]
         max_inflight: usize,
@@ -770,12 +774,17 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Cmd::Serve { data, addr, insecure_open, max_inflight, port_file, tls_cert, tls_key } => {
+        Cmd::Serve { data, addr, insecure_open, plaintext_ok, max_inflight, port_file, tls_cert, tls_key } => {
             let tls = server::tls_files(tls_cert, tls_key)?;
             let _lock = server::lock_data(&data)?;
             let repo = Arc::new(Repo::open(&data)?);
-            let opts =
-                server::ServeOptions { limits: server::Limits::new(max_inflight), insecure_open, port_file, tls };
+            let opts = server::ServeOptions {
+                limits: server::Limits::new(max_inflight),
+                insecure_open,
+                plaintext_ok,
+                port_file,
+                tls,
+            };
             tokio::runtime::Runtime::new()?.block_on(server::serve_with(repo, &addr, opts))?;
         }
         Cmd::Replay { src, from, to, agents, limit, seed, data, no_git_check, stacked, config, intents, wave_base } => {

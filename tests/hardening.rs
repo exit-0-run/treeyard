@@ -176,9 +176,9 @@ fn open_server_refuses_a_public_address() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("refusing to serve 0.0.0.0:0 without auth"), "{err}");
 
-    // With a token, or with --insecure-open, it starts.
-    for extra in [vec!["--insecure-open"], vec![]] {
-        if extra.is_empty() {
+    // With --insecure-open it starts; with a token it also needs TLS or --plaintext-ok (tests/tls.rs).
+    for extra in [vec!["--insecure-open"], vec!["--plaintext-ok"]] {
+        if extra == ["--plaintext-ok"] {
             let t = Command::new(BIN).args(["token", "create", "--data", d, "--name", "admin", "--admin"]).output();
             assert!(t.unwrap().status.success());
         }

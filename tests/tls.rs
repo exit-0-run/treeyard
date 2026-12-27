@@ -281,7 +281,7 @@ fn half_a_tls_setup_or_a_bad_file_stops_the_start() {
 }
 
 #[test]
-fn tokens_on_a_public_address_without_tls_are_called_out() {
+fn tokens_on_a_public_address_need_tls_or_plaintext_ok() {
     let w = world();
     let d = w.data.to_str().unwrap();
     assert!(
@@ -292,8 +292,13 @@ fn tokens_on_a_public_address_without_tls_are_called_out() {
             .status
             .success()
     );
-    // Plain HTTP beyond loopback: the server says that tokens travel in clear text.
-    let s = serve(&w, "0.0.0.0", &[]);
+    // Plain HTTP beyond loopback: the server does not start.
+    let out = Command::new(BIN).args(["serve", "--data", d, "--addr", "0.0.0.0:0"]).output().unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && err.contains("refusing to serve 0.0.0.0:0 over plain HTTP"), "{err}");
+    assert!(err.contains("--plaintext-ok"), "{err}");
+    // With --plaintext-ok it starts and says that tokens travel in clear text.
+    let s = serve(&w, "0.0.0.0", &["--plaintext-ok"]);
     assert!(s.banner.contains("WARNING: tokens travel in clear text"), "{}", s.banner);
     drop(s);
     // With TLS, or on loopback, there is nothing to warn about.

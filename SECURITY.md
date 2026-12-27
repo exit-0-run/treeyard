@@ -59,8 +59,10 @@ ref at the last change that SQLite has.
 ## Known limits
 
 - TLS is opt-in: `serve --tls-cert --tls-key` (docs/install.md), or a TLS proxy in front. A server with
-  tokens on an address beyond loopback without TLS only warns at start; the tokens then travel in
-  clear text. The certificate is read at start; there is no reload.
+  tokens on an address beyond loopback without TLS refuses to start unless `--plaintext-ok` is passed
+  (the tokens then travel in clear text). The certificate is read at start; there is no reload.
+- `[merge.resolver] verify`, like `[landing] test`, runs code from agents' changes on the server with the
+  server's user and environment. There is no sandbox: run the server as a user that holds nothing else.
 - Tokens expire only when created with `--expires`. Revoke a token with `treeyard token revoke`, replace
   one with `treeyard token rotate`.
 - There is no rate limit per token. The in-flight limit applies to the server as a whole.

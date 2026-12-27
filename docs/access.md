@@ -148,5 +148,5 @@ Unit tests in `src/auth.rs`: a database of 0.2.0 gets the two columns and its to
 - A partial reader cannot clone over git: git has no partial checkout of a single history.
 - `ops` names operations, not arguments: a token that may `land` may land any change it owns.
 - TLS is off unless `serve` gets `--tls-cert` and `--tls-key` (docs/install.md, "TLS"). A server with
-  tokens on an address beyond loopback without TLS starts with a warning: tokens then travel in clear
-  text.
+  tokens on an address beyond loopback without TLS does not start; `serve --plaintext-ok` starts it
+  with a warning (tokens then travel in clear text: only behind a TLS proxy or on a private network).
