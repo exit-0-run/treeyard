@@ -1,0 +1,410 @@
+{
+ "model": "opus",
+ "stub": false,
+ "cap_usd": 40.0,
+ "verify": "PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 S/venv/bin/python -m pytest -q -p no:cacheprovider tests --ignore=tests/test_deprecations.py -x",
+ "pin": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "lands": [
+  {
+   "task": "h1-prompt-text",
+   "change": "ch_c50d2eb9e702",
+   "paths": [
+    "docs/api.md",
+    "docs/prompts.md",
+    "src/click/__init__.py",
+    "src/click/termui.py",
+    "src/click/_prompt.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h2-help-items",
+   "change": "ch_663560d19554",
+   "paths": [
+    "docs/documentation.md",
+    "src/click/core.py",
+    "src/click/formatting.py",
+    "src/click/types.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h3-secrets",
+   "change": "ch_c3248b270b9e",
+   "paths": [
+    "docs/api.md",
+    "docs/option-decorators.md",
+    "docs/parameter-types.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py"
+   ],
+   "status": "undoes",
+   "seconds": 423.5,
+   "resolver_calls": 2,
+   "resolution": {
+    "status": "written",
+    "reason": "the resolver's files are in the change and its conflicts are settled; the land ended as undoes",
+    "verified": true
+   },
+   "resolved_paths": [
+    "src/click/core.py",
+    "src/click/termui.py"
+   ],
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 2,
+   "verify": {
+    "passed": true,
+    "seconds": 3.7
+   },
+   "verify_output": null
+  },
+  {
+   "task": "h4-nushell",
+   "change": "ch_46530935b1bc",
+   "paths": [
+    "docs/shell-completion.md",
+    "examples/completion/README",
+    "src/click/shell_completion.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h5-prompt-attempts",
+   "change": "ch_02baaa8d1b94",
+   "paths": [
+    "docs/api.md",
+    "docs/exceptions.md",
+    "docs/prompts.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/exceptions.py",
+    "src/click/termui.py"
+   ],
+   "status": "landed",
+   "seconds": 97.9,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "landed",
+    "verified": true
+   },
+   "resolved_paths": [
+    "src/click/termui.py"
+   ],
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": true,
+    "seconds": 3.4
+   },
+   "verify_output": null
+  },
+  {
+   "task": "h6-option-groups",
+   "change": "ch_9bd462b92d40",
+   "paths": [
+    "docs/documentation.md",
+    "src/click/core.py",
+    "src/click/formatting.py"
+   ],
+   "status": "landed",
+   "seconds": 0.0,
+   "resolver_calls": 0,
+   "resolution": {},
+   "resolved_paths": null,
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h7-byte-size",
+   "change": "ch_173570386aaa",
+   "paths": [
+    "docs/api.md",
+    "docs/parameter-types.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py"
+   ],
+   "status": "conflict",
+   "seconds": 4.6,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "failed",
+    "reason": "the resolver failed (exit 1): src/click/core.py: claude failed: ror_origin\":\"first_party\",\"result\":\"Prompt is too long \u00b7 the request is ~1067822 tokens (limit 1000000) but this conversation is only ~122639 tokens \u2014 the rest is system prompt, tool definitions, and attachment content. A single-exchange conversation cannot be compacted; reduce attached files/tools or start with less context. [rest of the CLI's JSON cut]"
+   },
+   "resolved_paths": null,
+   "proposals": [],
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": null,
+   "verify_output": null
+  },
+  {
+   "task": "h8-choice-menu",
+   "change": "ch_c93b6a4ed69b",
+   "paths": [
+    "docs/prompts.md",
+    "src/click/core.py",
+    "src/click/termui.py",
+    "src/click/types.py"
+   ],
+   "status": "undoes",
+   "seconds": 470.0,
+   "resolver_calls": 3,
+   "resolution": {
+    "status": "written",
+    "reason": "the resolver's files are in the change and its conflicts are settled; the land ended as undoes",
+    "verified": true
+   },
+   "resolved_paths": [
+    "docs/prompts.md",
+    "src/click/core.py",
+    "src/click/termui.py"
+   ],
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 2,
+   "verify": {
+    "passed": true,
+    "seconds": 9.7
+   },
+   "verify_output": null
+  },
+  {
+   "task": "h9-help-theme",
+   "change": "ch_fa5bf05eafa7",
+   "paths": [
+    "docs/api.md",
+    "docs/documentation.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/formatting.py"
+   ],
+   "status": "undoes",
+   "seconds": 343.0,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "written",
+    "reason": "the resolver's files are in the change and its conflicts are settled; the land ended as undoes",
+    "verified": true
+   },
+   "resolved_paths": [
+    "src/click/core.py"
+   ],
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 1,
+   "verify": {
+    "passed": true,
+    "seconds": 5.8
+   },
+   "verify_output": null
+  },
+  {
+   "task": "h10-help-markdown",
+   "change": "ch_38380bb31c6b",
+   "paths": [
+    "docs/api.md",
+    "docs/documentation.md",
+    "src/click/__init__.py",
+    "src/click/core.py",
+    "src/click/formatting.py"
+   ],
+   "status": "landed",
+   "seconds": 44.7,
+   "resolver_calls": 1,
+   "resolution": {
+    "status": "landed",
+    "verified": true
+   },
+   "resolved_paths": [
+    "src/click/formatting.py"
+   ],
+   "proposals": null,
+   "conflict_paths": [],
+   "undoes": 0,
+   "verify": {
+    "passed": true,
+    "seconds": 5.5
+   },
+   "verify_output": null
+  }
+ ],
+ "suite_green": true,
+ "suite_tail": [
+  "2405 passed, 25 skipped, 31000 deselected, 1 xfailed in 4.54s"
+ ],
+ "checks": {
+  "h1-prompt-text": true,
+  "h2-help-items": true,
+  "h3-secrets": false,
+  "h4-nushell": true,
+  "h5-prompt-attempts": true,
+  "h6-option-groups": true,
+  "h7-byte-size": false,
+  "h8-choice-menu": false,
+  "h9-help-theme": false,
+  "h10-help-markdown": true,
+  "i1-prompt-text-enum-names": false,
+  "i2-hidden-default-item": false,
+  "i3-group-headings-themed": false,
+  "i4-markdown-hidden-default": false,
+  "i5-markdown-byte-size": false,
+  "i6-markdown-option-groups": true,
+  "i7-prompt-text-byte-size": false,
+  "i8-markdown-with-a-theme": false,
+  "i9-markdown-custom-item": true
+ },
+ "calls": [
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 451334,
+   "cost_usd": 6.625328,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 701107,
+   "output_tokens": 50824,
+   "seconds": 327.8,
+   "answer_bytes": 152726
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 108448,
+   "cost_usd": 5.031448,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 595572,
+   "output_tokens": 13344,
+   "seconds": 91.5,
+   "answer_bytes": 36167
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 109899,
+   "cost_usd": 7.920388,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 956247,
+   "output_tokens": 13521,
+   "seconds": 94.4,
+   "answer_bytes": 37541
+  },
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 454270,
+   "cost_usd": 0,
+   "exit": 1,
+   "is_error": true,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 4.6
+  },
+  {
+   "path": "docs/prompts.md",
+   "prompt_bytes": 17090,
+   "cost_usd": 0.396134,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 923760,
+   "output_tokens": 2789,
+   "seconds": 22.9,
+   "answer_bytes": 7356
+  },
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 454644,
+   "cost_usd": 2.4633234,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 707770,
+   "output_tokens": 52077,
+   "seconds": 331.9,
+   "answer_bytes": 156048
+  },
+  {
+   "path": "src/click/termui.py",
+   "prompt_bytes": 112702,
+   "cost_usd": 7.905736,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 950433,
+   "output_tokens": 15114,
+   "seconds": 105.3,
+   "answer_bytes": 40518
+  },
+  {
+   "path": "src/click/core.py",
+   "prompt_bytes": 455362,
+   "cost_usd": 2.4771954000000003,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 707999,
+   "output_tokens": 52679,
+   "seconds": 337.0,
+   "answer_bytes": 156916
+  },
+  {
+   "path": "src/click/formatting.py",
+   "prompt_bytes": 36542,
+   "cost_usd": 0.501846,
+   "exit": 0,
+   "is_error": false,
+   "input_tokens": 930569,
+   "output_tokens": 5351,
+   "seconds": 39.0,
+   "answer_bytes": 15130
+  }
+ ],
+ "summary": {
+  "changes": 10,
+  "landed": 6,
+  "landed_without_resolver": 4,
+  "landed_by_resolver": 2,
+  "not_landed": {
+   "h3-secrets": "undoes / written",
+   "h7-byte-size": "conflict / failed",
+   "h8-choice-menu": "undoes / written",
+   "h9-help-theme": "undoes / written"
+  },
+  "model_calls": 9,
+  "cost_usd": 33.32,
+  "model_seconds": 1354,
+  "task_checks_passed": 6,
+  "pair_checks_passed": 2,
+  "suite_green": true
+ }
+}

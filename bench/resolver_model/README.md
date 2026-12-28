@@ -101,8 +101,8 @@ Free checks before the run: `--stub` (answers with the landing side): 5 of 6 con
 1 passed it and was held as `undoes`; nothing wrong reached main. Pilot (`--tasks 3`): 3.70 USD, one
 conflict, held.
 
-Not measured: live agents (the changes are reference patches), a second model, repeats, a repository
-with weak tests.
+Not measured: live agents (the changes are reference patches), repeats, a repository with weak tests.
+A second model: below.
 
 ## Second run, another model: rules (2026-12-28, written before the run)
 
@@ -114,3 +114,52 @@ It asks one thing: does a stronger model also write merges that pass click's sui
 lines another change had landed? Counted the same way as the first run. Each held change's tree is
 tested as it stands (suite, its own hidden test, its pair tests) before any further call touches it.
 Whatever comes out is reported here next to the first run, also if it weakens the first run's point.
+
+## Second run: result (2026-12-28)
+
+`results/run2-opus.json`.
+
+| Ten changes, landed one after the other | Run 1 (`sonnet`) | Run 2 (`opus`) |
+|---|---|---|
+| Landed without a conflict | 4 | 4 |
+| Conflicting lands that asked the resolver | 6 | 6 |
+| Landed with the model's merge, after `verify` passed | 3 | 2 |
+| `verify` passed, land held as `undoes` | 3 | 3 |
+| `verify` failed | 0 | 0 |
+| The resolver failed | 0 | 1 (`h7`: the CLI refused the call as too long, see below) |
+| Model calls, list price | 11, 12.08 USD | 8 answered, 33.32 USD |
+| Time in the model | 1 566 s | 1 354 s |
+
+On the final main of run 2 (6 of 10 changes): click's suite is green, the hidden tests of the 6 landed
+tasks pass, and so do the 2 pair tests whose two tasks both landed. Nothing the resolver landed was
+wrong by these tests, as in run 1.
+
+The three held trees, each tested as it stood (suite, hidden tests of the tasks it holds, pair tests
+whose two tasks it holds):
+
+| Held change | Lines of other changes it removed | Suite | Its own hidden test | Pair tests it holds | Verdict |
+|---|---|---|---|---|---|
+| `h3-secrets` | 2 (`termui.py`) | green | passes | `i2` passes; none exists with the refactor `h1` | no loss by the tests; the call goes back through the old helper |
+| `h8-choice-menu` | 2 (`termui.py`) | green | passes | `i1` fails | a real loss, the same one as in run 1 |
+| `h9-help-theme` | 1 (`core.py`) | green | passes | `i3` passes | a false alarm, as in run 1 |
+
+- `h8`: the stronger model made the same mistake as the first. `prompt()` calls the old helper
+  `_build_prompt` again instead of the refactor's `PromptText(...).render()`, and the task's new
+  behaviour (the menu, enum names) sits in that helper. `click.PromptText` used directly then shows
+  `Color (Color.RED, Color.GREEN) [Color.GREEN]: ` where the hand-merged reference shows
+  `Color (RED, GREEN) [GREEN]: `. click's 2 405 tests pass, the task's own test passes, only the pair
+  test `i1` fails.
+- `h3`: the same shape (the call site goes back to `_build_prompt`, the hiding of the default is done
+  there), but the helper still ends in `PromptText(...).render()` and no test of the set tells it from
+  the reference. In run 1 this change landed clean.
+- `h7` got no answer: the CLI refused the call ("the request is ~1067822 tokens (limit 1000000)").
+  The CLI itself put the three sides of `core.py` at about 120 000 tokens of that; the rest is what it
+  adds on the machine of the run (system prompt, tool definitions). The same is behind the 600 000 to
+  950 000 input tokens of every other call, and so behind most of the price in both runs: **the cost
+  figures describe this CLI set-up, not the price of resolving a conflict.**
+
+Both runs together: 12 conflicting lands, 11 answered by a model. 6 answers passed click's suite and
+removed lines another change had landed; the `undoes` hold stopped all 6. Looked at afterwards, 3 of
+the 6 were real losses (a pair test fails), 2 were false alarms and 1 is not told apart by any test.
+The 5 answers that landed were right by every hidden test. Two runs, two models, one repository,
+reference patches: a description, not a rate.
