@@ -103,3 +103,14 @@ conflict, held.
 
 Not measured: live agents (the changes are reference patches), a second model, repeats, a repository
 with weak tests.
+
+## Second run, another model: rules (2026-12-28, written before the run)
+
+The same script, pin, ten changes, order, `verify` and reply limit; only the model changes:
+`python3 bench/resolver_model/run.py --scratch S --model opus --cap-usd 40`. One run, no pilot (the
+plumbing is the first run's). The cap is higher because the list price per token is higher.
+
+It asks one thing: does a stronger model also write merges that pass click's suite and still remove
+lines another change had landed? Counted the same way as the first run. Each held change's tree is
+tested as it stands (suite, its own hidden test, its pair tests) before any further call touches it.
+Whatever comes out is reported here next to the first run, also if it weakens the first run's point.
