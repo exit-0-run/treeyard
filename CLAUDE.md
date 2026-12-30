@@ -46,7 +46,7 @@ Version control server for agent swarms (Rust, single binary). Notes for coding 
 | `src/coord.rs`, `src/undoes.rs` | event bus (poll + SSE), intents, live collisions (trial merge), semantic guard, reviews; `undoes` (removed text of other agents, cached per change; `tests/undoes.rs`) |
 | `src/plan.rs` | task planner: task list parser, file guesses (symbols, grep, names), order (`Order`), waves, agent schedule; saved plan, `plan_start` for `open_change` `task` (`tests/plan.rs`) |
 | `src/drivers.rs` | merge drivers: union, Cargo.lock per package, mergiraf; regenerate is in `repo.rs` |
-| `src/sandbox.rs` | `workspace exec --sandbox`: Seatbelt profile per run (macOS), clean environment, process-tree stop, exit 124/125; other systems fail with 125 (`tests/sandbox.rs`) |
+| `src/sandbox.rs` | `workspace exec --sandbox`: Seatbelt profile per run (macOS); `bwrap` + hidden `sandbox-init` (proxy bridge, stop) on Linux; clean environment, exit 124/125 (`tests/sandbox.rs`; Linux run: privileged container as root with `bubblewrap` installed) |
 | `src/spawn.rs` | the lock around every child start (`LockedSpawn`: `spawn_locked`, `output_locked`, `status_locked`); use it for every new `Command`, never plain `spawn()`/`output()` (macOS pipe leak) |
 | `src/resolver.rs` | conflict resolver (`[merge.resolver]`, `land` `resolve_conflicts`): gitai protocol v1 to an outside command, never-send filter, answer validation, verify on the merged tree, proposals; runs outside the repo lock (`tests/resolver.rs`, `examples/resolvers/`) |
 | `src/landing.rs` | queue mode (batch test, bisect), optimistic mode (test main, bisect, revert), worker |

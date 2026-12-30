@@ -234,9 +234,11 @@ The node is polite to the agent's own git:
 ## A command inside walls (`workspace exec NAME --sandbox`)
 
 For a command that is not trusted, such as one turn of a coding agent that an orchestrator starts.
-The command and every process it starts run inside walls the operating system enforces. macOS only
-for now (a Seatbelt profile written for the run, through `/usr/bin/sandbox-exec`); on other systems
-`--sandbox` fails with exit 125.
+The command and every process it starts run inside walls the operating system enforces: on macOS a
+Seatbelt profile written for the run (`/usr/bin/sandbox-exec`), on Linux namespaces and mounts built
+by [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`, 0.8 or newer, which must be
+installed). On other systems, and where the system does not let the walls be built, `--sandbox`
+fails with exit 125.
 
 ```
 treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--ro PATH]... [--rw PATH]...
@@ -269,7 +271,46 @@ Tools that live outside the system paths need `--ro`: `--ro /opt/homebrew` for H
 the install directory and the launcher link of an agent CLI. `/usr/bin/git` is a stub that looks for the
 developer tools and does not find them here; use a git that is a real binary.
 
-What it is not, and what stays open:
+An agent CLI inside (seen with Claude Code on macOS): it needs `--ro` for its launcher link and its
+install directory, `--rw` for its config folder with `--env HOME=...` pointing at the real home, and
+a temp folder of its own under a written path (`--env CLAUDE_CODE_TMPDIR=...`; it does not use
+`TMPDIR` for that). With a login kept in the Keychain it also needs `--allow-keychain` and
+`--env USER=... --env LOGNAME=...`; that login belongs to the real config folder, so a fresh config
+folder per task works only with a token passed by `--env`, which also keeps the Keychain closed.
+
+### Linux
+
+`bwrap` gives the command its own user, mount, process, network, IPC and host-name namespaces, no
+capability, and no way to make namespaces of its own. The file system inside holds `/usr` (without
+`/usr/local`), the library and program directories, a few files of `/etc` (TLS roots, the library
+cache, time zone; a `passwd` with the user alone), a fresh `/proc`, `/dev` and `/tmp`, and the
+workspace, `--rw`, `--ro` and temp-dir paths at their own names. Everything else is absent, so a
+path outside is "no such file", and a write to such a path lands in the sandbox's own throw-away
+files, not on the machine.
+
+The command's network is a loopback of its own. With `--proxy`, `treeyard` listens inside on
+`127.0.0.1:PORT` (the proxy's port number) and carries each connection over a socket to the outside,
+where it connects to the proxy and to nothing else; the proxy may be on another machine. Without
+`--proxy` nothing listens. The command may use other ports of its own loopback; they lead nowhere.
+
+A stop reaches every process inside as SIGTERM, and after 3 s the namespace is ended, which kills
+what is left: nothing can outlive it, a process that left its session neither. The same happens if
+`treeyard` itself is killed.
+
+Where it fails with 125: `bwrap` is missing or older than 0.8; user namespaces are off; **Ubuntu
+23.10 and later**, where a program may use user namespaces only with an AppArmor profile that allows
+it (the message names `kernel.apparmor_restrict_unprivileged_userns`): install a profile for `bwrap`
+or lift the restriction, as root, once. Inside a container the outer runtime must allow nested
+namespaces.
+
+Not in the Linux walls: a system-call filter (seccomp). The kernel's whole call surface is open to
+the command, as it is to any local program without rights. `--allow-keychain` does nothing on Linux.
+`tests/sandbox.rs` ran on Debian 12 as root in a privileged container; an unprivileged run on a host
+that allows user namespaces was not available when this was written.
+
+### Limits
+
+What it is not, and what stays open (macOS unless said otherwise):
 
 - **Not a virtual machine.** A flaw in the kernel or in Seatbelt is outside it. `sandbox-exec` is
   marked deprecated by Apple; browsers, build tools and other agent tools depend on it too.
@@ -291,7 +332,13 @@ What it is not, and what stays open:
 - **What is open about the machine:** the names in `/`, machine facts through `sysctl` (CPU, memory,
   OS version, the machine's name), who the user is (`getpwuid`), and whether a file exists in a
   directory above an allowed path (not what it holds).
-- **A file that is hard-linked into the workspace before the run** is written through that link.
+- **A file that is hard-linked into the workspace before the run** is written through that link
+  (both systems; on Linux also a read-only path that has a second name in a written place).
+- **No limit on memory, CPU, disk or the number of processes** on either system. A command can fill
+  the workspace's disk or the machine's memory; use `--timeout` and the system's own limits.
+- **Linux: a socket file inside a granted path can be connected to.** Do not pass `--ro` or `--rw`
+  for a directory that holds the socket of a service (a container runtime, an SSH agent); macOS
+  refuses such connections.
 - After the command, the sync reads the workspace as it does for any other command. It does not
   read through a symbolic link that took a directory's place, but a process that outlived the stop
   (see above) could swap a directory while the sync runs. The command

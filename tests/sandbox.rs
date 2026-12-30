@@ -1,10 +1,12 @@
-//! `workspace exec --sandbox`: each wall, tried from inside.
-#![cfg(target_os = "macos")]
+//! `workspace exec --sandbox`: each wall, tried from inside. macOS and Linux (Linux needs
+//! bubblewrap and a system that lets it make namespaces; see docs/workspaces.md).
+#![cfg(any(target_os = "macos", target_os = "linux"))]
 
 mod common;
 
 use common::{fixture_repo, spawn_server};
 use std::fs;
+use std::io::Write;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -21,7 +23,24 @@ struct Box_ {
     dir: PathBuf,
 }
 
-fn setup() -> Box_ {
+/// A workspace to try the walls on. None on a Linux machine that cannot build them (no
+/// bubblewrap, or user namespaces not allowed): the tests are skipped there, with a line saying so.
+fn setup() -> Option<Box_> {
+    static CAN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let b = workspace();
+    let can = *CAN.get_or_init(|| {
+        let o = b.sh(&[], "true");
+        let said = errs(&o);
+        if cfg!(target_os = "linux") && code(&o) == 125 && said.contains("bubblewrap") {
+            eprintln!("skipped: this machine cannot build the sandbox ({})", said.trim());
+            return false;
+        }
+        true
+    });
+    can.then_some(b)
+}
+
+fn workspace() -> Box_ {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().canonicalize().unwrap();
     let src = fixture_repo(&root, 2, 3, &[]);
@@ -69,34 +88,47 @@ fn errs(o: &Output) -> String {
     String::from_utf8_lossy(&o.stderr).into_owned()
 }
 
-fn alive(pid: &str) -> bool {
-    let pid: i32 = pid.trim().parse().expect("a pid");
-    // SAFETY: signal 0 only asks whether the process exists.
-    unsafe { libc::kill(pid, 0) == 0 }
+/// A TCP connect from a shell: exit 0 when it was made, and the first line the other side sent
+/// is printed.
+fn connect(host: &str, port: u16) -> String {
+    format!(
+        "/usr/bin/perl -MIO::Socket::INET -e '$s = IO::Socket::INET->new(PeerAddr => \"{host}:{port}\", Timeout => 3) or exit 1; $s->timeout(3); $l = <$s>; print $l if defined $l; exit 0'"
+    )
 }
 
-fn wait_for(path: &Path) -> String {
+/// Processes that write a line to a file every 50 ms: one in the background, one that left the
+/// session. Their process ids mean nothing outside a Linux sandbox, their files do.
+const FAMILY: &str = r#"(while :; do echo x >> bg.beat; sleep 0.05; done) &
+/usr/bin/perl -e 'use POSIX; if (fork() == 0) { POSIX::setsid(); while (1) { open F, ">>", "session.beat"; print F "x\n"; close F; select(undef, undef, undef, 0.05) } } sleep 1'
+echo ready > ready
+"#;
+
+fn wait_for(path: &Path) {
     let t = Instant::now();
-    loop {
-        if let Ok(s) = fs::read_to_string(path)
-            && s.ends_with('\n')
-        {
-            return s;
-        }
+    while !path.exists() {
         assert!(t.elapsed() < Duration::from_secs(20), "{} never appeared", path.display());
         std::thread::sleep(Duration::from_millis(20));
     }
 }
 
+/// Both files were written, and nothing writes to them any more.
+fn assert_family_is_gone(dir: &Path) {
+    let size = |f: &str| fs::metadata(dir.join(f)).map(|m| m.len()).unwrap_or(0);
+    let before = (size("bg.beat"), size("session.beat"));
+    assert!(before.0 > 0 && before.1 > 0, "the family never ran: {before:?}");
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!((size("bg.beat"), size("session.beat")), before, "a process outlived the command");
+}
+
 #[test]
 fn the_command_works_in_the_workspace_and_its_output_and_exit_code_pass_through() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let o = b.sh(&[], "cat f01.txt | head -1; echo made > new.txt; echo to-err >&2; pwd; exit 7");
     assert_eq!(code(&o), 7, "{}", errs(&o));
     assert_eq!(out(&o), format!("file 1 line 0\n{}\n", b.dir.display()));
     assert_eq!(errs(&o), "to-err\n");
     assert_eq!(fs::read_to_string(b.dir.join("new.txt")).unwrap(), "made\n");
-    // Its own temp dir is there and writable, and gone afterwards.
+    // Its own temp dir and home are there and writable, and gone afterwards.
     let o = b.sh(&[], "echo x > \"$TMPDIR/t\" && cat \"$TMPDIR/t\" && echo \"$TMPDIR\" && echo y > \"$HOME/.rc\"");
     assert_eq!(code(&o), 0, "{}", errs(&o));
     let tmp = out(&o).lines().nth(1).unwrap().to_string();
@@ -105,21 +137,24 @@ fn the_command_works_in_the_workspace_and_its_output_and_exit_code_pass_through(
 
 #[test]
 fn a_read_outside_is_refused() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     fs::write(b.root.join("secret.txt"), "secret\n").unwrap();
     let secret = b.root.join("secret.txt");
     let home = std::env::var("HOME").unwrap();
     for script in [
         format!("cat {}", secret.display()),
         format!("ls {}", b.root.display()),
-        format!("ls {home}"),
-        "cat /etc/passwd".to_string(),
+        format!("ls {home}/"),
+        "cat /etc/shadow /etc/hosts /etc/hostname".to_string(),
         format!("cat {}", b.home.join("meta/w.json").display()),
     ] {
         let o = b.sh(&[], &script);
-        assert_ne!(code(&o), 0, "{script}: {}", out(&o));
-        assert!(errs(&o).contains("Operation not permitted"), "{script}: {}", errs(&o));
-        assert!(!out(&o).contains("secret"), "{script}");
+        // On Linux a directory above the workspace is there, holding only the way down to it.
+        if cfg!(target_os = "macos") || !script.starts_with("ls ") {
+            assert_ne!(code(&o), 0, "{script}: {}", out(&o));
+        }
+        let seen = out(&o);
+        assert!(seen.is_empty() || seen == "node\n", "{script}: {seen}");
     }
     // The same file through --ro: read, not written.
     let o = b.sh(&["--ro", secret.to_str().unwrap()], &format!("cat {0}; echo x >> {0}", secret.display()));
@@ -130,31 +165,36 @@ fn a_read_outside_is_refused() {
 
 #[test]
 fn what_the_caller_holds_open_or_knows_does_not_leak_in() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let secret = b.root.join("secret.txt");
     fs::write(&secret, "secret\n").unwrap();
-    // A file the caller had open when it started treeyard (descriptor 3).
+    // A file the caller had open when it started treeyard: a low descriptor, and a high one past
+    // a lowered limit of open files.
     let exe = env!("CARGO_BIN_EXE_treeyard");
-    let o = Command::new("/bin/sh")
-        .args([
-            "-c",
-            &format!("exec {exe} workspace exec w --sandbox --no-sync -- /bin/sh -c 'cat <&3' 3< {}", secret.display()),
-        ])
-        .env("TREEYARD_HOME", &b.home)
-        .env("TREEYARD_URL", &b.url)
-        .output()
-        .unwrap();
+    for script in [
+        format!("exec {exe} workspace exec w --sandbox --no-sync -- /bin/sh -c 'cat <&3' 3< {}", secret.display()),
+        format!(
+            "exec 9< {}; ulimit -n 8; exec {exe} workspace exec w --sandbox --no-sync -- /bin/sh -c 'cat <&9'",
+            secret.display()
+        ),
+    ] {
+        let o = Command::new("/bin/sh")
+            .args(["-c", &script])
+            .env("TREEYARD_HOME", &b.home)
+            .env("TREEYARD_URL", &b.url)
+            .output()
+            .unwrap();
+        assert_eq!(out(&o), "", "{}", errs(&o));
+        assert_ne!(code(&o), 0);
+    }
+    // Plain machine facts are open; the user's other processes are not.
+    assert_eq!(code(&b.sh(&[], "uname -n")), 0);
+    let mut sleeper = Command::new("sleep").arg("600").spawn().unwrap();
+    let o = b.sh(&[], &format!("kill -0 {0} || kill {0}; ps ax 2>/dev/null | grep 'sleep 60[0]'", sleeper.id()));
     assert_eq!(out(&o), "", "{}", errs(&o));
-    assert_ne!(code(&o), 0);
-    // The user's process list; plain machine facts are open.
-    let o = b.sh(&[], "/usr/sbin/sysctl -n hw.ncpu && uname -n");
-    assert_eq!(code(&o), 0, "{}", errs(&o));
-    let o = b.sh(&[], "/bin/ps ax");
-    assert_ne!(code(&o), 0);
-    assert_eq!(out(&o), "");
-    // What the user installed beside the system.
-    let o = b.sh(&[], "ls /usr/local");
-    assert_ne!(code(&o), 0);
+    assert!(sleeper.try_wait().unwrap().is_none(), "the command reached a process outside");
+    sleeper.kill().unwrap();
+    sleeper.wait().unwrap();
     // A hard link to a read-only file would be a second, writable name for it.
     let o = b.sh(&["--ro", secret.to_str().unwrap()], &format!("ln {} twin && echo x >> twin", secret.display()));
     assert_ne!(code(&o), 0);
@@ -172,20 +212,9 @@ fn what_the_caller_holds_open_or_knows_does_not_leak_in() {
     let o = b.sh(&["--ro", fixed.to_str().unwrap()], "mv keep moved && echo x >> moved/fixed.txt");
     assert_ne!(code(&o), 0);
     assert_eq!(fs::read_to_string(&fixed).unwrap(), "fixed\n");
+    assert!(!b.dir.join("moved").exists());
     let o = b.sh(&[], "mv .treeyard gone; ls .treeyard/env");
     assert_eq!(code(&o), 0, "{}", errs(&o));
-    // A descriptor with a high number, past a lowered limit of open files.
-    let script = format!(
-        "exec 9< {}; ulimit -n 8; exec {exe} workspace exec w --sandbox --no-sync -- /bin/sh -c 'cat <&9'",
-        secret.display()
-    );
-    let o = Command::new("/bin/sh")
-        .args(["-c", &script])
-        .env("TREEYARD_HOME", &b.home)
-        .env("TREEYARD_URL", &b.url)
-        .output()
-        .unwrap();
-    assert_eq!(out(&o), "", "{}", errs(&o));
     // A command that itself exits 125 ran: the workspace is synced like after any other.
     let o = b
         .treeyard(&["workspace", "exec", "w", "--sandbox", "--", "/bin/sh", "-c", "echo c > c.txt; exit 125"])
@@ -202,16 +231,33 @@ fn what_the_caller_holds_open_or_knows_does_not_leak_in() {
     }
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_what_the_profile_keeps_closed_about_the_machine() {
+    let Some(b) = setup() else { return };
+    // The user's process list; what the user installed beside the system.
+    assert_eq!(code(&b.sh(&[], "/usr/sbin/sysctl -n hw.ncpu")), 0);
+    let o = b.sh(&[], "/bin/ps ax");
+    assert_ne!(code(&o), 0);
+    assert_eq!(out(&o), "");
+    assert_ne!(code(&b.sh(&[], "ls /usr/local")), 0);
+    // A proxy that is not on this machine cannot be the only way out here: refused.
+    let o = b.sh(&["--proxy", "10.1.2.3:8080"], "echo ran > ran.txt");
+    assert_eq!(code(&o), 125, "{}", errs(&o));
+    assert!(!b.dir.join("ran.txt").exists());
+}
+
 #[test]
 fn a_write_outside_is_refused() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let target = b.root.join("made-outside.txt");
+    // (On Linux such a write can succeed inside: it lands in the sandbox's own throw-away files.)
     let o = b.sh(&[], &format!("echo x > {}", target.display()));
-    assert_ne!(code(&o), 0);
+    assert!(cfg!(target_os = "linux") || code(&o) != 0);
     assert!(!target.exists());
-    let o = b.sh(&[], "echo x > /tmp/treeyard-sandbox-test-escape");
-    assert_ne!(code(&o), 0);
+    b.sh(&[], "echo x > /tmp/treeyard-sandbox-test-escape; echo x > /usr/treeyard-sandbox-test-escape");
     assert!(!Path::new("/tmp/treeyard-sandbox-test-escape").exists());
+    assert!(!Path::new("/usr/treeyard-sandbox-test-escape").exists());
     // The workspace's own records are closed for writing too.
     let o = b.sh(&[], "echo x >> .treeyard/env");
     assert_ne!(code(&o), 0, "{}", errs(&o));
@@ -227,7 +273,7 @@ fn a_write_outside_is_refused() {
 
 #[test]
 fn a_symbolic_link_does_not_lead_out() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let secret = b.root.join("secret.txt");
     fs::write(&secret, "secret\n").unwrap();
     // One that was in the workspace before the run, one the command makes, one to a directory.
@@ -239,10 +285,10 @@ fn a_symbolic_link_does_not_lead_out() {
     assert_ne!(code(&o), 0);
     assert_eq!(out(&o), "");
     let o = b.sh(&[], &format!("ln -s {} dir-link && echo x > dir-link/through.txt", b.root.display()));
-    assert_ne!(code(&o), 0);
+    assert!(cfg!(target_os = "linux") || code(&o) != 0);
     assert!(!b.root.join("through.txt").exists());
     let o = b.sh(&[], "echo x >> old-link");
-    assert_ne!(code(&o), 0);
+    assert!(cfg!(target_os = "linux") || code(&o) != 0);
     assert_eq!(fs::read_to_string(&secret).unwrap(), "secret\n");
     // A --ro path that is itself a link is followed to its end, and only there.
     let real = b.root.join("tool-1.2");
@@ -258,46 +304,60 @@ fn a_symbolic_link_does_not_lead_out() {
 
 #[test]
 fn the_network_is_closed_except_the_proxy() {
-    let b = setup();
-    let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
-    let other = TcpListener::bind("127.0.0.1:0").unwrap();
-    let (p, q) = (proxy.local_addr().unwrap().port(), other.local_addr().unwrap().port());
-    let connect =
-        |flags: &[&str], host: &str, port: u16| code(&b.sh(flags, &format!("/usr/bin/nc -z -w 3 {host} {port}")));
+    let Some(b) = setup() else { return };
+    // The proxy greets every connection with a line; another service on this machine does too.
+    let serve = |greeting: &'static str| {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let _ = c.write_all(greeting.as_bytes());
+            }
+        });
+        port
+    };
+    let (p, q) = (serve("proxy\n"), serve("other\n"));
     let with = ["--proxy", &format!("127.0.0.1:{p}")];
-    assert_eq!(connect(&with, "127.0.0.1", p), 0);
-    assert_ne!(connect(&with, "127.0.0.1", q), 0, "another local port");
-    assert_ne!(connect(&with, "1.1.1.1", 80), 0, "a public address");
-    assert_ne!(connect(&with, "169.254.169.254", 80), 0, "the metadata address");
-    assert_ne!(connect(&with, "10.0.0.1", 80), 0, "a private range");
-    assert_ne!(connect(&[], "127.0.0.1", p), 0, "no --proxy, no network");
-    // The same connects from outside the sandbox do work, so the refusals above are the wall's.
-    assert!(
-        Command::new("/usr/bin/nc").args(["-z", "-w", "3", "127.0.0.1", &q.to_string()]).status().unwrap().success()
-    );
-    // UDP to the proxy's port number is closed too: the rule is for TCP.
+    let o = b.sh(&with, &connect("127.0.0.1", p));
+    assert_eq!((code(&o), out(&o).as_str()), (0, "proxy\n"), "{}", errs(&o));
+    // Several at once, and one after the other.
+    let many =
+        format!("for i in 1 2 3 4 5 6; do {} & done; wait; {}", connect("127.0.0.1", p), connect("127.0.0.1", p));
+    let o = b.sh(&with, &many);
+    assert_eq!(out(&o), "proxy\n".repeat(7), "{}", errs(&o));
+    for (host, port, what) in [
+        ("127.0.0.1", q, "another local port"),
+        ("1.1.1.1", 80, "a public address"),
+        ("169.254.169.254", 80, "the metadata address"),
+        ("10.0.0.1", 80, "a private range"),
+    ] {
+        let o = b.sh(&with, &connect(host, port));
+        assert_ne!(code(&o), 0, "{what}");
+        assert_eq!(out(&o), "", "{what}");
+    }
+    let o = b.sh(&[], &connect("127.0.0.1", p));
+    assert_ne!(code(&o), 0, "no --proxy, no network");
+    // The same connect from outside the sandbox does work, so the refusals above are the wall's.
+    let o = Command::new("/bin/sh").args(["-c", &connect("127.0.0.1", q)]).output().unwrap();
+    assert_eq!(out(&o), "other\n");
+    // UDP to the proxy's port number is closed too.
     let udp = std::net::UdpSocket::bind(("127.0.0.1", p)).unwrap();
     udp.set_read_timeout(Some(Duration::from_millis(1500))).unwrap();
-    let send = format!("echo hi | /usr/bin/nc -u -w 1 127.0.0.1 {p}");
+    let send = format!(
+        "/usr/bin/perl -MIO::Socket::INET -e '$s = IO::Socket::INET->new(PeerAddr => \"127.0.0.1:{p}\", Proto => \"udp\") or exit 1; $s->send(\"hi\"); exit 0'"
+    );
     b.sh(&with, &send);
     assert!(udp.recv_from(&mut [0u8; 8]).is_err(), "a UDP packet left the sandbox");
     assert!(Command::new("/bin/sh").args(["-c", &send]).status().unwrap().success());
     assert!(udp.recv_from(&mut [0u8; 8]).is_ok(), "the UDP check itself does not work");
-    // The command cannot open a port of its own either.
-    let o = b.sh(&with, "/usr/bin/nc -l 127.0.0.1 0 </dev/null");
-    assert_ne!(code(&o), 0);
     // The proxy variables point at the proxy.
     let o = b.sh(&with, "echo $HTTPS_PROXY $http_proxy");
     assert_eq!(out(&o), format!("http://127.0.0.1:{p} http://127.0.0.1:{p}\n"));
-    // A proxy that is not on this machine cannot be the only way out here: refused.
-    let o = b.sh(&["--proxy", "10.1.2.3:8080"], "echo ran > ran.txt");
-    assert_eq!(code(&o), 125, "{}", errs(&o));
-    assert!(!b.dir.join("ran.txt").exists());
 }
 
 #[test]
 fn the_environment_holds_only_what_the_caller_passes() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let o = b
         .command(&["--env", "GIVEN=yes", "--env", "WITH_EQUALS=a=b"], "env | sort")
         .env("LEAKED_FROM_THE_CALLER", "1")
@@ -336,61 +396,119 @@ fn the_environment_holds_only_what_the_caller_passes() {
     assert!(out(&o).contains("WITH_EQUALS=a=b\n"));
 }
 
-/// A child in the background, one that left the session, and the command itself.
-const FAMILY: &str = r#"sleep 300 & echo $! > bg.pid
-/usr/bin/perl -e 'use POSIX; if (fork() == 0) { POSIX::setsid(); open F, ">", "session.pid"; print F "$$\n"; close F; sleep 300; exit } sleep 1'
-echo ready > ready
-"#;
-
 #[test]
 fn nothing_outlives_the_command() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let o = b.sh(&[], FAMILY);
     assert_eq!(code(&o), 0, "{}", errs(&o));
-    for f in ["bg.pid", "session.pid"] {
-        let pid = fs::read_to_string(b.dir.join(f)).unwrap();
-        assert!(!alive(&pid), "{f}: process {} outlived the command", pid.trim());
-    }
+    assert_family_is_gone(&b.dir);
 }
 
 #[test]
 fn a_time_limit_stops_the_whole_tree() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let t = Instant::now();
     let o = b.sh(&["--timeout", "2"], &format!("{FAMILY} sleep 300"));
     assert_eq!(code(&o), 124, "{}", errs(&o));
     assert!(t.elapsed() < Duration::from_secs(15), "{:?}", t.elapsed());
-    for f in ["bg.pid", "session.pid"] {
-        let pid = fs::read_to_string(b.dir.join(f)).unwrap();
-        assert!(!alive(&pid), "{f}: process {} outlived the stop", pid.trim());
-    }
+    assert_family_is_gone(&b.dir);
 }
 
 #[test]
 fn a_stop_signal_ends_the_whole_tree() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     // The command ignores SIGTERM: the stop still ends it, after the grace period.
     let mut child = b
-        .command(&[], &format!("trap '' TERM\n{FAMILY} echo $$ > main.pid; sleep 300"))
+        .command(&[], &format!("trap '' TERM\n{FAMILY} while :; do echo x >> main.beat; sleep 0.05; done"))
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    let main = wait_for(&b.dir.join("main.pid"));
+    wait_for(&b.dir.join("ready"));
     // SAFETY: SIGTERM to the process this test started.
     unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
     let status = child.wait().unwrap();
     assert_eq!(status.code(), Some(128 + libc::SIGTERM));
-    assert!(!alive(&main), "the command outlived the stop");
-    for f in ["bg.pid", "session.pid"] {
-        let pid = fs::read_to_string(b.dir.join(f)).unwrap();
-        assert!(!alive(&pid), "{f}: process {} outlived the stop", pid.trim());
+    assert_family_is_gone(&b.dir);
+    let main = fs::metadata(b.dir.join("main.beat")).unwrap().len();
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(fs::metadata(b.dir.join("main.beat")).unwrap().len(), main, "the command outlived the stop");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_the_tree_dies_with_the_launcher_and_holds_no_rights() {
+    let Some(b) = setup() else { return };
+    // SIGKILL to treeyard itself: no stop is passed on, and still nothing is left.
+    let mut child =
+        b.command(&[], &format!("{FAMILY} sleep 300")).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+    wait_for(&b.dir.join("ready"));
+    child.kill().unwrap();
+    child.wait().unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    assert_family_is_gone(&b.dir);
+    // No capability inside, no new namespaces, a process table of its own, no /sys.
+    let o = b.sh(&[], "grep CapEff /proc/self/status; unshare -U true 2>/dev/null; echo $?; ls /proc | grep -c '^[0-9]'; ls /sys 2>/dev/null | wc -l; hostname");
+    let lines: Vec<String> = out(&o).lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect();
+    assert_eq!(lines[0], "CapEff: 0000000000000000", "{lines:?}");
+    assert_ne!(lines[1], "0", "a new user namespace could be made");
+    assert!(lines[2].parse::<u32>().unwrap() < 12, "the process table is not the sandbox's own: {lines:?}");
+    assert_eq!(lines[3], "0");
+    assert_eq!(lines[4], "sandbox");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_read_only_paths_side_by_side_and_the_socket_to_the_outside() {
+    let Some(b) = setup() else { return };
+    // Two read-only files in one directory, a read-only directory with a read-only file in it:
+    // a later mount must not uncover an earlier one.
+    fs::create_dir_all(b.dir.join("d/sub")).unwrap();
+    for f in ["d/one", "d/two", "d/sub/three"] {
+        fs::write(b.dir.join(f), "fixed\n").unwrap();
     }
+    let p = |f: &str| b.dir.join(f).to_str().unwrap().to_string();
+    let (one, two, sub, three) = (p("d/one"), p("d/two"), p("d/sub"), p("d/sub/three"));
+    let flags = ["--ro", &one, "--ro", &two, "--ro", &sub, "--ro", &three];
+    let o =
+        b.sh(&flags, "for f in d/one d/two d/sub/three; do echo x >> $f; done; echo y > d/sub/new; mv d e; cat d/one");
+    assert_eq!(out(&o), "fixed\n", "{}", errs(&o));
+    for f in ["d/one", "d/two", "d/sub/three"] {
+        assert_eq!(fs::read_to_string(b.dir.join(f)).unwrap(), "fixed\n", "{f}");
+    }
+    assert!(!b.dir.join("d/sub/new").exists() && !b.dir.join("e").exists());
+    // A --ro path that holds a --rw path would close it again: refused.
+    let store = b.root.join("store/inner");
+    fs::create_dir_all(&store).unwrap();
+    let outer = b.root.join("store");
+    let o = b.sh(&["--rw", store.to_str().unwrap(), "--ro", outer.to_str().unwrap()], "true");
+    assert_eq!(code(&o), 125, "{}", errs(&o));
+    // The command reaches the launcher's socket itself: silent connections, false first lines
+    // and many of them at once change nothing, and the run still ends with its own status.
+    let flood = "/usr/bin/perl -MIO::Socket::UNIX -e 'for (1..400) { $s = IO::Socket::UNIX->new(Peer => \"/.treeyard-sandbox.sock\") or next; print $s ($_ % 3 ? \"K0000000000000000\" : \"\"); push @k, $s } sleep 1; exit 9'";
+    let t = Instant::now();
+    let o = b.sh(&[], flood);
+    assert_eq!(code(&o), 9, "{}", errs(&o));
+    assert!(t.elapsed() < Duration::from_secs(10));
+    assert_eq!(out(&b.sh(&[], "echo still-works")), "still-works\n");
+    // bubblewrap is taken from a system directory, never from the caller's PATH.
+    let fake = b.root.join("fakebin");
+    fs::create_dir(&fake).unwrap();
+    fs::write(fake.join("bwrap"), "#!/bin/sh\necho FAKE > /tmp/treeyard-fake-bwrap-ran\nexit 0\n").unwrap();
+    Command::new("chmod").args(["+x", fake.join("bwrap").to_str().unwrap()]).status().unwrap();
+    let o = b
+        .command(&[], "echo real")
+        .env("PATH", format!("{}:.:/usr/bin:/bin", fake.display()))
+        .current_dir(&fake)
+        .output()
+        .unwrap();
+    assert_eq!(out(&o), "real\n", "{}", errs(&o));
+    assert!(!Path::new("/tmp/treeyard-fake-bwrap-ran").exists());
 }
 
 #[test]
 fn a_wall_that_cannot_be_built_is_a_failure_and_the_command_does_not_run() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let o = b.sh(&["--ro", "/no/such/path"], "echo ran > ran.txt");
     assert_eq!(code(&o), 125);
     assert!(errs(&o).contains("sandbox: --ro /no/such/path"), "{}", errs(&o));
@@ -403,7 +521,7 @@ fn a_wall_that_cannot_be_built_is_a_failure_and_the_command_does_not_run() {
 
 #[test]
 fn the_workspace_is_synced_after_the_command_unless_told_not_to() {
-    let b = setup();
+    let Some(b) = setup() else { return };
     let o =
         b.treeyard(&["workspace", "exec", "w", "--sandbox", "--", "/bin/sh", "-c", "echo a > a.txt"]).output().unwrap();
     assert_eq!(code(&o), 0, "{}", errs(&o));

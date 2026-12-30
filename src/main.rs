@@ -21,6 +21,20 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// The first process inside a Linux sandbox; started by `workspace exec --sandbox`.
+    #[command(hide = true)]
+    SandboxInit {
+        #[arg(long)]
+        socket: Option<PathBuf>,
+        #[arg(long, default_value = "")]
+        token: String,
+        #[arg(long)]
+        listen: Option<u16>,
+        #[arg(long)]
+        probe: Option<PathBuf>,
+        #[arg(trailing_var_arg = true)]
+        cmd: Vec<String>,
+    },
     /// Create a data directory from the tip of a branch of an existing git repo.
     Init {
         #[arg(long)]
@@ -518,7 +532,7 @@ enum WsCmd {
     /// command of the workspace config.
     ///
     /// With --sandbox the command and everything it starts run inside walls the system enforces
-    /// (macOS): files outside the workspace, the --ro and --rw paths and a temp dir are closed,
+    /// (macOS, and Linux with bubblewrap): files outside the workspace, the --ro and --rw paths and a temp dir are closed,
     /// the network is closed except --proxy, and the environment holds only the workspace's
     /// variables and --env. Exit 124: stopped at --timeout. Exit 125: the sandbox could not be
     /// set up and the command did not run.
@@ -796,6 +810,9 @@ fn key_value(s: &str) -> std::result::Result<(String, String), String> {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::SandboxInit { socket, token, listen, probe, cmd } => {
+            std::process::exit(treeyard::sandbox::init(socket.as_deref(), &token, listen, probe.as_deref(), &cmd));
+        }
         Cmd::Init { data, from, branch, rev, history } => {
             let root = Repo::init_with_history(&data, &from, &branch, rev.as_deref(), history)?;
             println!("imported {branch} from {} as changeset {}", from.display(), &root[..12]);
