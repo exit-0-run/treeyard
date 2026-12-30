@@ -550,9 +550,14 @@ enum WsCmd {
         /// A path the command may read and write besides the workspace. Repeatable.
         #[arg(long, requires = "sandbox")]
         rw: Vec<PathBuf>,
-        /// A variable for the command, KEY=VALUE. Repeatable.
+        /// A variable for the command, KEY=VALUE. Repeatable. The value is an argument, so other
+        /// local users can read it in the process table: for a secret use --pass-env.
         #[arg(long, requires = "sandbox", value_parser = key_value)]
         env: Vec<(String, String)>,
+        /// A variable for the command, by name: its value is taken from this process's
+        /// environment and never stands in an argument. Repeatable. Not set: exit 125.
+        #[arg(long, requires = "sandbox", value_name = "KEY")]
+        pass_env: Vec<String>,
         /// Stop the command and everything it started after this many seconds.
         #[arg(long, requires = "sandbox", value_parser = seconds)]
         timeout: Option<f64>,
@@ -733,7 +738,7 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
             }
         }
         WsCmd::Path { name } => println!("{}", node.get(&name)?.dir.display()),
-        WsCmd::Exec { name, sandbox, proxy, ro, rw, env, timeout, allow_keychain, no_sync, cmd } => {
+        WsCmd::Exec { name, sandbox, proxy, ro, rw, mut env, pass_env, timeout, allow_keychain, no_sync, cmd } => {
             let ws = node.get(&name)?;
             let cmd = match (cmd.is_empty(), &ws.run) {
                 (false, _) => cmd,
@@ -742,6 +747,15 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
                     "no command: write one after `--`, or set `run` in .treeyard/workspace.toml (or create --run)"
                 ),
             };
+            for key in pass_env {
+                match std::env::var(&key) {
+                    Ok(value) if !key.is_empty() && !key.contains('=') => env.push((key, value)),
+                    _ => {
+                        eprintln!("sandbox: --pass-env {key}: not set in the environment; the command did not run");
+                        std::process::exit(treeyard::sandbox::EXIT_SETUP);
+                    }
+                }
+            }
             let code = if sandbox {
                 let ran = treeyard::sandbox::run(
                     &treeyard::sandbox::Options {

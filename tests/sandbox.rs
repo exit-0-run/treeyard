@@ -394,6 +394,31 @@ fn the_environment_holds_only_what_the_caller_passes() {
         assert!(names.iter().any(|x| x == n), "{n} is missing");
     }
     assert!(out(&o).contains("WITH_EQUALS=a=b\n"));
+    // A secret goes in by name: the command gets it, and no process shows it as an argument.
+    let secret = format!("value-{}", std::process::id());
+    let mut child = b
+        .command(&["--pass-env", "PASSED_TOKEN"], "echo $PASSED_TOKEN > got.txt; sleep 2")
+        .env("PASSED_TOKEN", &secret)
+        .spawn()
+        .unwrap();
+    wait_for(&b.dir.join("got.txt"));
+    std::thread::sleep(Duration::from_millis(200));
+    let ps = Command::new("ps").args(["axww", "-o", "args"]).output().unwrap();
+    assert!(child.wait().unwrap().success());
+    assert_eq!(fs::read_to_string(b.dir.join("got.txt")).unwrap().trim(), secret);
+    assert!(
+        ps.status.success() && !String::from_utf8_lossy(&ps.stdout).contains(&secret),
+        "the value is in the process table"
+    );
+    // A name that is not set is a failure, not an empty value.
+    let o = b.sh(&["--pass-env", "NOT_SET_ANYWHERE_X"], "echo ran > ran.txt");
+    assert_eq!(code(&o), 125);
+    assert!(
+        errs(&o).contains("sandbox: --pass-env NOT_SET_ANYWHERE_X") && errs(&o).contains("did not run"),
+        "{}",
+        errs(&o)
+    );
+    assert!(!b.dir.join("ran.txt").exists());
 }
 
 #[test]

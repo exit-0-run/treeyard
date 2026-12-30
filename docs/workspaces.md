@@ -242,7 +242,7 @@ fails with exit 125.
 
 ```
 treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--ro PATH]... [--rw PATH]...
-    [--env KEY=VALUE]... [--timeout SECONDS] [--allow-keychain] [--no-sync] -- CMD ARGS
+    [--env KEY=VALUE]... [--pass-env KEY]... [--timeout SECONDS] [--allow-keychain] [--no-sync] -- CMD ARGS
 ```
 
 | Wall | What holds |
@@ -251,7 +251,7 @@ treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--ro PATH]... [
 | Write | the workspace without its `.treeyard/`, the `--rw` paths, the run's temp dir. A `--ro` path inside a written one stays read-only, and the directories above it cannot be renamed or removed. |
 | Links | the system checks the file a path leads to, so a symbolic link that points outside is refused, one made by the command too. Hard links cannot be made. A `--ro` path that is a link is followed to its end. |
 | Network | closed. With `--proxy`, TCP to that one port on this machine; other local ports, UDP, DNS and every other address stay closed, and the command cannot listen. |
-| Environment | `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, `HOME` and `TMPDIR` (two directories in the run's temp dir), the proxy variables when `--proxy` is given, the workspace's own variables, then `--env`. Nothing of the caller's environment, and no file the caller held open. |
+| Environment | `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, `HOME` and `TMPDIR` (two directories in the run's temp dir), the proxy variables when `--proxy` is given, the workspace's own variables, then `--env KEY=VALUE` and `--pass-env KEY`. Nothing else of the caller's environment, and no file the caller held open. A value given as `KEY=VALUE` is an argument, which other local users can read in the process table: a secret goes in with `--pass-env KEY`, which takes the value from `treeyard`'s own environment (not set there: exit 125). |
 | Lifetime | SIGTERM, SIGINT or SIGHUP to `treeyard`, or `--timeout`, stops the whole process tree: SIGTERM, 3 s, then SIGKILL. When the command ends by itself, what it left running is killed too. The temp dir is removed. |
 | Other processes | the command cannot signal or inspect a process outside the sandbox, or list the user's processes. |
 
@@ -321,7 +321,7 @@ What it is not, and what stays open (macOS unless said otherwise):
   proxy when the caller closes it. If `treeyard` itself is killed with SIGKILL, nothing is stopped.
 - **The proxy is part of the wall.** `treeyard` only makes sure there is no other way out. What the
   proxy lets through (private addresses, the metadata address, any host at all) is the proxy's
-  rule. The port is named as `localhost`, so it is also open on `::1`: the proxy should hold the
+  rule. The port is named as `localhost` (Seatbelt takes no other host name or address), so it is also open on `::1`: the proxy should hold the
   port on both, or nothing else should. The system temp dir must not lie inside the workspace or a
   `--ro`/`--rw` path (exit 125).
 - **`--allow-keychain` is a hole by design.** It opens the user's login Keychain to the command, for

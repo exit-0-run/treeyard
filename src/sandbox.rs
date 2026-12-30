@@ -598,7 +598,6 @@ mod imp {
             "--die-with-parent",
             // No way to the caller's terminal.
             "--new-session",
-            "--clearenv",
         ] {
             add(&[s(flag)]);
         }
@@ -717,9 +716,6 @@ mod imp {
         let socket = top.join("bridge.sock");
         add(&[s("--ro-bind"), exe.as_os_str(), s(INIT), s("--ro-bind"), socket.as_os_str(), s(SOCKET)]);
         add(&[s("--remount-ro"), s("/"), s("--chdir"), ws.as_os_str()]);
-        for (k, v) in environment(o, &tmp) {
-            add(&[s("--setenv"), s(&k), s(&v)]);
-        }
         add(&[s("--"), s(INIT), s("sandbox-init"), s("--socket"), s(SOCKET), s("--token"), s(token)]);
         if let Some(p) = o.proxy {
             let port = p.port().to_string();
@@ -816,12 +812,16 @@ mod imp {
         // The whole set-up once before the command, so that a system that does not let it work
         // is not taken for the command's own failure: the namespaces, the mounts, the socket,
         // the port, and a file beside the temp dir that must not be there.
+        // The command's variables are bubblewrap's own environment, which it hands on: as
+        // arguments their values would stand in the process table for every local user to read.
+        let env = environment(o, &real(tmp, "temp dir")?);
         let token = arm(&line);
         let check = Command::new(&bwrap)
             .args(arguments(o, tmp, top, &token)?)
             .arg("--probe")
             .arg(top.join(CANARY))
             .env_clear()
+            .envs(env.clone())
             .output_locked()
             .map_err(|e| SetupError(format!("{}: {e}", bwrap.display())))?;
         match check.status.code() {
@@ -847,6 +847,7 @@ mod imp {
             .arg("--")
             .args(cmd)
             .env_clear()
+            .envs(env)
             .stdin(Stdio::inherit())
             .stdout(Stdio::inherit())
             .stderr(Stdio::inherit())

@@ -8,7 +8,8 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 ### Added
 - `workspace exec NAME --sandbox` (macOS: Seatbelt; Linux: bubblewrap): the command and what it starts
   run inside walls the system enforces. Files outside the workspace, `--ro`, `--rw` and a temp dir are closed, the network is
-  closed except one local `--proxy` port, the environment is only the workspace's and `--env`, and a
+  closed except one local `--proxy` port, the environment is only the workspace's, `--env` and
+  `--pass-env` (by name, for secrets), and a
   stop or `--timeout` ends the whole process tree. Exit 125 when a wall cannot be built; the command
   then does not run. `--no-sync` skips the sync after any `workspace exec`.
   [docs/workspaces.md](docs/workspaces.md).
