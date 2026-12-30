@@ -6,7 +6,7 @@
 
 <p align="center">
   <img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-2f6b45">
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-2f6b45">
+  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-2f6b45">
   <img alt="Rust 2024" src="https://img.shields.io/badge/rust-2024_edition-b7410e?logo=rust&logoColor=white">
   <img alt="Platforms: macOS, Linux" src="https://img.shields.io/badge/platform-macOS_%7C_Linux-4a5560">
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-server-5b4fc4">
@@ -118,6 +118,7 @@ Sources: [docs/comparison.md](docs/comparison.md).
 | **Lose nothing** | Every revision stays on the server. Workspaces sync about 300 ms after an edit, and `remove` sends the last edits first. `checkpoint` and `restore_change` undo inside a change. |
 | **Land without a lock** | The server rebases and merges on `land`, and a conflict comes back as a task. Modes: `direct`, `queue` (tests first), `optimistic` (tests after, bisect, revert). `workspace land` waits for the verdict. |
 | **Fast workspaces** | Copy-on-write clones of a built base, layers by lockfile, a warm pool, ports per workspace, `.treeyard/workspace.toml`, `gc`, sparse `--paths`. |
+| **Run untrusted commands** | `workspace exec --sandbox` runs a command (one turn of an agent) inside walls the system enforces: only the workspace and named paths, no network but one proxy, a clean environment, and a stop that ends the whole process tree. macOS (Seatbelt) and Linux (bubblewrap). |
 | **One checkout, many agents** | `treeyard share`: every hunk gets a stable id and one owner, so each agent still gets its own change. |
 | **Keep git** | Deterministic commits; `git clone`, `pull`, `push` over HTTP; `treeyard mirror` to GitHub; agent transcripts as git notes. |
 | **Ask the server** | `blame` (equal to `git blame --first-parent`), `log`, indexed `grep`, tree-sitter `symbols`, `bisect`. |

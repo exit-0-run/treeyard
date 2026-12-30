@@ -305,8 +305,8 @@ namespaces.
 
 Not in the Linux walls: a system-call filter (seccomp). The kernel's whole call surface is open to
 the command, as it is to any local program without rights. `--allow-keychain` does nothing on Linux.
-`tests/sandbox.rs` ran on Debian 12 as root in a privileged container; an unprivileged run on a host
-that allows user namespaces was not available when this was written.
+`tests/sandbox.rs` ran on Debian 12 as an unprivileged user (kernel 6.1, bubblewrap 0.12, the static
+musl binary), and as root in a privileged container.
 
 ### Limits
 

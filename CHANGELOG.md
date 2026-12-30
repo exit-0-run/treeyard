@@ -5,12 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+A sandbox for commands that are not trusted, and a fix for a workspace sync that could send a file
+from outside the workspace.
+
 ### Added
 - `workspace exec NAME --sandbox` (macOS: Seatbelt; Linux: bubblewrap): the command and what it starts
-  run inside walls the system enforces. Files outside the workspace, `--ro`, `--rw` and a temp dir are closed, the network is
-  closed except one local `--proxy` port, the environment is only the workspace's, `--env` and
-  `--pass-env` (by name, for secrets), and a
-  stop or `--timeout` ends the whole process tree. Exit 125 when a wall cannot be built; the command
+  run inside walls the system enforces. Files outside the workspace, `--ro`, `--rw` and a temp dir are
+  closed, the network is closed except one `--proxy` address, the environment is only the
+  workspace's, `--env` and `--pass-env` (by name, for secrets), and a stop or `--timeout` ends the whole process tree. Exit 125 when a wall cannot be built; the command
   then does not run. `--no-sync` skips the sync after any `workspace exec`.
   [docs/workspaces.md](docs/workspaces.md).
 
@@ -428,7 +432,8 @@ The first version that is complete end to end on one node.
 - `examples/swarm-demo.sh`: N scripted agents against git worktrees and against the server.
 - `site/index.html`: a static page with the measured numbers.
 
-[Unreleased]: https://github.com/exit-0-run/treeyard/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/exit-0-run/treeyard/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/exit-0-run/treeyard/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/exit-0-run/treeyard/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/exit-0-run/treeyard/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/exit-0-run/treeyard/compare/v0.1.2...v0.1.3
