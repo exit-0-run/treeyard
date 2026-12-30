@@ -516,8 +516,38 @@ enum WsCmd {
     Path { name: String },
     /// Run a command in the workspace with its environment, then sync. No command: the `run`
     /// command of the workspace config.
+    ///
+    /// With --sandbox the command and everything it starts run inside walls the system enforces
+    /// (macOS): files outside the workspace, the --ro and --rw paths and a temp dir are closed,
+    /// the network is closed except --proxy, and the environment holds only the workspace's
+    /// variables and --env. Exit 124: stopped at --timeout. Exit 125: the sandbox could not be
+    /// set up and the command did not run.
     Exec {
         name: String,
+        /// Run the command inside the sandbox.
+        #[arg(long)]
+        sandbox: bool,
+        /// The only address the command may connect to (HOST:PORT on this machine).
+        #[arg(long, requires = "sandbox")]
+        proxy: Option<std::net::SocketAddr>,
+        /// A path the command may read besides the workspace. Repeatable.
+        #[arg(long, requires = "sandbox")]
+        ro: Vec<PathBuf>,
+        /// A path the command may read and write besides the workspace. Repeatable.
+        #[arg(long, requires = "sandbox")]
+        rw: Vec<PathBuf>,
+        /// A variable for the command, KEY=VALUE. Repeatable.
+        #[arg(long, requires = "sandbox", value_parser = key_value)]
+        env: Vec<(String, String)>,
+        /// Stop the command and everything it started after this many seconds.
+        #[arg(long, requires = "sandbox", value_parser = seconds)]
+        timeout: Option<f64>,
+        /// Let the command read the user's Keychain (macOS).
+        #[arg(long, requires = "sandbox")]
+        allow_keychain: bool,
+        /// Do not sync the workspace after the command.
+        #[arg(long)]
+        no_sync: bool,
         #[arg(trailing_var_arg = true)]
         cmd: Vec<String>,
     },
@@ -689,7 +719,7 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
             }
         }
         WsCmd::Path { name } => println!("{}", node.get(&name)?.dir.display()),
-        WsCmd::Exec { name, cmd } => {
+        WsCmd::Exec { name, sandbox, proxy, ro, rw, env, timeout, allow_keychain, no_sync, cmd } => {
             let ws = node.get(&name)?;
             let cmd = match (cmd.is_empty(), &ws.run) {
                 (false, _) => cmd,
@@ -698,15 +728,42 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
                     "no command: write one after `--`, or set `run` in .treeyard/workspace.toml (or create --run)"
                 ),
             };
-            let status = std::process::Command::new(&cmd[0])
-                .args(&cmd[1..])
-                .current_dir(&ws.dir)
-                .envs(ws.env())
-                .status_locked()
-                .with_context(|| format!("run {}", cmd[0]))?;
-            let sync = node.sync(&name)?;
-            eprintln!("{}", serde_json::to_string(&sync)?);
-            std::process::exit(status.code().unwrap_or(1));
+            let code = if sandbox {
+                let ran = treeyard::sandbox::run(
+                    &treeyard::sandbox::Options {
+                        workspace: ws.dir.clone(),
+                        ro,
+                        rw,
+                        proxy,
+                        base_env: ws.env(),
+                        env,
+                        timeout: timeout.map(std::time::Duration::from_secs_f64),
+                        keychain: allow_keychain,
+                    },
+                    &cmd,
+                );
+                match ran {
+                    Ok(code) => code,
+                    Err(e) => {
+                        eprintln!("{e}; the command did not run");
+                        std::process::exit(treeyard::sandbox::EXIT_SETUP);
+                    }
+                }
+            } else {
+                std::process::Command::new(&cmd[0])
+                    .args(&cmd[1..])
+                    .current_dir(&ws.dir)
+                    .envs(ws.env())
+                    .status_locked()
+                    .with_context(|| format!("run {}", cmd[0]))?
+                    .code()
+                    .unwrap_or(1)
+            };
+            if !no_sync {
+                let sync = node.sync(&name)?;
+                eprintln!("{}", serde_json::to_string(&sync)?);
+            }
+            std::process::exit(code);
         }
         WsCmd::Mirror { name, into, off: _ } => print(&node.mirror(&name, into.as_deref())?)?,
         WsCmd::Gc { max, max_gb, dry_run } => print(&node.gc(&GcOptions {
@@ -721,6 +778,20 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
         WsCmd::Remove { name, abandon, force } => print(&node.remove(&name, abandon, force)?)?,
     }
     Ok(())
+}
+
+fn seconds(s: &str) -> std::result::Result<f64, String> {
+    match s.parse::<f64>() {
+        Ok(v) if v.is_finite() && (0.0..=1e9).contains(&v) => Ok(v),
+        _ => Err("write a number of seconds, 0 or more".into()),
+    }
+}
+
+fn key_value(s: &str) -> std::result::Result<(String, String), String> {
+    match s.split_once('=') {
+        Some((k, v)) if !k.is_empty() => Ok((k.to_string(), v.to_string())),
+        _ => Err("write KEY=VALUE".into()),
+    }
 }
 
 fn main() -> Result<()> {

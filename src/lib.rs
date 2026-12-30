@@ -34,6 +34,7 @@ pub mod repo;
 pub mod resolver;
 pub mod rpc;
 pub mod safety;
+pub mod sandbox;
 pub mod search;
 pub mod server;
 pub mod share;

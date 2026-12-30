@@ -231,6 +231,75 @@ The node is polite to the agent's own git:
 - Git status probes that the node runs in a checkout (`create --from-dir`) set `GIT_OPTIONAL_LOCKS=0`, so
   they never take `index.lock` and never block a git command of the agent.
 
+## A command inside walls (`workspace exec NAME --sandbox`)
+
+For a command that is not trusted, such as one turn of a coding agent that an orchestrator starts.
+The command and every process it starts run inside walls the operating system enforces. macOS only
+for now (a Seatbelt profile written for the run, through `/usr/bin/sandbox-exec`); on other systems
+`--sandbox` fails with exit 125.
+
+```
+treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--ro PATH]... [--rw PATH]...
+    [--env KEY=VALUE]... [--timeout SECONDS] [--allow-keychain] [--no-sync] -- CMD ARGS
+```
+
+| Wall | What holds |
+|---|---|
+| Read | the workspace, the `--ro` and `--rw` paths, the run's temp dir, and system files a process needs to start (`/usr` without `/usr/local`, `/bin`, `/sbin`, `/System`, the TLS roots). Not the user's home, not `/etc`, not the node's own files. |
+| Write | the workspace without its `.treeyard/`, the `--rw` paths, the run's temp dir. A `--ro` path inside a written one stays read-only, and the directories above it cannot be renamed or removed. |
+| Links | the system checks the file a path leads to, so a symbolic link that points outside is refused, one made by the command too. Hard links cannot be made. A `--ro` path that is a link is followed to its end. |
+| Network | closed. With `--proxy`, TCP to that one port on this machine; other local ports, UDP, DNS and every other address stay closed, and the command cannot listen. |
+| Environment | `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, `HOME` and `TMPDIR` (two directories in the run's temp dir), the proxy variables when `--proxy` is given, the workspace's own variables, then `--env`. Nothing of the caller's environment, and no file the caller held open. |
+| Lifetime | SIGTERM, SIGINT or SIGHUP to `treeyard`, or `--timeout`, stops the whole process tree: SIGTERM, 3 s, then SIGKILL. When the command ends by itself, what it left running is killed too. The temp dir is removed. |
+| Other processes | the command cannot signal or inspect a process outside the sandbox, or list the user's processes. |
+
+stdin, stdout and stderr are the caller's, untouched; `treeyard` writes to stderr only before the
+command starts and after it ended (the sync line, unless `--no-sync`).
+
+Exit status: the command's own; 128 + N when signal N ended it or stopped the run; **124** when
+`--timeout` stopped it; **125** when a wall could not be built. In that case the command did not run
+and stderr says why (`sandbox: ...; the command did not run`): a path that does not exist, a
+`--ro` path that holds the workspace, a proxy that is not on this machine, a system without the
+sandbox. There is no run without the walls. Before the command, the profile is tried twice: a
+program must start under it, and a file beside the temp dir must not be readable. A command that
+itself exits 124 or 125 looks the same in the status; stderr tells them apart (after such a command
+the workspace is synced as usual, after a failed setup it is not).
+
+Tools that live outside the system paths need `--ro`: `--ro /opt/homebrew` for Homebrew,
+the install directory and the launcher link of an agent CLI. `/usr/bin/git` is a stub that looks for the
+developer tools and does not find them here; use a git that is a real binary.
+
+What it is not, and what stays open:
+
+- **Not a virtual machine.** A flaw in the kernel or in Seatbelt is outside it. `sandbox-exec` is
+  marked deprecated by Apple; browsers, build tools and other agent tools depend on it too.
+- **A process that leaves fast can outlive the stop.** macOS has no way to name every descendant of a
+  process. `treeyard` puts the command in its own process group and looks at the process table every
+  20 ms for children of processes it knows. A process that forks twice and starts its own session
+  between two looks is not found. It keeps every wall (the profile stays on it), and it loses the
+  proxy when the caller closes it. If `treeyard` itself is killed with SIGKILL, nothing is stopped.
+- **The proxy is part of the wall.** `treeyard` only makes sure there is no other way out. What the
+  proxy lets through (private addresses, the metadata address, any host at all) is the proxy's
+  rule. The port is named as `localhost`, so it is also open on `::1`: the proxy should hold the
+  port on both, or nothing else should. The system temp dir must not lie inside the workspace or a
+  `--ro`/`--rw` path (exit 125).
+- **`--allow-keychain` is a hole by design.** It opens the user's login Keychain to the command, for
+  a tool that keeps its login there: every item the Keychain gives without asking, not one. Off by
+  default; pass a token with `--env` where the tool can take one.
+- **A command inside cannot start a sandbox of its own** (macOS refuses a second one), so a tool
+  that sandboxes its own children must have that turned off.
+- **What is open about the machine:** the names in `/`, machine facts through `sysctl` (CPU, memory,
+  OS version, the machine's name), who the user is (`getpwuid`), and whether a file exists in a
+  directory above an allowed path (not what it holds).
+- **A file that is hard-linked into the workspace before the run** is written through that link.
+- After the command, the sync reads the workspace as it does for any other command. It does not
+  read through a symbolic link that took a directory's place, but a process that outlived the stop
+  (see above) could swap a directory while the sync runs. The command
+  cannot change `.treeyard/`, and anything a later step runs from the workspace (a `land_test`, a
+  git hook) is that step's risk, not covered here.
+
+Tests: `tests/sandbox.rs`, each wall tried from inside.
+
 ## Daemon
 
 `treeyard daemon [--debounce-ms 300] [--rescan-s 30] [--spares N] [--gc-every HOURS]` watches `ws/` (FSEvents on macOS,

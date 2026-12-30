@@ -282,6 +282,28 @@ fn ch_count(url: &str, change: &str) -> usize {
 }
 
 #[test]
+fn sync_does_not_read_through_a_link_put_in_place_of_a_directory() {
+    let tmp = tempfile::tempdir().unwrap();
+    let url = server(tmp.path(), &[("sub/deep/x.txt", "inside\n")]);
+    let node = Node::new(tmp.path().join("node"), &url);
+    let (ws, _) = node.create(&opts("a")).unwrap();
+    // Outside the workspace: a tree of the same shape with other content.
+    let outside = tmp.path().join("outside");
+    fs::create_dir_all(outside.join("deep")).unwrap();
+    fs::write(outside.join("deep/x.txt"), "SECRET\n").unwrap();
+    fs::remove_dir_all(ws.dir.join("sub")).unwrap();
+    std::os::unix::fs::symlink(&outside, ws.dir.join("sub")).unwrap();
+    // An ignored link is not a file of the change, so nothing stands in the tracked file's way.
+    fs::write(ws.dir.join(".gitignore"), "sub\n").unwrap();
+    let synced = node.sync("a").unwrap();
+    // The tracked file counts as gone; what the link leads to is not sent.
+    assert!(!synced.to_string().contains("SECRET"));
+    let now = read_at(&url, &ws.change, "sub/deep/x.txt");
+    assert!(!now.to_string().contains("SECRET"), "{now}");
+    assert_ne!(now["content"], "inside\n");
+}
+
+#[test]
 fn shell_flow_through_the_cli() {
     let tmp = tempfile::tempdir().unwrap();
     let test_sh = "#!/bin/sh\n# the repo's own test: every f*.txt has 20 lines\nfor f in f*.txt; do [ $(wc -l < $f) -eq 20 ] || { echo \"FAIL $f\"; exit 1; }; done\necho ok\n";

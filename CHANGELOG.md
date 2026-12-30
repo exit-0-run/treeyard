@@ -5,6 +5,19 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 
 ## [Unreleased]
 
+### Added
+- `workspace exec NAME --sandbox` (macOS): the command and what it starts run inside walls the system
+  enforces. Files outside the workspace, `--ro`, `--rw` and a temp dir are closed, the network is
+  closed except one local `--proxy` port, the environment is only the workspace's and `--env`, and a
+  stop or `--timeout` ends the whole process tree. Exit 125 when a wall cannot be built; the command
+  then does not run. `--no-sync` skips the sync after any `workspace exec`.
+  [docs/workspaces.md](docs/workspaces.md).
+
+### Fixed
+- A workspace `sync` read a tracked file through a symbolic link that had taken its directory's place
+  (with the link ignored by `.gitignore`), and so could send a file from outside the workspace. Such
+  a file now counts as deleted.
+
 ## [0.3.0] - 2026-12-27
 
 Everything since 0.2.0: the task planner, the conflict resolver, token expiry and operation scopes, TLS,

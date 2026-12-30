@@ -29,7 +29,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
@@ -2309,6 +2309,19 @@ pub(crate) fn racy_from(mark: &Path) -> i64 {
     fs::metadata(mark).map(|m| mtime_ns(&m) - RACY_NS).unwrap_or(i64::MIN)
 }
 
+/// True when every directory from `root` down to `dir` (relative) is a real directory, not a
+/// symbolic link. `known` keeps the answers.
+fn plain_dirs(root: &Path, dir: Option<&Path>, known: &mut HashMap<PathBuf, bool>) -> bool {
+    let Some(dir) = dir.filter(|d| !d.as_os_str().is_empty()) else { return true };
+    if let Some(&ok) = known.get(dir) {
+        return ok;
+    }
+    let ok = plain_dirs(root, dir.parent(), known)
+        && fs::symlink_metadata(root.join(dir)).is_ok_and(|m| m.file_type().is_dir());
+    known.insert(dir.to_path_buf(), ok);
+    ok
+}
+
 /// `scan_cone` that trusts size + mtime + mode only for files recorded with an mtime before
 /// `racy_from_ns`; newer ones are hashed (a same-size edit within the timestamp granularity).
 pub fn scan_racy(
@@ -2319,8 +2332,15 @@ pub fn scan_racy(
     racy_from_ns: i64,
 ) -> Result<Scan> {
     let mut out = Scan::default();
+    // Directories of tracked files, and whether the way to each is free of symbolic links. A link
+    // in place of a directory would lead the read out of the workspace: such a file counts as gone.
+    let mut plain: HashMap<PathBuf, bool> = HashMap::new();
     for (path, st) in state {
         let p = root.join(path);
+        if !plain_dirs(root, Path::new(path).parent(), &mut plain) {
+            out.diffs.push((path.clone(), None));
+            continue;
+        }
         let Ok(md) = fs::symlink_metadata(&p) else {
             out.diffs.push((path.clone(), None));
             continue;

@@ -66,8 +66,10 @@ ref at the last change that SQLite has.
 - Tokens expire only when created with `--expires`. Revoke a token with `treeyard token revoke`, replace
   one with `treeyard token rotate`.
 - There is no rate limit per token. The in-flight limit applies to the server as a whole.
-- A workspace `sync` follows a symlink that an agent puts in place of a tracked directory, so it can
-  send a file from outside the workspace. Run agents in a sandbox when they are not trusted.
+- A workspace `sync` reads only real files and directories of the workspace: a tracked file behind a
+  symbolic link that took a directory's place counts as deleted. A process that swaps the directory
+  while the sync runs can still win that race. Run agents in a sandbox when they are not trusted
+  (`workspace exec --sandbox` on macOS: [docs/workspaces.md](docs/workspaces.md)).
 - On a case-insensitive file system (APFS default, NTFS) two paths that differ only in case share one
   file in a workspace. git has the same limit. The server keeps both paths.
 - A commit message can contain lines that look like `TreeYard-*` trailers. Tools must take the
