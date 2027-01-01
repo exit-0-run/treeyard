@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org/) (before 1.0, a minor 
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-01
+
+### Added
+- `workspace exec --sandbox --loopback`: the command may listen on the workspace's own ports and
+  connect to them, so a test can start a local server and call it. Every other local port stays
+  closed. On macOS the server must take its port from `TREEYARD_PORT_BASE`.
+  [docs/workspaces.md](docs/workspaces.md).
+
 ## [0.4.0] - 2026-12-30
 
 A sandbox for commands that are not trusted, and a fix for a workspace sync that could send a file
@@ -432,7 +440,8 @@ The first version that is complete end to end on one node.
 - `examples/swarm-demo.sh`: N scripted agents against git worktrees and against the server.
 - `site/index.html`: a static page with the measured numbers.
 
-[Unreleased]: https://github.com/exit-0-run/treeyard/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/exit-0-run/treeyard/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/exit-0-run/treeyard/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/exit-0-run/treeyard/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/exit-0-run/treeyard/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/exit-0-run/treeyard/compare/v0.1.3...v0.2.0

@@ -241,7 +241,7 @@ installed). On other systems, and where the system does not let the walls be bui
 fails with exit 125.
 
 ```
-treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--ro PATH]... [--rw PATH]...
+treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--loopback] [--ro PATH]... [--rw PATH]...
     [--env KEY=VALUE]... [--pass-env KEY]... [--timeout SECONDS] [--allow-keychain] [--no-sync] -- CMD ARGS
 ```
 
@@ -250,7 +250,7 @@ treeyard workspace exec NAME --sandbox [--proxy 127.0.0.1:PORT] [--ro PATH]... [
 | Read | the workspace, the `--ro` and `--rw` paths, the run's temp dir, and system files a process needs to start (`/usr` without `/usr/local`, `/bin`, `/sbin`, `/System`, the TLS roots). Not the user's home, not `/etc`, not the node's own files. |
 | Write | the workspace without its `.treeyard/`, the `--rw` paths, the run's temp dir. A `--ro` path inside a written one stays read-only, and the directories above it cannot be renamed or removed. |
 | Links | the system checks the file a path leads to, so a symbolic link that points outside is refused, one made by the command too. Hard links cannot be made. A `--ro` path that is a link is followed to its end. |
-| Network | closed. With `--proxy`, TCP to that one port on this machine; other local ports, UDP, DNS and every other address stay closed, and the command cannot listen. |
+| Network | closed. With `--proxy`, TCP to that one port on this machine; other local ports, UDP, DNS and every other address stay closed, and the command cannot listen. With `--loopback`, the command may also listen on the workspace's own ports and connect to them (below). |
 | Environment | `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, `HOME` and `TMPDIR` (two directories in the run's temp dir), the proxy variables when `--proxy` is given, the workspace's own variables, then `--env KEY=VALUE` and `--pass-env KEY`. Nothing else of the caller's environment, and no file the caller held open. A value given as `KEY=VALUE` is an argument, which other local users can read in the process table: a secret goes in with `--pass-env KEY`, which takes the value from `treeyard`'s own environment (not set there: exit 125). |
 | Lifetime | SIGTERM, SIGINT or SIGHUP to `treeyard`, or `--timeout`, stops the whole process tree: SIGTERM, 3 s, then SIGKILL. When the command ends by itself, what it left running is killed too. The temp dir is removed. |
 | Other processes | the command cannot signal or inspect a process outside the sandbox, or list the user's processes. |
@@ -277,6 +277,27 @@ a temp folder of its own under a written path (`--env CLAUDE_CODE_TMPDIR=...`; i
 `TMPDIR` for that). With a login kept in the Keychain it also needs `--allow-keychain` and
 `--env USER=... --env LOGNAME=...`; that login belongs to the real config folder, so a fresh config
 folder per task works only with a token passed by `--env`, which also keeps the Keychain closed.
+
+### Local ports (`--loopback`)
+
+Tests often start a server on `127.0.0.1` and call it. `--loopback` lets the command and what it
+starts listen on the workspace's block of ports (`TREEYARD_PORT_BASE` and the
+`TREEYARD_PORT_COUNT` - 1 after it; `PORT` is the first) and connect to them, TCP, on `127.0.0.1`
+and `::1`. Every other local port stays closed, so a service of the machine (this server, a
+database, another workspace's ports) is out of reach.
+
+On macOS the system's rule names each port ahead of time, so:
+
+- a server must take its port from `TREEYARD_PORT_BASE`. One that asks for port 0 (any free port)
+  cannot listen, and no port outside the block can be reached;
+- before the command starts, `treeyard` checks that nothing listens on a port of the block, on any
+  address of the machine. If something does, the command does not run (exit 125). The same when
+  the block reaches into the ports the system hands to programs that ask for any free port
+  (49152 and up, unless the machine is set otherwise), where a service could appear at any time;
+- UDP stays closed.
+
+On Linux the command's loopback is its own, with or without the flag: any port works, port 0 too,
+and nothing of the machine is on it.
 
 ### Linux
 
@@ -319,6 +340,11 @@ What it is not, and what stays open (macOS unless said otherwise):
   20 ms for children of processes it knows. A process that forks twice and starts its own session
   between two looks is not found. It keeps every wall (the profile stays on it), and it loses the
   proxy when the caller closes it. If `treeyard` itself is killed with SIGKILL, nothing is stopped.
+- **`--loopback` on macOS opens the block's ports in both directions.** Another process of the
+  machine can connect to a server the command runs. The rule cannot tell the loopback from the
+  machine's other addresses: a command that listens on every address (`0.0.0.0`) can be reached
+  from the network on the block's ports, as far as the machine's firewall lets it. And a service
+  that starts listening on a port of the block after the check is within the command's reach.
 - **The proxy is part of the wall.** `treeyard` only makes sure there is no other way out. What the
   proxy lets through (private addresses, the metadata address, any host at all) is the proxy's
   rule. The port is named as `localhost` (Seatbelt takes no other host name or address), so it is also open on `::1`: the proxy should hold the

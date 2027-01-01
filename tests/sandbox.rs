@@ -355,6 +355,110 @@ fn the_network_is_closed_except_the_proxy() {
     assert_eq!(out(&o), format!("http://127.0.0.1:{p} http://127.0.0.1:{p}\n"));
 }
 
+/// Shell functions. `serve HOST PORT FILE`: a listener in the background that greets each
+/// connection with "inside"; FILE gets its port, or "no" when it could not listen.
+/// `reach HOST PORT`: prints the first line the other side sends; fails when no connection is made.
+const SOCKETS: &str = r#"serve() { rm -f "$3"; /usr/bin/perl -MIO::Socket::IP -e '$f = $ARGV[2]; $l = IO::Socket::IP->new(GetAddrInfoFlags => 0, LocalHost => $ARGV[0], LocalPort => $ARGV[1], Listen => 5, ReuseAddr => 1); open F, ">", "$f.tmp"; print F ($l ? $l->sockport : "no"); close F; rename "$f.tmp", $f; exit 3 unless $l; while ($c = $l->accept) { print $c "inside\n"; close $c }' "$1" "$2" "$3" & while [ ! -f "$3" ]; do sleep 0.05; done; }
+reach() { /usr/bin/perl -MIO::Socket::IP -e '$s = IO::Socket::IP->new(GetAddrInfoFlags => 0, PeerHost => $ARGV[0], PeerPort => $ARGV[1], Timeout => 3) or exit 1; $l = <$s>; print $l if defined $l' "$1" "$2"; }
+"#;
+
+#[test]
+fn with_loopback_the_command_serves_and_reaches_its_own_ports_and_no_other() {
+    let Some(b) = setup() else { return };
+    let sh = |flags: &[&str], script: &str| b.sh(flags, &format!("{SOCKETS}{script}"));
+    // A service of this machine, on both loopback addresses.
+    let l4 = TcpListener::bind("127.0.0.1:0").unwrap();
+    let q = l4.local_addr().unwrap().port();
+    let l6 = TcpListener::bind(("::1", q)).unwrap();
+    for l in [l4, l6] {
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let _ = c.write_all(b"other\n");
+            }
+        });
+    }
+    // The command listens on two ports of its block, one per address family, and reaches both.
+    let own = "serve 127.0.0.1 $TREEYARD_PORT_BASE p4; serve ::1 $((TREEYARD_PORT_BASE + 1)) p6
+        reach 127.0.0.1 $(cat p4); reach ::1 $(cat p6)";
+    let o = sh(&["--loopback"], own);
+    assert_eq!(out(&o), "inside\ninside\n", "{}", errs(&o));
+    // The machine's service stays out of reach, though it answers from outside the sandbox.
+    for host in ["127.0.0.1", "::1"] {
+        let o = sh(&["--loopback"], &format!("reach {host} {q}"));
+        assert_ne!(code(&o), 0, "{host}");
+        assert_eq!(out(&o), "", "{host}");
+        let o = Command::new("/bin/sh").args(["-c", &format!("{SOCKETS}reach {host} {q}")]).output().unwrap();
+        assert_eq!(out(&o), "other\n", "{host} from outside: {}", errs(&o));
+    }
+    // With the proxy as well: both are open, the machine's service is not.
+    let with = ["--loopback", "--proxy", &format!("127.0.0.1:{q}")];
+    let o = sh(&with, &format!("serve 127.0.0.1 $TREEYARD_PORT_BASE p; reach 127.0.0.1 $(cat p); reach 127.0.0.1 {q}"));
+    assert_eq!(out(&o), "inside\nother\n", "{}", errs(&o));
+    if cfg!(target_os = "macos") {
+        // Without the flag nothing listens.
+        let o = sh(&[], "serve 127.0.0.1 $TREEYARD_PORT_BASE p; cat p");
+        assert_eq!(out(&o), "no", "{}", errs(&o));
+        // A port outside the block: no listener. A port the system picks: a listener nothing
+        // inside can reach.
+        let o = sh(&["--loopback"], "serve 127.0.0.1 $((TREEYARD_PORT_BASE + TREEYARD_PORT_COUNT)) p; cat p");
+        assert_eq!(out(&o), "no", "{}", errs(&o));
+        let o = sh(&["--loopback"], "serve 127.0.0.1 0 p; cat p; echo; reach 127.0.0.1 $(cat p); echo $?");
+        let said = out(&o);
+        let port = said.lines().next().unwrap_or("");
+        assert!(port == "no" || port.parse::<u16>().is_ok(), "{said} {}", errs(&o));
+        assert_eq!(said.lines().nth(1), Some("1"), "{said} {}", errs(&o));
+        eprintln!("a listener on port 0 under --loopback: {port}");
+        // UDP stays closed on the block's ports.
+        let udp = "/usr/bin/perl -MIO::Socket::IP -e 'IO::Socket::IP->new(LocalHost => \"127.0.0.1\", LocalPort => $ENV{TREEYARD_PORT_BASE}, Proto => \"udp\") or exit 1'";
+        assert_ne!(code(&sh(&["--loopback"], udp)), 0);
+        // A service of this machine on a port of the block would be inside the walls: refused.
+        let base: u16 = out(&sh(&[], "echo $TREEYARD_PORT_BASE")).trim().parse().unwrap();
+        // So would one on another address of the machine, which the rule covers as well.
+        let mut holders = vec![("::1".to_string(), base + 2)];
+        let lan =
+            std::net::UdpSocket::bind("0.0.0.0:0").and_then(|u| u.connect("192.0.2.1:9").and_then(|()| u.local_addr()));
+        match lan {
+            Ok(a) if !a.ip().is_loopback() => holders.push((a.ip().to_string(), base + 3)),
+            _ => eprintln!("skipped: this machine has no address besides the loopback"),
+        }
+        for (host, port) in holders {
+            let taken = TcpListener::bind((host.as_str(), port)).unwrap();
+            let o = sh(&["--loopback"], "echo ran > ran.txt");
+            assert_eq!(code(&o), 125, "{host}: {}", errs(&o));
+            assert!(errs(&o).contains("--loopback"), "{}", errs(&o));
+            assert!(!b.dir.join("ran.txt").exists());
+            drop(taken);
+        }
+        assert_eq!(code(&sh(&["--loopback"], "true")), 0);
+        // A block that reaches into the ports the system hands to any program: refused.
+        let made = b.treeyard(&["workspace", "create", "wide", "--agent", "a", "--ports", "30000"]).output().unwrap();
+        assert!(made.status.success(), "{}", errs(&made));
+        let o = b
+            .treeyard(&[
+                "workspace",
+                "exec",
+                "wide",
+                "--sandbox",
+                "--no-sync",
+                "--loopback",
+                "--",
+                "/bin/sh",
+                "-c",
+                "echo ran > ran.txt",
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(code(&o), 125, "{}", errs(&o));
+        assert!(errs(&o).contains("the range the system gives"), "{}", errs(&o));
+    } else {
+        // The loopback is the command's own: any port, also one the system picks, flag or not.
+        let o = sh(&["--loopback"], "serve 127.0.0.1 0 p; reach 127.0.0.1 $(cat p)");
+        assert_eq!(out(&o), "inside\n", "{}", errs(&o));
+        let o = sh(&[], "serve 127.0.0.1 0 p; reach 127.0.0.1 $(cat p)");
+        assert_eq!(out(&o), "inside\n", "{}", errs(&o));
+    }
+}
+
 #[test]
 fn the_environment_holds_only_what_the_caller_passes() {
     let Some(b) = setup() else { return };

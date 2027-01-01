@@ -46,6 +46,9 @@ pub struct Options {
     pub rw: Vec<PathBuf>,
     /// The only address the command may connect to. None: no network.
     pub proxy: Option<SocketAddr>,
+    /// The workspace's block of ports, first and last: the command may listen on them and
+    /// connect to them (macOS). On Linux the command's loopback is its own and needs no rule.
+    pub loopback: Option<(u16, u16)>,
     /// The workspace's own variables; `env` wins over them.
     pub base_env: Vec<(String, String)>,
     /// The caller's variables.
@@ -273,7 +276,114 @@ pub fn profile(o: &Options, tmp: &Path) -> Result<String, SetupError> {
         // 127.0.0.1 and on ::1.
         s += &format!("(allow network-outbound (remote tcp \"localhost:{}\"))\n", p.port());
     }
+    if let Some((lo, hi)) = o.loopback {
+        // TCP on the block's ports and no others. A rule cannot name a port chosen later, so a
+        // listener on port 0 gets a port nothing inside may connect to. `localhost` means every
+        // address of this machine: see the limits in docs/workspaces.md.
+        for port in lo..=hi {
+            s += &format!(
+                "(allow network-bind network-inbound (local tcp \"localhost:{port}\"))\n(allow network-outbound (remote tcp \"localhost:{port}\"))\n"
+            );
+        }
+    }
     Ok(s)
+}
+
+/// With `loopback` on macOS the command may connect to the block's ports on every address of
+/// this machine, so a service that listens on one of them would be inside the walls: refused.
+/// So is a block in the range the system hands out to programs that ask for any free port,
+/// where such a service could appear at any moment. Linux has its own loopback and nothing to check.
+#[cfg(target_os = "macos")]
+fn block_is_free(o: &Options) -> Result<(), SetupError> {
+    let Some((lo, hi)) = o.loopback else { return Ok(()) };
+    let limit = |name: &std::ffi::CStr| -> Result<u16, SetupError> {
+        let (mut v, mut len) = (0 as libc::c_int, std::mem::size_of::<libc::c_int>());
+        // SAFETY: `v` is an int and `len` its size, as the two sysctls expect.
+        let r = unsafe { libc::sysctlbyname(name.as_ptr(), (&raw mut v).cast(), &mut len, std::ptr::null_mut(), 0) };
+        match u16::try_from(v) {
+            Ok(v) if r == 0 => Ok(v),
+            _ => err(format!("--loopback: cannot read {}", name.to_string_lossy())),
+        }
+    };
+    let (first, last) = (limit(c"net.inet.ip.portrange.first")?, limit(c"net.inet.ip.portrange.last")?);
+    if lo <= last.max(first) && hi >= first.min(last) {
+        return err(format!(
+            "--loopback: the workspace's ports {lo}-{hi} lie in the range the system gives to any program ({first}-{last}); choose another port base"
+        ));
+    }
+    // An address that does not answer at all (an interface that is down, a tunnel) cannot be
+    // reached from inside either: it is left after a short wait. The loopback always answers,
+    // so silence there is a listener too busy to accept, and counts as taken. One thread per
+    // address, so the silent ones cost one wait together.
+    let probe = |mut to: SocketAddr| -> Result<(), SetupError> {
+        let wait = Duration::from_millis(if to.ip().is_loopback() { 1000 } else { 300 });
+        for port in lo..=hi {
+            to.set_port(port);
+            match std::net::TcpStream::connect_timeout(&to, wait) {
+                Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused => {}
+                Ok(_) => {
+                    return err(format!(
+                        "--loopback: something on this machine already listens on {to}, a port of the workspace's block"
+                    ));
+                }
+                Err(e) if to.ip().is_loopback() => {
+                    return err(format!("--loopback: cannot tell whether {to} is free: {e}"));
+                }
+                Err(_) => break,
+            }
+        }
+        Ok(())
+    };
+    let addresses = own_addresses()?;
+    std::thread::scope(|s| {
+        let runs: Vec<_> = addresses.iter().map(|&a| s.spawn(move || probe(a))).collect();
+        runs.into_iter().try_for_each(|r| r.join().unwrap_or_else(|_| err("--loopback: the port check failed")))
+    })
+}
+
+#[cfg(not(target_os = "macos"))]
+fn block_is_free(_: &Options) -> Result<(), SetupError> {
+    Ok(())
+}
+
+/// Every address of this machine's interfaces, with port 0; an IPv6 one keeps its scope.
+#[cfg(target_os = "macos")]
+fn own_addresses() -> Result<Vec<SocketAddr>, SetupError> {
+    let mut list: *mut libc::ifaddrs = std::ptr::null_mut();
+    // SAFETY: getifaddrs fills `list` with a chain it owns until freeifaddrs.
+    if unsafe { libc::getifaddrs(&mut list) } != 0 {
+        return err(format!("--loopback: cannot list this machine's addresses: {}", std::io::Error::last_os_error()));
+    }
+    let mut found = Vec::new();
+    let mut at = list;
+    while !at.is_null() {
+        // SAFETY: `at` is a live entry of the chain; its address, when set, is a sockaddr of the
+        // family it names.
+        unsafe {
+            let a = (*at).ifa_addr;
+            if !a.is_null() {
+                match (*a).sa_family as libc::c_int {
+                    libc::AF_INET => {
+                        let a = *a.cast::<libc::sockaddr_in>();
+                        let ip = std::net::Ipv4Addr::from(u32::from_be(a.sin_addr.s_addr));
+                        found.push(SocketAddr::new(ip.into(), 0));
+                    }
+                    libc::AF_INET6 => {
+                        let a = *a.cast::<libc::sockaddr_in6>();
+                        let ip = std::net::Ipv6Addr::from(a.sin6_addr.s6_addr);
+                        found.push(SocketAddr::V6(std::net::SocketAddrV6::new(ip, 0, 0, a.sin6_scope_id)));
+                    }
+                    _ => {}
+                }
+            }
+            at = (*at).ifa_next;
+        }
+    }
+    // SAFETY: `list` came from getifaddrs and is freed once.
+    unsafe { libc::freeifaddrs(list) };
+    found.sort();
+    found.dedup();
+    Ok(found)
 }
 
 /// Runs `cmd` inside the walls. Ok: the command ran, and this is the exit code for this process
@@ -289,10 +399,12 @@ pub fn run(o: &Options, cmd: &[String]) -> Result<i32, SetupError> {
         .try_for_each(std::fs::create_dir)
         .and_then(|()| std::fs::write(top.join(CANARY), CANARY));
     let result = match made {
-        Ok(()) => outside_grants(o, &top).and_then(|()| close_inherited()).and_then(|()| {
-            STOP.store(0, std::sync::atomic::Ordering::SeqCst);
-            imp::run_in(o, cmd, &tmp, &top)
-        }),
+        Ok(()) => {
+            outside_grants(o, &top).and_then(|()| block_is_free(o)).and_then(|()| close_inherited()).and_then(|()| {
+                STOP.store(0, std::sync::atomic::Ordering::SeqCst);
+                imp::run_in(o, cmd, &tmp, &top)
+            })
+        }
         Err(e) => err(format!("temp dir {}: {e}", top.display())),
     };
     let _ = std::fs::remove_dir_all(&top);

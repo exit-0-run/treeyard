@@ -558,6 +558,11 @@ enum WsCmd {
         /// environment and never stands in an argument. Repeatable. Not set: exit 125.
         #[arg(long, requires = "sandbox", value_name = "KEY")]
         pass_env: Vec<String>,
+        /// Let the command listen on the workspace's ports (TREEYARD_PORT_BASE and the
+        /// TREEYARD_PORT_COUNT - 1 after it) and connect to them; no other port of this machine.
+        /// On Linux the command's loopback is its own and any port works, with or without this.
+        #[arg(long, requires = "sandbox")]
+        loopback: bool,
         /// Stop the command and everything it started after this many seconds.
         #[arg(long, requires = "sandbox", value_parser = seconds)]
         timeout: Option<f64>,
@@ -738,7 +743,20 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
             }
         }
         WsCmd::Path { name } => println!("{}", node.get(&name)?.dir.display()),
-        WsCmd::Exec { name, sandbox, proxy, ro, rw, mut env, pass_env, timeout, allow_keychain, no_sync, cmd } => {
+        WsCmd::Exec {
+            name,
+            sandbox,
+            proxy,
+            loopback,
+            ro,
+            rw,
+            mut env,
+            pass_env,
+            timeout,
+            allow_keychain,
+            no_sync,
+            cmd,
+        } => {
             let ws = node.get(&name)?;
             let cmd = match (cmd.is_empty(), &ws.run) {
                 (false, _) => cmd,
@@ -763,6 +781,7 @@ fn workspace(node: Node, cmd: WsCmd) -> Result<()> {
                         ro,
                         rw,
                         proxy,
+                        loopback: loopback.then_some(ws.ports),
                         base_env: ws.env(),
                         env,
                         timeout: timeout.map(std::time::Duration::from_secs_f64),
